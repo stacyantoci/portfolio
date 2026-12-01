@@ -54,8 +54,8 @@ Styles were often overridden inline (`copyWith`) instead of using shared compone
 - **Transparent handoff:** fewer misunderstandings with dev and QA thanks to a single source of truth.
 - **Faster scaling:** new patterns could be rolled out quickly without losing consistency.
 
-> [TODO: quote from the developer's LinkedIn recommendation]
+> "Stasia is a strong product designer with a systematic approach to work. She was responsible for the design of the mobile app and the growth of its design system, which we implemented together. Her mockups are always detailed and ready for implementation: states, edge cases and behaviour on different screens are all described. She knows how to balance UX quality, technical constraints and development deadlines."
 >
-> — [Name, role]
+> — **Stanislav**, Flutter Developer (LinkedIn recommendation, translated from Ukrainian)
 
 [TODO: 2–3 lessons, one sentence each]
