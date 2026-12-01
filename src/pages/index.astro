@@ -1,15 +1,18 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+
 const base = import.meta.env.BASE_URL;
 ---
-<html lang="uk">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
-    <title>Stacy Antoci — Portfolio</title>
-  </head>
-  <body>
+<BaseLayout title="Stacy Antoci — Portfolio">
+  <main class="container hero">
     <h1>Stacy Antoci</h1>
     <p>Портфоліо в розробці ✨</p>
-  </body>
-</html>
+    <Button href={`${base}ui-kit`} variant="secondary">Подивитися UI Kit</Button>
+  </main>
+</BaseLayout>
+
+<style>
+  .hero { display: grid; gap: var(--space-6); justify-items: start; padding-block: var(--space-24); }
+  .hero p { color: var(--color-text-muted); font-size: var(--text-lg); }
+</style>

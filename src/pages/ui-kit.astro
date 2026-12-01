@@ -1,0 +1,124 @@
+---
+// Living style guide: every token and component in one place.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Tag from '../components/ui/Tag.astro';
+import ProjectCard from '../components/ui/ProjectCard.astro';
+
+const colors = [
+  'bg', 'surface', 'text', 'text-muted', 'border', 'accent', 'accent-hover', 'on-accent',
+];
+const typeScale = [
+  ['3xl', 'Display'], ['2xl', 'Heading 1'], ['xl', 'Heading 2'], ['lg', 'Lead'],
+  ['base', 'Body text'], ['sm', 'Small text'], ['xs', 'Caption'],
+];
+const spaces = ['1', '2', '3', '4', '6', '8', '12', '16', '24'];
+const radii = ['sm', 'md', 'lg', 'full'];
+---
+<BaseLayout title="UI Kit — Stacy Antoci">
+  <main class="container kit">
+    <header>
+      <p class="eyebrow">Design system</p>
+      <h1>UI Kit</h1>
+      <p class="muted">Токени та компоненти портфоліо. Значення живуть у <code>src/styles/tokens.css</code>.</p>
+    </header>
+
+    <section>
+      <h2>Colors</h2>
+      <div class="swatches">
+        {colors.map((c) => (
+          <div class="swatch">
+            <div class="swatch__color" style={`background: var(--color-${c})`} />
+            <code>--color-{c}</code>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>Typography</h2>
+      <div class="stack">
+        {typeScale.map(([size, label]) => (
+          <div class="type-row">
+            <code>--text-{size}</code>
+            <span style={`font-size: var(--text-${size}); font-family: ${['3xl', '2xl', 'xl'].includes(size) ? 'var(--font-display)' : 'var(--font-body)'}`}>{label}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>Spacing</h2>
+      <div class="stack">
+        {spaces.map((s) => (
+          <div class="space-row">
+            <code>--space-{s}</code>
+            <div class="space-bar" style={`width: var(--space-${s})`} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>Radius</h2>
+      <div class="row">
+        {radii.map((r) => (
+          <div class="radius-item">
+            <div class="radius-box" style={`border-radius: var(--radius-${r})`} />
+            <code>--radius-{r}</code>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <h2>Buttons</h2>
+      <div class="row">
+        <Button>Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="ghost">Ghost</Button>
+        <Button size="lg">Large</Button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Tags</h2>
+      <div class="row">
+        <Tag>UI/UX</Tag>
+        <Tag>Branding</Tag>
+        <Tag>Figma</Tag>
+        <Tag>Web</Tag>
+      </div>
+    </section>
+
+    <section>
+      <h2>Project card</h2>
+      <div class="cards">
+        <ProjectCard title="Project name" description="Short description of the case: the problem and what I did." tags={['UI/UX', 'Mobile']} href="#" />
+        <ProjectCard title="Another project" description="One or two sentences are enough here." tags={['Branding']} />
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .kit { display: grid; gap: var(--space-16); padding-block: var(--space-16); }
+  .kit section { display: grid; gap: var(--space-6); }
+  .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--text-xs); color: var(--color-accent); margin-bottom: var(--space-2); }
+  .muted { color: var(--color-text-muted); margin-top: var(--space-4); }
+  code { font-size: var(--text-xs); color: var(--color-text-muted); }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-4); }
+  .swatch { display: grid; gap: var(--space-2); }
+  .swatch__color { aspect-ratio: 3 / 2; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
+
+  .stack { display: grid; gap: var(--space-4); }
+  .type-row, .space-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: var(--space-4); }
+  .space-bar { height: var(--space-4); background: var(--color-accent); border-radius: 2px; }
+
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+  .radius-item { display: grid; gap: var(--space-2); justify-items: center; }
+  .radius-box { width: 72px; height: 72px; background: var(--color-surface); border: 2px solid var(--color-accent); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-6); }
+</style>
