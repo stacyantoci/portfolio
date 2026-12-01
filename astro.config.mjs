@@ -5,5 +5,5 @@ import { defineConfig } from 'astro/config';
 // When a custom domain is connected: set `site` to it and remove `base`.
 export default defineConfig({
   site: 'https://stacyantoci.github.io',
-  base: '/portfolio',
+  base: '/portfolio/',
 });
