@@ -8,7 +8,7 @@ tags: [Mobile app, Subscription, ML]
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"
-  team: Me (the only designer), 2 developers, QA, product manager, project manager
+  team: Me (the only designer), 2 mobile developers, a backend developer, QA, product manager, project manager
   platform: iOS, Android
 deliverables: [Scan flow audit, Scan limit logic, Hypotheses backlog]
 metrics: []

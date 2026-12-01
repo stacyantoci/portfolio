@@ -8,7 +8,7 @@ tags: [Mobile app, UI, Accessibility]
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"
-  team: Me (the only designer), 2 developers, QA, product manager, project manager
+  team: Me (the only designer), 2 mobile developers, a backend developer, QA, product manager, project manager
   platform: iOS, Android
 deliverables: [UX audit, UI redesign, Accessibility (WCAG 2.1)]
 metrics:
@@ -16,8 +16,6 @@ metrics:
     label: contrast of some text before the update
   - value: "AA"
     label: WCAG contrast across the screen after it
-  - value: "AAA"
-    label: contrast for body text
 ---
 
 ## The case
@@ -50,14 +48,14 @@ My UX audit showed that the problem wasn't the hero's structure but the noise in
 
 **Focus on CTAs.** I rebalanced the hierarchy and made more space around the target actions.
 
-**Accessibility.** I raised text and element contrast to WCAG AA (AAA for body text) and replaced heavy text blocks with short visual cards.
+**Accessibility.** I raised text and element contrast to WCAG AA and replaced heavy text blocks with short visual cards.
 
 ## Verdict
 
 ### Calmer for users, easier for the team.
 
 - **For users:** less visual noise and readable text for an audience with many older adults.
-- **For the team:** the cleaner layout made work easier for developers and QA. After the release, the developers started suggesting their own ideas for the screen, where before they had mostly just closed tickets.
+- **For the team:** the cleaner layout made work easier for developers and QA. After the release, the developers and QA started suggesting their own ideas for the screen, where before they had mostly just closed tickets.
 
 We didn't measure the effect of this update separately.
 
