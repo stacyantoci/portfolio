@@ -2,7 +2,8 @@
 title: Turning a confusing checkout into a flow people finish
 summary: Example case — replace with your own. One or two sentences about the product, the problem and the result.
 caseNumber: "001"
-order: 1
+order: 99
+draft: true
 tags: [Fintech, Mobile app]
 meta:
   role: Product Designer
