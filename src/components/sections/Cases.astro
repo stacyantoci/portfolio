@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ui/ProjectCard.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { url, langFromId, slugFromId } from '../../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+/** How many cards the grid shows; missing ones appear as "classified". */
+const SLOTS = 4;
+
+const cases = (await getCollection('cases', (c) => !c.data.draft && langFromId(c.id) === lang))
+  .sort((a, b) => a.data.order - b.data.order);
+const placeholders = Math.max(0, SLOTS - cases.length);
+---
+<section id="cases" class="container section">
+  <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
+  <div class="grid">
+    {cases.map((c) => (
+      <ProjectCard
+        href={url(lang, `cases/${slugFromId(c.id)}`)}
+        label={`${t('cases.file')}${c.data.caseNumber}`}
+        title={c.data.title}
+        description={c.data.summary}
+        tags={c.data.tags}
+        cover={c.data.cover}
+      />
+    ))}
+    {Array.from({ length: placeholders }, (_, i) => (
+      <ProjectCard
+        classified
+        classifiedText={t('cases.classified')}
+        label={`${t('cases.file')}00${cases.length + i + 1}`}
+        title={t('cases.soon')}
+        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); scroll-margin-top: 64px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: var(--space-6); }
+</style>

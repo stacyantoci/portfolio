@@ -6,4 +6,9 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://stacyantoci.github.io',
   base: '/portfolio/',
+  i18n: {
+    locales: ['en', 'uk'],
+    defaultLocale: 'en',
+    routing: { prefixDefaultLocale: false },
+  },
 });

@@ -1,18 +1,4 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Button from '../components/ui/Button.astro';
-
-const base = import.meta.env.BASE_URL;
+import HomePage from '../components/HomePage.astro';
 ---
-<BaseLayout title="Stacy Antoci — Portfolio">
-  <main class="container hero">
-    <h1>Stacy Antoci</h1>
-    <p>Портфоліо в розробці ✨</p>
-    <Button href={`${base}ui-kit`} variant="secondary">Подивитися UI Kit</Button>
-  </main>
-</BaseLayout>
-
-<style>
-  .hero { display: grid; gap: var(--space-6); justify-items: start; padding-block: var(--space-24); }
-  .hero p { color: var(--color-text-muted); font-size: var(--text-lg); }
-</style>
+<HomePage lang="en" />

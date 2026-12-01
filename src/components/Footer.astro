@@ -1,0 +1,23 @@
+---
+import { type Lang, useTranslations, contacts } from '../i18n/ui';
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+const year = new Date().getFullYear();
+---
+<footer class="footer">
+  <div class="container footer__inner">
+    <p>© {year} Stacy Antoci. {t('footer.rights')}</p>
+    <ul class="footer__links">
+      {contacts.email && <li><a href={`mailto:${contacts.email}`}>Email</a></li>}
+      {contacts.linkedin && <li><a href={contacts.linkedin}>LinkedIn</a></li>}
+      {contacts.telegram && <li><a href={contacts.telegram}>Telegram</a></li>}
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--color-border); padding-block: var(--space-8); margin-top: var(--space-24); }
+  .footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); }
+  .footer__links { display: flex; gap: var(--space-6); list-style: none; padding: 0; }
+  .footer__links a { color: inherit; }
+</style>

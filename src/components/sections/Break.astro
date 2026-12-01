@@ -1,0 +1,26 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+import { type Lang, useTranslations } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+---
+<section class="container section">
+  <SectionHeading eyebrow={t('break.eyebrow')} title={t('break.title')} />
+  <p class="muted">{t('break.text')}</p>
+  <div class="evidence">
+    {[1, 2, 3].map((n) => <div class="evidence__item" aria-hidden="true">#{n}</div>)}
+  </div>
+</section>
+
+<style>
+  .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); }
+  .muted { color: var(--color-text-muted); max-width: 60ch; }
+  .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-6); }
+  .evidence__item {
+    aspect-ratio: 1; display: grid; place-items: center;
+    background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-md);
+    color: var(--color-text-muted); font-family: var(--font-display); font-size: var(--text-xl);
+  }
+  .evidence__item:nth-child(odd) { transform: rotate(-2deg); }
+  .evidence__item:nth-child(even) { transform: rotate(2deg); }
+</style>

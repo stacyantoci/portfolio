@@ -1,0 +1,20 @@
+---
+import Button from '../ui/Button.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import { type Lang, useTranslations, contacts } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+---
+<section id="contact" class="container section contact">
+  <SectionHeading eyebrow={t('contact.eyebrow')} title={t('contact.title')} />
+  <p>{t('contact.text')}</p>
+  <Button href={`mailto:${contacts.email}`} size="lg">{t('contact.cta')}</Button>
+</section>
+
+<style>
+  .contact {
+    display: grid; gap: var(--space-6); justify-items: center; text-align: center;
+    padding-block: var(--space-24) var(--space-8); scroll-margin-top: 64px;
+  }
+  .contact p { color: var(--color-text-muted); max-width: 48ch; }
+</style>

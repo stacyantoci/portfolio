@@ -28,7 +28,7 @@
   --color-on-accent: #ffffff;
 
   /* ---------- Typography ---------- */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --text-xs: 0.75rem;   /* 12 */
