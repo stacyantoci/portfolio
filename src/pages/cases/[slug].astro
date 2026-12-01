@@ -1,10 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import CasePage from '../../components/CasePage.astro';
-import { langFromId, slugFromId } from '../../i18n/utils';
+import { langFromId, slugFromId, isPublished } from '../../i18n/utils';
 
 export async function getStaticPaths() {
-  const cases = await getCollection('cases', (c) => !c.data.draft && langFromId(c.id) === 'en');
+  const cases = await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === 'en');
   return cases.map((entry) => ({ params: { slug: slugFromId(entry.id) }, props: { entry } }));
 }
 

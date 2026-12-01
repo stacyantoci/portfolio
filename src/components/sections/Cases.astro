@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../ui/ProjectCard.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { type Lang, useTranslations } from '../../i18n/ui';
-import { url, langFromId, slugFromId } from '../../i18n/utils';
+import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -12,7 +12,7 @@ const t = useTranslations(lang);
 /** How many cards the grid shows; missing ones appear as "classified". */
 const SLOTS = 4;
 
-const cases = (await getCollection('cases', (c) => !c.data.draft && langFromId(c.id) === lang))
+const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
   .sort((a, b) => a.data.order - b.data.order);
 const placeholders = Math.max(0, SLOTS - cases.length);
 ---

@@ -22,3 +22,8 @@ export function langFromId(id: string): Lang {
 export function slugFromId(id: string) {
   return id.split('/')[0];
 }
+
+/** Drafts are hidden on the live site but visible in local dev (`npm run dev`). */
+export function isPublished(entry: { data: { draft: boolean } }) {
+  return import.meta.env.DEV || !entry.data.draft;
+}
