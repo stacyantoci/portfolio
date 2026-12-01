@@ -1,0 +1,13 @@
+---
+import { getCollection } from 'astro:content';
+import CasePage from '../../../components/CasePage.astro';
+import { langFromId, slugFromId } from '../../../i18n/utils';
+
+export async function getStaticPaths() {
+  const cases = await getCollection('cases', (c) => !c.data.draft && langFromId(c.id) === 'uk');
+  return cases.map((entry) => ({ params: { slug: slugFromId(entry.id) }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+<CasePage entry={entry} />

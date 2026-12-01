@@ -27,12 +27,19 @@ Then open http://localhost:4321/portfolio/
 
 ```
 src/
-  pages/        # every file here = a page on the site
-  components/   # reusable UI pieces
-  layouts/      # page templates
-  styles/       # design tokens and global styles
-public/         # static files copied as-is (favicon, images)
+  content/cases/  # case studies: one folder per case, en.md + uk.md + images
+  i18n/ui.ts      # all interface texts (EN + UA) and contacts
+  pages/          # routes: / (EN), /uk/ (UA), /cases/<slug>/, /ui-kit/
+  components/     # sections, case page template, UI components
+  layouts/        # base page template
+  styles/         # design tokens and global styles
+public/           # static files copied as-is (favicon)
+docs/             # how-to guides
 ```
+
+## Adding a case study
+
+See [docs/how-to-add-a-case.md](docs/how-to-add-a-case.md) (in Ukrainian).
 
 ## Workflow
 

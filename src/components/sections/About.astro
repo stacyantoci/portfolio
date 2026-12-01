@@ -1,0 +1,25 @@
+---
+import SectionHeading from '../ui/SectionHeading.astro';
+import { type Lang, useTranslations } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+---
+<section id="about" class="container section about">
+  <div class="about__photo" aria-hidden="true">Photo</div>
+  <div class="about__text">
+    <SectionHeading eyebrow={t('about.eyebrow')} title={t('about.title')} />
+    <p>{t('about.text')}</p>
+  </div>
+</section>
+
+<style>
+  .section { padding-block: var(--space-16); scroll-margin-top: 64px; }
+  .about { display: grid; gap: var(--space-8); align-items: center; }
+  @media (min-width: 768px) { .about { grid-template-columns: 1fr 1.4fr; gap: var(--space-16); } }
+  .about__photo {
+    aspect-ratio: 4 / 5; display: grid; place-items: center;
+    background: var(--color-border); border-radius: var(--radius-lg); color: var(--color-text-muted);
+  }
+  .about__text { display: grid; gap: var(--space-6); }
+  .about__text p { color: var(--color-text-muted); max-width: 60ch; }
+</style>

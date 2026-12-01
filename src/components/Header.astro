@@ -1,0 +1,57 @@
+---
+import { languages, type Lang, useTranslations, contacts } from '../i18n/ui';
+import { url, switchLangUrl } from '../i18n/utils';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const home = url(lang);
+---
+<header class="header">
+  <div class="container header__inner">
+    <a class="logo" href={home} aria-label="Stacy Antoci — home">Stacy&nbsp;Antoci</a>
+    <nav class="main-nav" aria-label="Main">
+      <ul class="nav">
+        <li><a href={`${home}#cases`}>{t('nav.cases')}</a></li>
+        <li><a href={`${home}#about`}>{t('nav.about')}</a></li>
+        <li><a href={`${home}#contact`}>{t('nav.contact')}</a></li>
+        {contacts.cv && <li><a href={contacts.cv}>{t('nav.cv')}</a></li>}
+      </ul>
+    </nav>
+    <div class="langs" aria-label="Language">
+      {Object.entries(languages).map(([code, label]) => (
+        code === lang
+          ? <span aria-current="true">{label}</span>
+          : <a href={switchLangUrl(Astro.url.pathname, code as Lang)} hreflang={code} lang={code}>{label}</a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--color-bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .header__inner {
+    display: flex; align-items: center; gap: var(--space-6);
+    min-height: 64px;
+  }
+  .logo {
+    font-family: var(--font-display); font-size: var(--text-lg);
+    color: var(--color-text); text-decoration: none; margin-right: auto;
+  }
+  .nav { display: flex; gap: var(--space-6); list-style: none; padding: 0; }
+  .nav a, .langs a { color: var(--color-text); text-decoration: none; font-size: var(--text-sm); }
+  .nav a:hover, .langs a:hover { color: var(--color-accent); }
+  .langs { display: flex; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .langs span { color: var(--color-accent); }
+
+  @media (max-width: 640px) {
+    .header__inner { flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); }
+    .main-nav { order: 3; width: 100%; }
+    .nav { gap: var(--space-4); }
+  }
+</style>

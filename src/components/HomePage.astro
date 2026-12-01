@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './sections/Hero.astro';
+import Cases from './sections/Cases.astro';
+import Break from './sections/Break.astro';
+import About from './sections/About.astro';
+import Contact from './sections/Contact.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<BaseLayout lang={lang}>
+  <Hero lang={lang} />
+  <Cases lang={lang} />
+  <Break lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+</BaseLayout>

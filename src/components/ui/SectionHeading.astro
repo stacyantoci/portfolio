@@ -1,0 +1,18 @@
+---
+// Small label above a big headline — used by every section.
+interface Props { eyebrow?: string; title: string; level?: 'h1' | 'h2' }
+const { eyebrow, title, level = 'h2' } = Astro.props;
+const H = level;
+---
+<div class="section-heading">
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <H class="section-heading__title">{title}</H>
+</div>
+
+<style>
+  .section-heading { display: grid; gap: var(--space-3); }
+  .eyebrow {
+    font-size: var(--text-xs); font-weight: var(--weight-bold);
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);
+  }
+</style>
