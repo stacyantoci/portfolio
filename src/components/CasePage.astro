@@ -27,7 +27,10 @@ const metaRows = [
   [t('case.platform'), data.meta.platform],
 ].filter(([, v]) => v);
 ---
-<BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary}>
+<BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft}>
+  {data.draft && (
+    <div class="draft-banner" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
+  )}
   <article class="case">
     <header class="container case__hero">
       <a class="back" href={casesUrl}>← {t('case.back')}</a>
@@ -111,6 +114,11 @@ const metaRows = [
 </script>
 
 <style>
+  .draft-banner {
+    padding: var(--space-2) var(--gutter); text-align: center;
+    background: var(--color-accent); color: var(--color-on-accent);
+    font-size: var(--text-sm); font-weight: var(--weight-medium);
+  }
   .case__hero { display: grid; gap: var(--space-8); padding-block: var(--space-12) var(--space-8); }
   .back { font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none; }
   .back:hover { color: var(--color-accent); }

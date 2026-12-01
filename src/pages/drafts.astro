@@ -1,0 +1,50 @@
+---
+// Private-ish preview list of all draft cases. Not linked from anywhere, hidden from search engines.
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url, langFromId, slugFromId } from '../i18n/utils';
+
+const drafts = (await getCollection('cases', (c) => c.data.draft))
+  .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
+const bySlug = new Map<string, typeof drafts>();
+for (const d of drafts) {
+  const s = slugFromId(d.id);
+  bySlug.set(s, [...(bySlug.get(s) ?? []), d]);
+}
+---
+<BaseLayout lang="uk" title="Чернетки — Stacy Antoci" noindex>
+  <section class="container drafts">
+    <p class="eyebrow">Тільки для нас</p>
+    <h1>Чернетки</h1>
+    <p class="muted">Ці справи ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
+    {bySlug.size === 0 && <p>Чернеток немає — усе опубліковано 🎉</p>}
+    <ul class="list">
+      {[...bySlug.entries()].map(([slug, entries]) => {
+        const uk = entries.find((e) => langFromId(e.id) === 'uk');
+        const en = entries.find((e) => langFromId(e.id) === 'en');
+        const main = uk ?? en!;
+        return (
+          <li class="item">
+            <p class="num">Справа №{main.data.caseNumber}</p>
+            <p class="title">{main.data.title}</p>
+            <p class="links">
+              {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}
+              {en && <a href={url('en', `cases/${slug}`)}>English →</a>}
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .drafts { display: grid; gap: var(--space-6); padding-block: var(--space-16); }
+  .eyebrow { font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
+  .muted { color: var(--color-text-muted); }
+  .list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+  .item { display: grid; gap: var(--space-2); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+  .num { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
+  .title { font-family: var(--font-display); font-size: var(--text-lg); }
+  .links { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+</style>

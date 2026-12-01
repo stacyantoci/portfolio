@@ -11,9 +11,11 @@ interface Props {
   lang?: Lang;
   /** Hide header/footer (e.g. for the UI kit page) */
   bare?: boolean;
+  /** Keep the page out of search engines (drafts) */
+  noindex?: boolean;
 }
 
-const { lang = 'en', bare = false } = Astro.props;
+const { lang = 'en', bare = false, noindex = false } = Astro.props;
 const t = useTranslations(lang);
 const title = Astro.props.title ?? t('meta.title');
 const description = Astro.props.description ?? t('meta.description');
@@ -27,6 +29,7 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     {Object.keys(languages).map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(switchLangUrl(Astro.url.pathname, l as Lang), site)} />

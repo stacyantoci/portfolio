@@ -1,10 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import CasePage from '../../../components/CasePage.astro';
-import { langFromId, slugFromId, isPublished } from '../../../i18n/utils';
+import { langFromId, slugFromId } from '../../../i18n/utils';
 
+// Drafts are built too: reachable by direct link (see /drafts/), but not listed on the home page.
 export async function getStaticPaths() {
-  const cases = await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === 'uk');
+  const cases = await getCollection('cases', (c) => langFromId(c.id) === 'uk');
   return cases.map((entry) => ({ params: { slug: slugFromId(entry.id) }, props: { entry } }));
 }
 
