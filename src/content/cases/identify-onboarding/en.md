@@ -1,6 +1,6 @@
 ---
-title: Fixing a leaky funnel by putting the core feature first
-summary: Low retention and high post-trial churn in an ML mineral identification app. I traced it to onboarding friction and a scan-limit bug that punished users for errors.
+title: We were charging users for our own errors
+summary: In an ML mineral identification app, free scans barely covered the number users needed before starting a trial, and failed or cancelled scans still counted. I found this in a flow audit, and the logic was changed so that only a successful result uses up a scan.
 caseNumber: "001-A"
 order: 1
 draft: false
@@ -8,47 +8,41 @@ tags: [Mobile app, Subscription, ML]
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"
-  team: "[TODO: team size / roles]"
+  team: Me (the only designer), 2 developers, QA, product manager, project manager
   platform: iOS, Android
-deliverables: [UX audit, Funnel analysis, Hypotheses backlog]
-metrics:
-  - value: "+5%"
-    label: "trial conversion after the 20-screen onboarding survey [TODO: confirm]"
-  - value: "~20%"
-    label: drop-off during that onboarding
+deliverables: [Scan flow audit, Scan limit logic, Hypotheses backlog]
+metrics: []
 ---
 
 ## The case
 
 ### New users kept arriving, but they didn't stay.
 
-**Product:** ML-powered mineral identification app for iOS and Android, subscription model. It launched ~6 months before I joined; analytics were being collected but never used for funnel optimisation or UX decisions.
+**Product:** ML-powered mineral identification app for iOS and Android, subscription model. It launched about 6 months before I joined. Analytics were being collected but hadn't yet been used for funnel or UX decisions.
 
-**Business pain:** low retention and high churn after the trial, despite a steady influx of new traffic.
+**Business pain:** low retention and high churn after the trial, despite a steady flow of new users.
 
-**Current state of the funnel:** a 20-screen onboarding with an extended survey had raised trial conversion by +5%, but about 20% of users dropped off before finishing it.
+**Funnel at the time:** a 20-screen onboarding with an extended survey had raised trial conversion by 5 percentage points, but about 20% of users dropped off before finishing it.
 
 ## Evidence
 
-### Users came for one thing: an accurate identification.
+### Users needed a certain number of free scans before starting a trial, and they barely had enough.
 
-User behaviour analysis showed that extra features created friction at the start, while people primarily expected high quality from the core feature set.
+On one of our calls the PM pointed out that users convert to a trial much better once they've made a certain number of free scans. The free limit covered that number with almost no margin.
 
-[TODO: what data you requested from analysts and what it showed — one or two concrete findings]
+### Clue: failed scans still counted
 
-### Clue: the scan limit punished users for our errors
+During the scan flow audit I found that going back or hitting an identification error still used up a scan from the free limit.
 
-During the scan flow audit I found a critical flaw: going back or hitting an identification error still deducted from the user's free scan limit.
+So 1–2 scans lost to our errors were enough to keep the average user from reaching the number at which they usually start a trial.
 
 ## Solution
 
 ### A scan only counts when the user actually gets a result.
 
-I advocated with the PM and developers to change the backend logic: an attempt is deducted only after a successful result is shown.
+I brought this to the PM and the developers, and we changed the backend logic: a scan is deducted only after a successful result is shown.
 
-This preserved early user trust and fixed a critical leak in the monetisation funnel.
-
-[TODO: was it released? any signal after the fix — support tickets, reviews, conversion]
+The fix shipped on my last working day, so I don't have numbers on its effect. The reasoning behind it: every free scan lost to our errors pushed users further from the point where they usually start a trial.
 
 ## Hypotheses
 

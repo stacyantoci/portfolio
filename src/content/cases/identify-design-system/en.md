@@ -1,6 +1,6 @@
 ---
-title: A design system that let developers build faster than I could design
-summary: Instead of forcing a shared multi-brand system, I built a standalone Material 3–based design system with engineering, cleaned up production components and plugged AI into the workflow.
+title: A design system that cut a typical UI task from 2–3 working days to 1–2
+summary: The company wanted one multi-brand design system for every app. I proposed a standalone one based on Material 3, cleaned up production components together with the developers and moved routine screen work to Claude.
 caseNumber: "001-B"
 order: 2
 draft: false
@@ -8,25 +8,27 @@ tags: [Design system, Mobile app, AI workflow]
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"
-  team: "[TODO: e.g. me + Flutter engineer + QA]"
+  team: Me (the only designer), 2 developers, QA, product manager, project manager
   platform: iOS, Android (Flutter)
 deliverables: [Design system, Component audit, Tokens, Documentation, AI automation]
-metrics: []
+metrics:
+  - value: "2–3 → 1–2"
+    label: working days for a typical UI task
 ---
 
 ## The case
 
-### One design system for every product sounded efficient — until it didn't.
+### One design system for every product sounded efficient, until it started getting in the way.
 
 **Product:** ML-powered mineral identification app for iOS and Android, subscription model.
 
-The company tried to adopt a shared multi-brand design system across its whole app ecosystem. Because each app had a different product strategy, this created potential conflicts in both Figma and the codebase.
+The company tried to adopt a shared multi-brand design system across its whole app ecosystem. Each app had its own product strategy, so this caused conflicts in both Figma and the code.
 
 ## Evidence
 
 ### The production code had its own, unofficial design system.
 
-Together with a Flutter engineer I audited the atomic elements in production. We found redundant and duplicate modifications — for example, a custom button style used in only 5 places that broke system consistency.
+Together with a Flutter developer I audited the atomic elements in production. We found redundant and duplicate modifications. For example, a custom button style used in only 5 places broke the system's consistency.
 
 Styles were often overridden inline (`copyWith`) instead of using shared components.
 
@@ -34,25 +36,25 @@ Styles were often overridden inline (`copyWith`) instead of using shared compone
 
 ## Solution
 
-### A mono-brand system, one source of truth, and AI doing the repetitive part.
+### A mono-brand system, one source of truth, and AI on the routine work.
 
-**Architecture.** I advocated for a standalone mono-brand design system built on Material 3 guidelines and tailored to this product's needs and platforms, systematically reducing the accumulated design debt.
+**Architecture.** I proposed a standalone mono-brand design system built on Material 3 guidelines and adapted to this product and its platforms, so we could pay down the accumulated design debt step by step.
 
-**Code style.** I persuaded engineering to move away from isolated inline overrides in favour of clean, standardised components. After we aligned, the developer migrated core elements to single-source templates.
+**Code style.** We agreed with the developers to move away from inline overrides to standard components. The developer then moved the core elements onto shared templates.
 
-**Graphic tokens.** I designed an expanded colour palette and tokens for graphic elements, removing inconsistencies between pages.
+**Graphic tokens.** I designed an extended colour palette and tokens for graphic elements, removing inconsistencies between screens.
 
 **Documentation.** I wrote guidelines and specs for the most used UI elements (colours, typography, bottom sheets) and short cheat sheets for QA and developers, which made UI testing easier.
 
-**AI in the workflow.** Based on that documentation I integrated Claude into the design workflow to speed up screen assembly and update system bottom sheets according to the design system rules — removing repetitive work and accelerating handoff.
+**AI in the workflow.** Using that documentation, I added Claude to the design workflow: it assembled screens and updated system bottom sheets according to the design system rules, which took routine work off my plate and sped up handoff.
 
 ## Verdict
 
 ### Less debt, smoother handoff, faster delivery.
 
-- **Reduced UI debt:** no more fragmented tokens and components in Figma or in production.
-- **Transparent handoff:** fewer misunderstandings with dev and QA thanks to a single source of truth.
-- **Faster scaling:** new patterns could be rolled out quickly without losing consistency.
+- **Faster delivery:** a typical UI task went from 2–3 working days to 1–2. Not every task depended on components, so the gain varied.
+- **Cleaner code:** far fewer one-off styles and duplicate components in production and in Figma.
+- **Smoother handoff:** fewer misunderstandings with developers and QA thanks to a single source of truth.
 
 > "Stasia is a strong product designer with a systematic approach to work. She was responsible for the design of the mobile app and the growth of its design system, which we implemented together. Her mockups are always detailed and ready for implementation: states, edge cases and behaviour on different screens are all described. She knows how to balance UX quality, technical constraints and development deadlines."
 >
