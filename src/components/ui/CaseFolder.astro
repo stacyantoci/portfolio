@@ -1,7 +1,7 @@
 ---
 // A case as a file folder: coloured tab on top, text on the left, cover on the right.
 // In a list the folders stack on scroll (see Cases.astro): each new one slides over the previous,
-// leaving the tabs visible.
+// leaving the tabs visible. All folders are one neutral manila (no per-case colour).
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -14,19 +14,18 @@ interface Props {
   href?: string;
   cover?: ImageMetadata;
   cta?: string;
-  tone?: string;
   classified?: boolean;
   classifiedText?: string;
 }
 const {
   index, tabLabel, title, description, tags = [], href, cover, cta,
-  tone, classified = false, classifiedText = 'Classified',
+  classified = false, classifiedText = 'Classified',
 } = Astro.props;
 const Wrapper = href && !classified ? 'a' : 'article';
 const num = String(index).padStart(2, '0');
 ---
 <Wrapper
-  class:list={['folder', { 'folder--classified': classified }, tone && ['tone', `tone-${tone}`]]}
+  class:list={['folder', { 'folder--classified': classified }]}
   href={classified ? undefined : href}
   style={`--i: ${index - 1}`}
 >
@@ -62,7 +61,7 @@ const num = String(index).padStart(2, '0');
     position: absolute; top: 0; left: var(--space-8);
     display: inline-flex; align-items: center; gap: var(--space-2);
     height: 34px; padding: 0 var(--space-4) 0 var(--space-2);
-    background: var(--tone-fill); color: var(--tone-on-fill);
+    background: var(--folder-fill); color: var(--folder-on-fill);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
   .folder__num {
@@ -75,7 +74,7 @@ const num = String(index).padStart(2, '0');
     padding: var(--space-8);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-top: 3px solid var(--tone-fill);
+    border-top: 3px solid var(--folder-fill);
     border-radius: var(--radius-xl);
     box-shadow: 0 -12px 32px rgb(var(--shadow-rgb) / 0.06);
   }
@@ -85,7 +84,7 @@ const num = String(index).padStart(2, '0');
 
   .folder__text { display: grid; gap: var(--space-4); justify-items: start; }
   .folder__tags { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
-  .folder__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone-fill); flex: none; }
+  .folder__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--folder-fill); flex: none; }
   .folder__description { color: var(--color-text-muted); max-width: 46ch; }
   .folder__cta {
     margin-top: var(--space-2); padding: var(--space-3) var(--space-6);
@@ -93,29 +92,29 @@ const num = String(index).padStart(2, '0');
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
   }
   a.folder:hover .folder__cta { background: var(--color-text); color: var(--color-bg); }
-  a.folder:hover .folder__title { color: var(--color-accent); }
+  a.folder:hover .folder__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
 
   /* Cover with a strip of the folder colour peeking out, like paper in a folder */
   .folder__media {
     position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-lg);
-    box-shadow: 10px 10px 0 -2px var(--tone-fill);
+    box-shadow: 10px 10px 0 -2px var(--folder-fill);
     overflow: hidden;
   }
   .folder__media img { width: 100%; height: 100%; object-fit: cover; }
   .folder__placeholder {
     width: 100%; height: 100%;
     background:
-      radial-gradient(circle at 82% 18%, var(--tone-fill) 0 8%, transparent 8.4%),
-      radial-gradient(circle at 35% 135%, color-mix(in srgb, var(--tone-fill) 45%, var(--tone-soft)) 0 40%, transparent 40.4%),
-      radial-gradient(circle at 85% 150%, color-mix(in srgb, var(--tone-fill) 30%, var(--tone-soft)) 0 38%, transparent 38.4%),
-      var(--tone-soft);
+      radial-gradient(circle at 82% 18%, var(--sand-500) 0 8%, transparent 8.4%),
+      radial-gradient(circle at 35% 135%, var(--sand-200) 0 40%, transparent 40.4%),
+      radial-gradient(circle at 85% 150%, color-mix(in srgb, var(--sand-200) 60%, var(--sand-100)) 0 38%, transparent 38.4%),
+      var(--sand-100);
     transition: transform var(--duration-base) var(--ease-out);
   }
   a.folder:hover .folder__placeholder,
   a.folder:hover .folder__media img { transform: scale(1.03); }
 
   /* Classified folder */
-  .folder--classified { --tone-fill: var(--sand-500); --tone-on-fill: var(--sand-50); }
+  .folder--classified { --folder-fill: var(--sand-500); --folder-on-fill: var(--sand-50); }
   .folder--classified .folder__title,
   .folder--classified .folder__description { filter: blur(4px); user-select: none; }
   .folder--classified .folder__placeholder {

@@ -36,6 +36,11 @@
   --plum-100: #ebdce2;
   --plum-700: #6e3b55;
 
+  /* Cardboard folders are one neutral manila, not per-case colours. Ink on it 7.4:1 */
+  --manila-400: #d4b483;
+  --folder-fill: var(--manila-400);
+  --folder-on-fill: var(--ink-900);
+
   --shadow-rgb: 43 41 38;
 
   /* ---------- Color: semantic (use these in components) ---------- */

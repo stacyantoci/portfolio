@@ -8,7 +8,7 @@ const fields = ['name', 'role', 'base', 'experience', 'methods'] as const;
 const boxes: [UiKey, UiKey][] = [['about.tools', 'about.v.tools'], ['about.now', 'about.v.now']];
 ---
 <section id="about" class="container section" aria-labelledby="about-title">
-  <div class="dossier tone tone-teal">
+  <div class="dossier">
     <span class="dossier__tab t-subtitle-2"><span class="dossier__num">00</span>{t('about.fileNo')}</span>
     <div class="dossier__body">
       <div class="sheet-back" aria-hidden="true" />
@@ -61,7 +61,7 @@ const boxes: [UiKey, UiKey][] = [['about.tools', 'about.v.tools'], ['about.now',
     position: absolute; top: 0; left: var(--space-8);
     display: inline-flex; align-items: center; gap: var(--space-2);
     height: 34px; padding: 0 var(--space-4) 0 var(--space-2);
-    background: var(--tone-fill); color: var(--tone-on-fill);
+    background: var(--folder-fill); color: var(--folder-on-fill);
     border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
   .dossier__num {
@@ -71,7 +71,7 @@ const boxes: [UiKey, UiKey][] = [['about.tools', 'about.v.tools'], ['about.now',
   .dossier__body {
     display: grid;
     padding: clamp(var(--space-4), 4vw, var(--space-12));
-    background: var(--tone-fill);
+    background: var(--folder-fill);
     border-radius: var(--radius-xl);
   }
 
@@ -130,7 +130,7 @@ const boxes: [UiKey, UiKey][] = [['about.tools', 'about.v.tools'], ['about.now',
   }
   .polaroid__photo {
     aspect-ratio: 4 / 5; display: grid; place-items: center;
-    background: var(--tone-soft); color: var(--color-text-muted);
+    background: var(--sand-100); color: var(--color-text-muted);
   }
   .polaroid::before, .polaroid::after {
     content: ''; position: absolute; left: var(--space-8);
