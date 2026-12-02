@@ -43,6 +43,7 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=Inter:wght@400;500;700&family=PT+Mono&display=swap"
     />
+    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

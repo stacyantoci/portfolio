@@ -41,6 +41,11 @@
   --folder-fill: var(--manila-400);
   --folder-on-fill: var(--ink-900);
 
+  /* Night: the only dark scene (404). Glow = glow-in-the-dark ink under UV */
+  --night-950: #141311;
+  --night-800: #2a2f29;  /* wheel lines that stay visible in the dark */
+  --uv-400: #8dff9b;
+
   --shadow-rgb: 43 41 38;
 
   /* ---------- Color: semantic (use these in components) ---------- */

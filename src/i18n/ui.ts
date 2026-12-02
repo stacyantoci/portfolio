@@ -68,6 +68,10 @@ export const ui = {
     '404.title': 'Case not found',
     '404.text': 'The evidence points nowhere. This page doesn’t exist.',
     '404.cta': 'Back to headquarters',
+    '404.eyebrow': 'Error 404 · Case file №404',
+    '404.scrawl1': 'Is this right?',
+    '404.scrawl2': 'I just don’t know anymore!',
+    '404.hint': 'Move the UV torch around: there’s evidence here',
     'footer.rights': 'All rights reserved.',
   },
   uk: {
@@ -131,6 +135,10 @@ export const ui = {
     '404.title': 'Справу не знайдено',
     '404.text': 'Докази нікуди не ведуть. Такої сторінки не існує.',
     '404.cta': 'Повернутися в штаб',
+    '404.eyebrow': 'Помилка 404 · Справа №404',
+    '404.scrawl1': 'Це взагалі правильно?',
+    '404.scrawl2': 'Я вже нічого не розумію!',
+    '404.hint': 'Поводьте ультрафіолетовим ліхтариком: тут є сліди',
     'footer.rights': 'Усі права захищені.',
   },
 } as const;
