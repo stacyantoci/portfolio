@@ -6,37 +6,39 @@
 
 :root {
   /* ---------- Color: primitives ----------
-   * "Detective's desk": candle-ivory paper, pipe-smoke ink, foggy grey, wool brown, deep teal,
-   * warmed up by brick terracotta and burgundy. Contrast is noted against --sand-50 (page bg).
+   * Sherlock palette (the owner's reference, 5 colours):
+   *   Foggy Grey #5E5E5E · Wool Brown #6A4E3B · Pipe Smoke #3C3C3C · Deep Teal #3A5C5C · Candle Ivory #D9CBB5
+   * Everything else below is a tint or shade of these five. No terracotta, no red.
+   * Contrast is noted against --sand-50 (page bg).
    */
-  --sand-50: #f3ede3;   /* page */
-  --sand-100: #e9e0d1;  /* plates, tints */
-  --sand-200: #d9cbb5;  /* candle ivory: lines, borders */
-  --sand-500: #8f8170;
-  --paper: #fbf8f2;     /* cards, folders */
-  --ink-700: #5e5e5e;   /* foggy grey, 5.6:1 */
-  --ink-800: #3c3c3c;   /* pipe smoke, 9.5:1 */
-  --ink-900: #2b2926;   /* text, 12.5:1 */
-  --wool-600: #6a4e3b;  /* wool brown, 6.5:1 */
-  --teal-700: #3a5c5c;  /* deep teal, 6.3:1 */
-  --accent-400: #cf6a4a;
-  --accent-500: #b4482c; /* terracotta: fills only (4.6:1) */
-  --accent-600: #a23b2a; /* brick: text, buttons, stamp (5.6:1) */
-  --burgundy-700: #7e2a2e; /* hover, depth (8.0:1) */
+  --sand-50: #e8e0d2;   /* page: Candle Ivory, lightened */
+  --sand-100: #d9cbb5;  /* CANDLE IVORY: plates, tints */
+  --sand-200: #c9b89c;  /* Candle Ivory, deeper: lines, borders */
+  --sand-500: #b3a68e;  /* Candle Ivory, dusk: muted text on dark (4.6:1 on Pipe Smoke) */
+  --paper: #f2ece2;     /* cards, notes, polaroids */
+  --ink-700: #5e5e5e;   /* FOGGY GREY: muted text, 4.9:1 */
+  --ink-800: #4a4a4a;   /* Pipe Smoke, lifted: dark surfaces */
+  --ink-900: #3c3c3c;   /* PIPE SMOKE: text, 8.4:1 */
+  --wool-600: #6a4e3b;  /* WOOL BROWN: 6.4:1 */
+  --teal-700: #3a5c5c;  /* DEEP TEAL: 5.5:1 */
+  --accent-400: #9dbab5; /* Deep Teal, misty: accent on dark (4.9:1 on Pipe Smoke) */
+  --accent-500: #4b7070; /* Deep Teal, lifted: fills */
+  --accent-600: #3a5c5c; /* DEEP TEAL: text, buttons, stamp (5.5:1) */
+  --burgundy-700: #2c4646; /* Deep Teal, deep: hover (8.0:1). Name kept so components don't change. */
 
   /* Cardboard folders: one neutral Candle Ivory from the palette, not per-case colours */
   --ivory-300: #e4d9c6;
-  --ivory-400: #d9cbb5;  /* candle ivory, ink 8.9:1 */
-  --ivory-500: #c9b89c;  /* ink 7.4:1 */
+  --ivory-400: #d9cbb5;  /* candle ivory */
+  --ivory-500: #c9b89c;
   --folder-fill: var(--ivory-400);
   --folder-on-fill: var(--ink-900);
 
-  /* Night: the only dark scene (404). Glow = glow-in-the-dark ink under UV */
-  --night-950: #141311;
-  --night-800: #2a2f29;  /* wheel lines that stay visible in the dark */
-  --uv-400: #8dff9b;
+  /* Night: dark scenes (hero, 404) — Pipe Smoke after dark */
+  --night-950: #262626;
+  --night-800: #3c3c3c;
+  --uv-400: #9dbab5;
 
-  --shadow-rgb: 43 41 38;
+  --shadow-rgb: 30 30 30;
 
   /* ---------- Color: semantic (use these in components) ---------- */
   --color-bg: var(--sand-50);
@@ -53,7 +55,7 @@
   --tone-fill: var(--sand-500);
 
   /* ---------- Typography ---------- */
-  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Decor only: the dossier "typewriter". PT Mono because it has Cyrillic (Special Elite / Courier Prime don't). */
   --font-mono: 'PT Mono', ui-monospace, 'Courier New', monospace;

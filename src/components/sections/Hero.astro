@@ -1,8 +1,10 @@
 ---
-// Hero composed like an investigation diagram: the name and lead centred on top; below, the detective
-// (the cut-out photo) in the middle, the clues on the left (one per solved case, red strings lead into
-// the photo) and what the client gets on the right (strings come out of the photo into it).
-// From 1100px the clues sit around the photo; on smaller screens everything stacks.
+// Noir hero: a lamp over a brick wall at night. In the middle — the name as letter tiles, the role as a
+// big serif line, the lead and the buttons. Left — the detective's polaroid; right — three clues
+// (one per solved case) pinned like paper notes. Strings run from the polaroid's pin to each clue's pin.
+// From 1100px it's three columns with strings (drawn by a small script from the real pin positions);
+// on smaller screens everything stacks and the strings are hidden.
+// Colours: Sherlock palette only (Pipe Smoke night, Candle Ivory paper and text, Deep Teal, Wool Brown).
 import Button from '../ui/Button.astro';
 import NameTiles from '../ui/NameTiles.astro';
 import { type Lang, useTranslations } from '../../i18n/ui';
@@ -16,159 +18,167 @@ const name = lang === 'uk'
   : { label: 'Stacy Antoci', rows: [{ word: 'STACY', mode: 'static' }, { word: 'ANTOCI', from: 'ACTION', mode: 'anagram' }] };
 
 const clues = [
-  { n: 1, slug: 'identify-onboarding', icon: 'funnel' },
-  { n: 2, slug: 'identify-design-system', icon: 'layers' },
-  { n: 3, slug: 'identify-homepage', icon: 'screen' },
+  { n: 1, slug: 'identify-onboarding' },
+  { n: 2, slug: 'identify-design-system' },
+  { n: 3, slug: 'identify-homepage' },
 ] as const;
-const results = [1, 2, 3] as const;
 ---
-<section class="hero">
-  <div class="container hero__inner">
+<section class="hero" style={`--hero-bg: url(${base}hero-brick.jpg)`}>
+  <div class="hero__bg" aria-hidden="true"></div>
+
+  <div class="container hero__inner" data-board>
+    <svg class="strings" aria-hidden="true"><g data-strings></g></svg>
+
+    <figure class="polaroid">
+      <span class="pin" data-pin="from" aria-hidden="true"></span>
+      <img src={`${base}portrait-polaroid.jpg`} width="900" height="969" alt={t('hero.photoAlt')} fetchpriority="high" />
+      <figcaption class="polaroid__caption"><span class="dot" aria-hidden="true"></span>{t('hero.status')}</figcaption>
+    </figure>
+
     <div class="hero__text">
-      <p class="eyebrow t-subtitle-1">{t('hero.eyebrow')}</p>
       <h1 class="hero__name"><NameTiles label={name.label} rows={name.rows as any} /></h1>
       <p class="hint t-caption">{t('hero.hint')}</p>
-      <p class="lead t-body-1">{t('hero.role')} {t('hero.text')}</p>
+      <p class="eyebrow">{t('hero.eyebrow')}</p>
+      <p class="headline">{t('hero.role')}</p>
+      <p class="lead t-body-1">{t('hero.text')}</p>
       <div class="actions">
         <Button href="#cases" size="lg">{t('hero.cta')}</Button>
         <Button href="#contact" size="lg" variant="secondary">{t('nav.contact')}</Button>
       </div>
     </div>
 
-    <div class="stage">
-      <!-- Strings, drawn in the stage's own 240×100 space (the stage keeps a 12:5 ratio) -->
-      <svg class="strings" viewBox="0 0 240 100" aria-hidden="true">
-        <path class="s s--red" d="M60 15 C 90 15, 100 55, 120 62" />
-        <path class="s s--red" d="M91 50 C 104 50, 110 58, 120 62" />
-        <path class="s s--red" d="M62 79 C 90 79, 100 66, 120 62" />
-        <path class="s s--red" d="M120 62 C 148 62, 158 36, 180 36" />
-        <path class="s s--ivory" d="M120 62 C 150 62, 160 46, 180 46" />
-        <path class="s s--grey" d="M120 62 C 150 64, 160 56, 180 56" />
-      </svg>
-
-      <figure class="photo">
-        <img src={`${base}portrait.webp`} width="1200" height="1527" alt={t('hero.photoAlt')} fetchpriority="high" />
-        <figcaption class="status t-body-3"><span class="status__dot" aria-hidden="true"></span>{t('hero.status')}</figcaption>
-      </figure>
-
-      <ul class="clues" aria-label={t('hero.clues')}>
-        {clues.map((c) => (
-          <li class={`glass clue clue--${c.n}`}>
-            <a href={url(lang, `cases/${c.slug}`)}>
-              <span class="icon" aria-hidden="true">
-                {c.icon === 'funnel' && <svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" /></svg>}
-                {c.icon === 'layers' && <svg viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4z" /><path d="m4 12 8 4 8-4M4 16l8 4 8-4" /></svg>}
-                {c.icon === 'screen' && <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M10 7h4M10 10h4M10 13h4M10 16h2" /></svg>}
-              </span>
-              <span class="clue__body">
-                <span class="clue__title t-body-2">{t(`hero.clue.${c.n}.title`)}</span>
-                <span class="clue__text t-body-3">{t(`hero.clue.${c.n}.text`)}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-
-      <div class="glass result">
-        <p class="result__title t-subtitle-2">{t('hero.result.title')}</p>
-        <ul class="result__items">
-          {results.map((n) => (
-            <li>
-              <span class="icon" aria-hidden="true">
-                {n === 1 && <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5" /><path d="m15 15 5 5" /></svg>}
-                {n === 2 && <svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>}
-                {n === 3 && <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 9h17M9 9v10.5" /></svg>}
-              </span>
-              <span class="t-caption">{t(`hero.result.${n}`)}</span>
-            </li>
-          ))}
-        </ul>
-        <span class="result__arrow" aria-hidden="true"></span>
-        <p class="result__text t-body-3">{t('hero.result.text')}</p>
-      </div>
-    </div>
+    <ul class="clues" aria-label={t('hero.clues')}>
+      {clues.map((c) => (
+        <li class={`note note--${c.n}`}>
+          <span class="pin" data-pin="to" aria-hidden="true"></span>
+          <a href={url(lang, `cases/${c.slug}`)}>
+            <span class="note__no">№ 0{c.n}</span>
+            <span class="note__title">{t(`hero.clue.${c.n}.title`)}</span>
+            <span class="note__text t-body-3">{t(`hero.clue.${c.n}.text`)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
 
+<script>
+  // Strings: from the polaroid's pin to every clue's pin, sagging a little like real thread.
+  function draw(board: HTMLElement) {
+    const svg = board.querySelector<SVGSVGElement>('.strings');
+    const g = board.querySelector('[data-strings]');
+    const from = board.querySelector<HTMLElement>('[data-pin="from"]');
+    if (!svg || !g || !from) return;
+    if (getComputedStyle(svg).display === 'none') { g.innerHTML = ''; return; }
+    const box = board.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    const c = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    };
+    const a = c(from);
+    g.innerHTML = [...board.querySelectorAll('[data-pin="to"]')].map((el) => {
+      const b = c(el);
+      const sag = Math.min(140, Math.abs(b.x - a.x) * 0.18);
+      return `<path d="M${a.x} ${a.y} Q ${(a.x + b.x) / 2} ${Math.max(a.y, b.y) + sag} ${b.x} ${b.y}" />`;
+    }).join('');
+  }
+  const boards = [...document.querySelectorAll<HTMLElement>('[data-board]')];
+  const redraw = () => boards.forEach(draw);
+  redraw();
+  addEventListener('load', redraw);
+  document.fonts?.ready.then(redraw);
+  new ResizeObserver(redraw).observe(document.documentElement);
+</script>
+
 <style>
-  /* Dark band in the palette: night base, Deep Teal glow top right, brick glow bottom left */
   .hero {
-    --color-text: var(--sand-50); --color-text-muted: var(--sand-200); --color-bg: var(--night-950);
-    --color-accent: var(--accent-600); --color-accent-hover: var(--burgundy-700); --color-on-accent: var(--paper);
-    --glass-line: rgb(243 237 227 / 0.14);
-    position: relative; overflow: hidden; color: var(--color-text);
+    /* Local scene colours: night, Candle Ivory text, ivory buttons */
+    --color-bg: var(--night-950); --color-text: var(--sand-100); --color-text-muted: var(--sand-500);
+    --color-accent: var(--sand-100); --color-accent-hover: var(--paper); --color-on-accent: var(--ink-900);
+    position: relative; overflow: hidden; color: var(--color-text); background: var(--night-950);
+    isolation: isolate;
+  }
+  /* Lamp over a brick wall, pushed into Pipe Smoke with a Deep Teal haze, fading into the night at the edges */
+  .hero__bg { position: absolute; inset: 0; z-index: -1; background: var(--hero-bg) center top / cover no-repeat; filter: grayscale(1) contrast(1.1); opacity: 0.7; }
+  .hero__bg::after {
+    content: ''; position: absolute; inset: 0;
     background:
-      radial-gradient(60% 70% at 95% 10%, rgb(58 92 92 / 0.55), transparent 70%),
-      radial-gradient(55% 60% at 0% 100%, rgb(162 59 42 / 0.35), transparent 70%),
-      var(--night-950);
+      radial-gradient(ellipse 55% 60% at 50% 0%, transparent 0 30%, rgb(38 38 38 / 0.9) 78%),
+      linear-gradient(rgb(58 92 92 / 0.18), rgb(58 92 92 / 0.18)),
+      linear-gradient(transparent 70%, var(--night-950));
   }
-  .hero__inner { display: grid; gap: var(--space-12); padding-top: var(--space-16); }
-  .hero__text { display: grid; gap: var(--space-5, 1.25rem); justify-items: center; text-align: center; }
-  .eyebrow { color: var(--accent-400); } /* 4.9:1 on night */
-  .hero__name { margin: 0; }
-  .hint { color: var(--color-text-muted); }
-  .lead { color: var(--color-text-muted); max-width: 52ch; }
-  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-2); }
 
-  /* ---------- Stage: stacked on small screens ---------- */
-  .stage { position: relative; display: grid; gap: var(--space-4); padding-bottom: var(--space-12); }
+  .hero__inner { position: relative; display: grid; gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
   .strings { display: none; }
-  .photo { position: relative; margin: 0 auto; width: min(100%, 340px); }
-  .photo::before { content: ''; position: absolute; inset: 0 -30% 20%; background: radial-gradient(closest-side, rgb(243 237 227 / 0.14), transparent); }
-  .photo img { position: relative; display: block; width: 100%; height: auto; filter: saturate(0.85) contrast(1.04); }
-  @media (max-width: 1099px) { .photo img { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); } }
-  .status {
-    position: absolute; left: 50%; bottom: 8%; transform: translateX(-50%); white-space: nowrap;
-    display: inline-flex; align-items: center; gap: var(--space-2);
-    padding: var(--space-2) var(--space-4); border-radius: 999px;
-    background: rgb(20 19 17 / 0.7); border: 1px solid var(--glass-line); backdrop-filter: blur(8px);
+
+  /* ---------- Centre: name, role, lead, buttons ---------- */
+  .hero__text { display: grid; gap: var(--space-4); justify-items: center; text-align: center; position: relative; z-index: 2; }
+  .hero__name { margin: 0 0 var(--space-2); }
+  .hint { color: var(--color-text-muted); }
+  .eyebrow {
+    margin-top: var(--space-4); padding: var(--space-2) var(--space-4);
+    font: var(--weight-regular) var(--text-xs)/1.3 var(--font-mono); letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--accent-400); background: rgb(38 38 38 / 0.85); border: 1px solid rgb(217 203 181 / 0.16);
   }
-  .status__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-400); box-shadow: 0 0 0 4px rgb(207 106 74 / 0.25); }
-
-  .glass {
-    background: linear-gradient(180deg, rgb(243 237 227 / 0.07), rgb(243 237 227 / 0.03));
-    border: 1px solid var(--glass-line); border-radius: var(--radius-lg);
-    backdrop-filter: blur(10px); box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  .headline {
+    max-width: 19ch; color: var(--sand-100);
+    font: var(--weight-bold) clamp(2rem, 1.2rem + 2.6vw, 3.4rem)/1.08 var(--font-display); letter-spacing: -0.01em;
+    text-wrap: balance; text-shadow: 0 2px 0 rgb(0 0 0 / 0.3), 0 14px 40px rgb(0 0 0 / 0.8);
   }
-  .clues { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
-  .clue a { display: flex; gap: var(--space-3); padding: var(--space-4); color: inherit; text-decoration: none; height: 100%; }
-  .clue__body { display: grid; gap: var(--space-1); }
-  .clue__title { font-weight: var(--weight-semibold, 600); }
-  .clue__text { color: var(--color-text-muted); }
-  .clue a:hover .clue__title { text-decoration: underline; text-underline-offset: 0.18em; }
-  .clue a:focus-visible { outline: 2px solid var(--sand-50); outline-offset: 3px; border-radius: var(--radius-lg); }
+  .lead { color: var(--color-text-muted); max-width: 46ch; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-4); }
 
-  .icon {
-    flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-md);
-    border: 1px solid var(--glass-line); background: rgb(243 237 227 / 0.05);
+  /* ---------- Pins (Wool Brown) ---------- */
+  .pin {
+    position: absolute; top: -7px; left: 50%; z-index: 3; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #a8846a, var(--wool-600) 55%, #3a2a1f);
+    box-shadow: 0 3px 4px rgb(0 0 0 / 0.5);
   }
-  .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
-  .result { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-5, 1.25rem) var(--space-4); text-align: center; }
-  .result__title { color: var(--color-text-muted); }
-  .result__items { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: var(--space-4); }
-  .result__items li { display: grid; justify-items: center; gap: var(--space-2); }
-  .result__arrow { width: 1px; height: 22px; background: linear-gradient(var(--glass-line), var(--accent-400)); position: relative; }
-  .result__arrow::after { content: ''; position: absolute; left: -3px; bottom: -2px; border: 3.5px solid transparent; border-top-color: var(--accent-400); }
-  .result__text { max-width: 24ch; }
+  /* ---------- Polaroid ---------- */
+  .polaroid {
+    position: relative; z-index: 1; justify-self: center; width: min(100%, 260px); margin: 0;
+    padding: 12px 12px 46px; background: var(--paper); transform: rotate(-4deg);
+    box-shadow: 0 18px 36px rgb(0 0 0 / 0.55);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .polaroid img { width: 100%; height: auto; aspect-ratio: 900 / 969; object-fit: cover; filter: grayscale(1) contrast(1.1); transition: filter 0.6s ease; }
+  .polaroid:hover { transform: rotate(-1.5deg) scale(1.03); }
+  .polaroid:hover img { filter: none; }
+  .polaroid__caption {
+    position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; align-items: center; gap: var(--space-2);
+    font: var(--type-typewriter); font-size: var(--text-sm); color: var(--ink-900);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-700); box-shadow: 0 0 0 3px rgb(58 92 92 / 0.22); }
 
-  /* ---------- Stage as a diagram: clues left, photo centre, result right ---------- */
+  /* ---------- Clues: paper notes ---------- */
+  .clues { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .note { position: relative; background: var(--paper); color: var(--ink-900); box-shadow: 0 14px 28px rgb(0 0 0 / 0.5); transition: transform var(--duration-base) var(--ease-out); }
+  .note--1 { transform: rotate(-1.6deg); }
+  .note--2 { transform: rotate(1.3deg); }
+  .note--3 { transform: rotate(-0.8deg); }
+  .note:hover { transform: rotate(0deg) translateY(-3px); }
+  .note a { display: grid; gap: var(--space-1); padding: var(--space-6) var(--space-4) var(--space-4); color: inherit; text-decoration: none; }
+  .note__no { font: var(--type-typewriter); font-size: var(--text-xs); letter-spacing: 0.12em; color: var(--teal-700); }
+  .note__title { font: var(--weight-bold) var(--text-lg)/1.2 var(--font-display); }
+  .note__text { color: var(--ink-700); }
+  .note a:hover .note__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .note a:focus-visible { outline: 2px solid var(--sand-100); outline-offset: 4px; }
+
+  /* ---------- Board: polaroid | text | clues, with strings ---------- */
   @media (min-width: 1100px) {
-    .stage { display: block; aspect-ratio: 12 / 5; padding-bottom: 0; }
-    .strings { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-    .s { fill: none; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-    .s--red { stroke: var(--accent-400); opacity: 0.85; }
-    .s--ivory { stroke: var(--sand-200); opacity: 0.7; }
-    .s--grey { stroke: var(--sand-500); opacity: 0.8; }
+    .hero__inner { grid-template-columns: 240px minmax(0, 1fr) 240px; gap: var(--space-8); align-items: start; }
+    .polaroid { grid-column: 1; grid-row: 1; margin-top: var(--space-8); }
+    .hero__text { grid-column: 2; grid-row: 1; }
+    .clues { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; gap: var(--space-12); margin-top: var(--space-4); }
+    .strings {
+      display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+      fill: none; stroke: var(--sand-200); stroke-width: 1.5; stroke-linecap: round; opacity: 0.6;
+    }
+  }
 
-    .photo { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; transform: translateX(-50%); margin: 0; }
-    .photo img { height: 100%; width: auto; }
-
-    .clues { display: contents; }
-    .clue { position: absolute; width: 25%; z-index: 1; }
-    .clue--1 { left: 0; top: 4%; }
-    .clue--2 { left: 13%; top: 39%; }
-    .clue--3 { left: 1%; top: 67%; }
-    .result { position: absolute; right: 0; top: 18%; width: 25%; z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .polaroid, .note, .polaroid img { transition: none; }
   }
 </style>
