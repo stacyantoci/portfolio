@@ -1,27 +1,20 @@
 ---
-// "Ransom note" letters: every letter cut from a different old newspaper or book. Pure CSS: a mix of
-// Cyrillic-capable display fonts (loaded only for the glyphs used, see FONT_URL), neutral papers, grain,
-// scissor-cut edges (irregular clip-path), tilt and a small drop shadow. Deterministic per `seed`.
+// "Ransom note" letters: each letter cut from a different old newspaper. Like a real one, it mixes two kinds:
+// big headline letters (mostly capitals) and small letters cut from the running text (mostly lower-case,
+// with more paper left around them). Pure CSS: fonts from ransom-fonts.ts (load them with ransomFontUrl),
+// neutral papers, grain, scissor-cut edges (irregular clip-path), tilt, a small shadow. Deterministic per `seed`.
+import { HEAD, BODY } from './ransom-fonts';
 interface Props { text: string; seed?: number; size?: string; class?: string }
 const { text, seed = 1, size = 'clamp(2.5rem, 7vw, 5.5rem)', class: cls } = Astro.props;
 
-// family, css stack, weight, can be lower-case
-const FONTS = [
-  ['Playfair Display', "'Playfair Display', serif", 900],
-  ['Oswald', "'Oswald', sans-serif", 600],
-  ['Rubik Mono One', "'Rubik Mono One', monospace", 400],
-  ['Yeseva One', "'Yeseva One', serif", 400],
-  ['Old Standard TT', "'Old Standard TT', serif", 700],
-  ['Russo One', "'Russo One', sans-serif", 400],
-  ['Lora', 'var(--font-display)', 500],
-  ['PT Mono', 'var(--font-mono)', 400],
+// paper, ink, effect. Headlines can be a black cut-out now and then; the running text is always on light newsprint.
+const HEAD_PAPERS = [
+  ['#fbf8f2', '#1f1d1b', 'grain'], ['#ffffff', '#1f1d1b', 'none'], ['#ece6da', '#2b2926', 'dots'],
+  ['#f4efe4', '#1f1d1b', 'none'], ['#2b2926', '#f4efe4', 'none'],
 ] as const;
-// paper, ink, effect: neutral like cut-outs from old newspapers and books — white, cream, newsprint,
-// black ink; a black cut-out only now and then (listed once among many light ones)
-const PAPERS = [
-  ['#fbf8f2', '#1f1d1b', 'grain'], ['#f4efe4', '#1f1d1b', 'grain'], ['#ece6da', '#2b2926', 'dots'],
-  ['#ffffff', '#1f1d1b', 'none'], ['#e4ddd0', '#2b2926', 'grain'], ['#f7f3ea', '#3c3c3c', 'none'],
-  ['#fbf8f2', '#1f1d1b', 'none'], ['#efe9dd', '#1f1d1b', 'grain'], ['#2b2926', '#f4efe4', 'none'],
+const BODY_PAPERS = [
+  ['#ece6da', '#2b2926', 'grain'], ['#e4ddd0', '#2b2926', 'grain'], ['#f4efe4', '#3c3c3c', 'none'],
+  ['#efe9dd', '#1f1d1b', 'grain'], ['#fbf8f2', '#2b2926', 'none'],
 ] as const;
 
 function rng(n: number) { // mulberry32
@@ -29,45 +22,60 @@ function rng(n: number) { // mulberry32
   return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 const r = rng(seed * 7919 + text.length);
-const pick = <T,>(arr: readonly T[]) => arr[Math.floor(r() * arr.length)];
-let lastFont = -1, lastPaper = -1;
+const between = (a: number, b: number) => a + r() * (b - a);
+const last: Record<string, number> = {};
+const pickNoRepeat = <T,>(key: string, arr: readonly T[]) => {
+  let i = Math.floor(r() * arr.length); if (i === last[key]) i = (i + 1) % arr.length; last[key] = i; return arr[i];
+};
+let lastKind = '';
 
-const pieces = [...text].map((ch) => {
-  if (ch === ' ') return { space: true as const };
-  let f = Math.floor(r() * FONTS.length); if (f === lastFont) f = (f + 1) % FONTS.length; lastFont = f;
-  let p = Math.floor(r() * PAPERS.length); if (p === lastPaper) p = (p + 1) % PAPERS.length; lastPaper = p;
-  const [, stack, weight] = FONTS[f];
-  const [bg, ink, fx] = PAPERS[p];
-  const lower = r() < 0.35;
-  // scissor cut: 4 corners pulled in/out by up to ~7%, plus a nick on one side sometimes
-  const j = () => (r() * 7).toFixed(1);
-  const clip = `polygon(${j()}% ${j()}%, ${(100 - +j()).toFixed(1)}% ${j()}%, ${(100 - +j()).toFixed(1)}% ${(100 - +j()).toFixed(1)}%, ${j()}% ${(100 - +j()).toFixed(1)}%)`;
+const pieces = [...text].map((ch, idx) => {
+  if (ch === ' ') { lastKind = ''; return { space: true as const }; }
+  // ~40% small letters from the text; never three of a kind in a row would be nicer, two is fine
+  let kind = idx === 0 || r() < 0.6 ? 'head' : 'body';
+  if (kind === 'body' && lastKind === 'body' && r() < 0.6) kind = 'head';
+  lastKind = kind;
+  const head = kind === 'head';
+  const font = pickNoRepeat(kind, head ? HEAD : BODY);
+  const [bg, ink, fx] = pickNoRepeat(kind + 'p', head ? HEAD_PAPERS : BODY_PAPERS);
+  const lower = head ? r() < 0.15 : r() < 0.75;
+  // scissor cut: 4 corners pulled in by up to ~7% (text pieces are cut more carelessly: up to ~10%)
+  const m = head ? 7 : 10;
+  const j = () => (r() * m).toFixed(1);
+  const k = () => (100 - r() * m).toFixed(1);
+  const clip = `polygon(${j()}% ${j()}%, ${k()}% ${j()}%, ${k()}% ${k()}%, ${j()}% ${k()}%)`;
   return {
-    space: false as const, ch: lower ? ch.toLowerCase() : ch.toUpperCase(),
+    space: false as const, kind, ch: lower ? ch.toLowerCase() : ch.toUpperCase(), fx,
     style: [
-      `--bg:${bg}`, `--ink:${ink}`, `font-family:${stack}`, `font-weight:${weight}`,
-      `--rot:${(r() * 8 - 4).toFixed(1)}deg`, `--s:${(0.8 + r() * 0.4).toFixed(2)}`,
-      `--y:${(r() * 0.16 - 0.08).toFixed(2)}em`, `--px:${(0.03 + r() * 0.08).toFixed(2)}em`, `--clip:${clip}`,
-    ].join(';'),
-    fx,
+      `--bg:${bg}`, `--ink:${ink}`, `font-family:${font.css}`, `font-weight:${font.weight}`,
+      font.italic ? 'font-style:italic' : '',
+      `--rot:${between(-4, 4).toFixed(1)}deg`,
+      `--s:${(head ? between(0.95, 1.25) : between(0.5, 0.68)).toFixed(2)}`,
+      `--y:${between(-0.1, 0.1).toFixed(2)}em`,
+      `--px:${(head ? between(0.03, 0.1) : between(0.12, 0.28)).toFixed(2)}em`,
+      `--py:${(head ? between(0.04, 0.08) : between(0.1, 0.22)).toFixed(2)}em`,
+      `--clip:${clip}`,
+    ].filter(Boolean).join(';'),
   };
 });
 ---
 <span class:list={['ransom', cls]} style={`--size: ${size}`} aria-label={text} role="img">
   {pieces.map((p) => p.space ? <span class="ransom__gap" aria-hidden="true" /> : (
-    <span class="ransom__cut" aria-hidden="true" style={p.style}>
+    <span class:list={['ransom__cut', `ransom__cut--${p.kind}`]} aria-hidden="true" style={p.style}>
       <span class:list={['ransom__paper', `fx-${p.fx}`]}>{p.ch}</span>
     </span>
   ))}
 </span>
 
 <style>
-  .ransom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.06em 0.04em; font-size: var(--size); line-height: 1; }
+  .ransom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.06em 0.03em; font-size: var(--size); line-height: 1; }
   .ransom__gap { width: 0.35em; }
   /* The shadow sits on the wrapper, because clip-path on the paper would cut it off */
   .ransom__cut { display: inline-block; transform: translateY(var(--y)) rotate(var(--rot)); filter: drop-shadow(0 0.02em 0.03em rgb(43 41 38 / 0.28)); }
+  /* Small text cut-outs sit a bit lower, as if glued along the bottom line of the big letters */
+  .ransom__cut--body { align-self: flex-end; margin-bottom: 0.08em; }
   .ransom__paper {
-    display: inline-block; padding: 0.05em var(--px) 0.07em;
+    display: inline-block; padding: var(--py) var(--px);
     font-size: calc(1em * var(--s)); background-color: var(--bg); color: var(--ink);
     clip-path: var(--clip);
   }

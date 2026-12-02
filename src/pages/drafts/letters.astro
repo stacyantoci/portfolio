@@ -2,11 +2,10 @@
 // PROTOTYPE: cut-out "ransom note" letters for headings. Fonts load only the glyphs used (Google Fonts `text=`).
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RansomText from '../../components/drafts/RansomText.astro';
+import { ransomFontUrl } from '../../components/drafts/ransom-fonts';
 
 const samples = ['Stacy Antoci', 'Стася Анточ', 'Справи', 'Свідчення', 'Про мене', 'Маєте справу?'];
-const glyphs = [...new Set(samples.join('').replace(/\s/g, '') + samples.join('').toUpperCase().replace(/\s/g, '') + samples.join('').toLowerCase().replace(/\s/g, ''))].join('');
-const families = ['Playfair+Display:wght@900', 'Oswald:wght@600', 'Rubik+Mono+One', 'Yeseva+One', 'Old+Standard+TT:wght@700', 'Russo+One'];
-const FONT_URL = `https://fonts.googleapis.com/css2?${families.map((f) => `family=${f}`).join('&')}&text=${encodeURIComponent(glyphs)}&display=swap`;
+const FONT_URL = ransomFontUrl(samples);
 ---
 <BaseLayout lang="uk" title="Прототип: вирізані літери — Stacy Antoci" noindex>
   <link slot="head" rel="stylesheet" href={FONT_URL} />
@@ -14,7 +13,7 @@ const FONT_URL = `https://fonts.googleapis.com/css2?${families.map((f) => `famil
     <header class="intro">
       <p class="t-subtitle-1 intro__eyebrow">Прототип · типографіка</p>
       <h1 class="t-h1">Вирізані літери</h1>
-      <p class="t-body-1 intro__text">Кожна літера ніби вирізана зі старої газети чи книжки: свій шрифт, відтінок паперу, нахил і нерівний край. Палітра нейтральна: білий, кремовий, газетний папір і чорне чорнило. Усе кодом, без картинок, тож працює для будь-якого слова й обох мов. Нижче три варіанти «розкладки» для імені, щоб порівняти.</p>
+      <p class="t-body-1 intro__text">Кожна літера ніби вирізана зі старої газети: великі — із заголовків (дідона, вузький гротеск, брусковий), дрібні — з основного тексту (антиква, зрідка машинка), з запасом паперу навколо. Палітра нейтральна: білий, кремовий, газетний папір і чорне чорнило. Усе кодом, без картинок, тож працює для будь-якого слова й обох мов. Нижче три варіанти «розкладки» для імені, щоб порівняти.</p>
     </header>
 
     <div class="sheet">
