@@ -1,0 +1,81 @@
+---
+// "More case files" at the end of a case page: three cards of different heights,
+// covers aligned to one bottom line, texts starting on one line.
+import { getCollection, type CollectionEntry } from 'astro:content';
+import ProjectCard from '../ui/ProjectCard.astro';
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
+
+interface Props { current: CollectionEntry<'cases'> }
+const { current } = Astro.props;
+const lang: Lang = langFromId(current.id);
+const t = useTranslations(lang);
+
+const SLOTS = 3;
+/** Cover proportions per position: this is what creates the "steps". */
+const RATIOS = ['21 / 20', '3 / 4', '9 / 10'];
+
+const all = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
+  .sort((a, b) => a.data.order - b.data.order);
+// Start right after the current case and wrap around, so the next one is always first.
+const idx = all.findIndex((c) => c.id === current.id);
+const others = [...all.slice(idx + 1), ...all.slice(0, Math.max(idx, 0))]
+  .filter((c) => c.id !== current.id)
+  .slice(0, SLOTS);
+const placeholders = SLOTS - others.length;
+---
+<section class="container more" aria-labelledby="more-title">
+  <h2 id="more-title" class="more__title">{t('case.more')}</h2>
+  <div class="more__grid">
+    {others.map((c, i) => (
+      <ProjectCard
+        variant="plain"
+        ratio={RATIOS[i]}
+        href={url(lang, `cases/${slugFromId(c.id)}`)}
+        label={`${t('cases.file')}${c.data.caseNumber}`}
+        title={c.data.title}
+        description={c.data.summary}
+        tags={c.data.tags}
+        cover={c.data.cover}
+      />
+    ))}
+    {Array.from({ length: placeholders }, (_, i) => (
+      <ProjectCard
+        variant="plain"
+        ratio={RATIOS[others.length + i]}
+        classified
+        classifiedText={t('cases.classified')}
+        label={t('cases.file') + '???'}
+        title={t('cases.soon')}
+        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+      />
+    ))}
+  </div>
+</section>
+
+<style>
+  .more { display: grid; gap: var(--space-12); padding-block: var(--space-16) var(--space-12); }
+  .more__title { font-size: var(--text-3xl); }
+
+  .more__grid { display: grid; gap: var(--space-12); }
+  /* On phones the steps don't read anyway: one column, same proportions for all. */
+  @media (max-width: 767px) {
+    .more__grid :global(.card__media) { aspect-ratio: 4 / 3; }
+  }
+
+  @media (min-width: 768px) {
+    .more__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      /* row 1: covers (bottom-aligned), row 2: texts (top-aligned) */
+      grid-template-rows: auto auto;
+      column-gap: var(--space-6);
+      row-gap: 0;
+    }
+    .more__grid > :global(.card) {
+      grid-row: span 2;
+      display: grid;
+      grid-template-rows: subgrid;
+    }
+    .more__grid :global(.card__media) { align-self: end; }
+  }
+</style>
