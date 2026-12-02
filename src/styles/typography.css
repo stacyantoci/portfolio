@@ -1,0 +1,36 @@
+/*
+ * Text styles — the only place where size, weight, line-height and tracking are combined.
+ * Values live in tokens.css (--type-* / --tracking-*); the UI kit table reads them from there.
+ *
+ * In components: put the class on the element (or on a parent — font is inherited)
+ * and keep only color / layout in the component's own CSS.
+ */
+
+/* title */
+.t-display { font: var(--type-display); letter-spacing: var(--tracking-display); }
+.t-h1 { font: var(--type-h1); letter-spacing: var(--tracking-h1); }
+.t-h2 { font: var(--type-h2); letter-spacing: var(--tracking-h2); }
+.t-h3 { font: var(--type-h3); letter-spacing: var(--tracking-h3); }
+.t-h4 { font: var(--type-h4); letter-spacing: var(--tracking-h4); }
+
+/* subtitle — small caps labels */
+.t-subtitle-1 { font: var(--type-subtitle-1); letter-spacing: var(--tracking-subtitle-1); text-transform: uppercase; }
+.t-subtitle-2 { font: var(--type-subtitle-2); letter-spacing: var(--tracking-subtitle-2); text-transform: uppercase; }
+
+/* body */
+.t-body-1 { font: var(--type-body-1); letter-spacing: var(--tracking-body-1); }
+.t-body-2 { font: var(--type-body-2); letter-spacing: var(--tracking-body-2); }
+.t-body-3 { font: var(--type-body-3); letter-spacing: var(--tracking-body-3); }
+.t-quote { font: var(--type-quote); letter-spacing: var(--tracking-quote); }
+.t-caption { font: var(--type-caption); letter-spacing: var(--tracking-caption); }
+
+/* interface */
+.t-label { font: var(--type-label); letter-spacing: var(--tracking-label); }
+.t-button-1 { font: var(--type-button-1); letter-spacing: var(--tracking-button-1); }
+.t-button-2 { font: var(--type-button-2); letter-spacing: var(--tracking-button-2); }
+.t-tag { font: var(--type-tag); letter-spacing: var(--tracking-tag); }
+
+/* decor */
+.t-stamp { font: var(--type-stamp); letter-spacing: var(--tracking-stamp); text-transform: uppercase; }
+.t-logo { font: var(--type-logo); letter-spacing: var(--tracking-logo); }
+.t-typewriter { font: var(--type-typewriter); letter-spacing: var(--tracking-typewriter); }

@@ -1,0 +1,28 @@
+---
+// How I work, as the four steps of an investigation. A real sequence, so the steps are numbered.
+import SectionHeading from '../ui/SectionHeading.astro';
+import { type Lang, useTranslations } from '../../i18n/ui';
+interface Props { lang: Lang }
+const t = useTranslations(Astro.props.lang);
+const steps = [1, 2, 3, 4] as const;
+---
+<section id="method" class="container section">
+  <SectionHeading eyebrow={t('method.eyebrow')} title={t('method.title')} />
+  <ol class="steps">
+    {steps.map((n) => (
+      <li class="step">
+        <span class="step__num t-subtitle-1" aria-hidden="true">{String(n).padStart(2, '0')}</span>
+        <h3 class="t-h4">{t(`method.${n}.title`)}</h3>
+        <p class="t-body-3">{t(`method.${n}.text`)}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .section { display: grid; gap: var(--space-10, 2.5rem); padding-block: var(--space-16); scroll-margin-top: 64px; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .step { display: grid; align-content: start; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--color-text); }
+  .step__num { color: var(--color-accent); }
+  .step p { color: var(--color-text-muted); }
+</style>

@@ -5,45 +5,122 @@
  */
 
 :root {
-  /* ---------- Color: primitives ---------- */
-  --sand-50: #faf7f2;
-  --sand-100: #f4efe6;
-  --sand-200: #e6ddcf;
-  --sand-500: #9a8f80;
-  --ink-700: #3a3747;
-  --ink-800: #2a2836;
-  --ink-900: #1f1d2b;
-  --accent-400: #ff8a65;
-  --accent-500: #f26b43;
-  --accent-600: #d9532b;
+  /* ---------- Color: primitives ----------
+   * "Detective's desk": candle-ivory paper, pipe-smoke ink, foggy grey, wool brown, deep teal,
+   * warmed up by brick terracotta and burgundy. Contrast is noted against --sand-50 (page bg).
+   */
+  --sand-50: #f3ede3;   /* page */
+  --sand-100: #e9e0d1;  /* plates, tints */
+  --sand-200: #d9cbb5;  /* candle ivory: lines, borders */
+  --sand-500: #8f8170;
+  --paper: #fbf8f2;     /* cards, folders */
+  --ink-700: #5e5e5e;   /* foggy grey, 5.6:1 */
+  --ink-800: #3c3c3c;   /* pipe smoke, 9.5:1 */
+  --ink-900: #2b2926;   /* text, 12.5:1 */
+  --wool-600: #6a4e3b;  /* wool brown, 6.5:1 */
+  --teal-700: #3a5c5c;  /* deep teal, 6.3:1 */
+  --accent-400: #cf6a4a;
+  --accent-500: #b4482c; /* terracotta: fills only (4.6:1) */
+  --accent-600: #a23b2a; /* brick: text, buttons, stamp (5.6:1) */
+  --burgundy-700: #7e2a2e; /* hover, depth (8.0:1) */
+
+  /* Cardboard folders: one neutral Candle Ivory from the palette, not per-case colours */
+  --ivory-300: #e4d9c6;
+  --ivory-400: #d9cbb5;  /* candle ivory, ink 8.9:1 */
+  --ivory-500: #c9b89c;  /* ink 7.4:1 */
+  --folder-fill: var(--ivory-400);
+  --folder-on-fill: var(--ink-900);
+
+  /* Night: the only dark scene (404). Glow = glow-in-the-dark ink under UV */
+  --night-950: #141311;
+  --night-800: #2a2f29;  /* wheel lines that stay visible in the dark */
+  --uv-400: #8dff9b;
+
+  --shadow-rgb: 43 41 38;
 
   /* ---------- Color: semantic (use these in components) ---------- */
   --color-bg: var(--sand-50);
-  --color-surface: #ffffff;
+  --color-surface: var(--paper);
   --color-text: var(--ink-900);
-  --color-text-muted: #6b6578;
+  --color-text-muted: var(--ink-700);
   --color-border: var(--sand-200);
   --color-accent: var(--accent-600);
-  --color-accent-hover: var(--accent-500);
-  --color-on-accent: #ffffff;
+  --color-accent-hover: var(--burgundy-700);
+  --color-on-accent: var(--paper);
+
+  /* Neutral tone for case placeholders and the metrics band (no per-case colours) */
+  --tone-soft: var(--sand-100);
+  --tone-fill: var(--sand-500);
 
   /* ---------- Typography ---------- */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Decor only: the dossier "typewriter". PT Mono because it has Cyrillic (Special Elite / Courier Prime don't). */
+  --font-mono: 'PT Mono', ui-monospace, 'Courier New', monospace;
 
+  /* Size scale. Large steps are fluid: min on phones → max from ~1200px. */
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.875rem;  /* 14 */
   --text-base: 1rem;    /* 16 */
   --text-lg: 1.25rem;   /* 20 */
-  --text-xl: 1.75rem;   /* 28 */
-  --text-2xl: 2.5rem;   /* 40 */
-  --text-3xl: clamp(2.75rem, 6vw, 4.5rem); /* 44 → 72, fluid */
+  --text-xl: clamp(1.5rem, 1.2rem + 1vw, 1.75rem);      /* 24 → 28 */
+  --text-2xl: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);  /* 30 → 40 */
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.2vw, 3.25rem);  /* 36 → 52 */
+  --text-4xl: clamp(2.75rem, 6vw, 4.5rem);              /* 44 → 72 */
 
-  --leading-tight: 1.1;
-  --leading-normal: 1.6;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
+
+  /*
+   * ---------- Type styles ----------
+   * One named style = font shorthand (weight size/line-height family) + tracking.
+   * Use them through the .t-* classes in typography.css; the tokens are for places
+   * where a class can't be added (markdown content, element defaults).
+   * Figma → CSS: line-height 110% = 1.1, letter spacing -1% = -0.01em.
+   */
+  --type-display: var(--weight-medium) var(--text-4xl)/1.05 var(--font-display);
+  --tracking-display: -0.02em;
+  --type-h1: var(--weight-medium) var(--text-3xl)/1.1 var(--font-display);
+  --tracking-h1: -0.015em;
+  --type-h2: var(--weight-medium) var(--text-2xl)/1.1 var(--font-display);
+  --tracking-h2: -0.01em;
+  --type-h3: var(--weight-medium) var(--text-xl)/1.2 var(--font-display);
+  --tracking-h3: -0.01em;
+  --type-h4: var(--weight-bold) var(--text-lg)/1.26 var(--font-body);
+  --tracking-h4: -0.01em;
+
+  --type-subtitle-1: var(--weight-bold) var(--text-xs)/1.26 var(--font-body);
+  --tracking-subtitle-1: 0.14em;
+  --type-subtitle-2: var(--weight-medium) var(--text-xs)/1.26 var(--font-body);
+  --tracking-subtitle-2: 0.14em;
+
+  --type-body-1: var(--weight-regular) var(--text-lg)/1.5 var(--font-body);
+  --tracking-body-1: 0em;
+  --type-body-2: var(--weight-regular) var(--text-base)/1.6 var(--font-body);
+  --tracking-body-2: 0em;
+  --type-body-3: var(--weight-regular) var(--text-sm)/1.6 var(--font-body);
+  --tracking-body-3: 0em;
+  --type-quote: var(--weight-regular) var(--text-lg)/1.45 var(--font-display);
+  --tracking-quote: 0em;
+  --type-caption: var(--weight-regular) var(--text-xs)/1.5 var(--font-body);
+  --tracking-caption: 0em;
+
+  --type-label: var(--weight-medium) var(--text-sm)/1.4 var(--font-body);
+  --tracking-label: 0em;
+  --type-button-1: var(--weight-medium) var(--text-base)/1.2 var(--font-body);
+  --tracking-button-1: 0.01em;
+  --type-button-2: var(--weight-medium) var(--text-sm)/1.2 var(--font-body);
+  --tracking-button-2: 0.01em;
+  --type-tag: var(--weight-medium) var(--text-xs)/1.2 var(--font-body);
+  --tracking-tag: 0.02em;
+
+  --type-stamp: var(--weight-bold) var(--text-base)/1 var(--font-body);
+  --tracking-stamp: 0.12em;
+  --type-logo: var(--weight-medium) var(--text-lg)/1.2 var(--font-display);
+  --tracking-logo: -0.01em;
+  --type-typewriter: var(--weight-regular) var(--text-base)/1.5 var(--font-mono);
+  --tracking-typewriter: 0;
 
   /* ---------- Spacing (4px grid) ---------- */
   --space-1: 0.25rem;  /* 4 */
@@ -60,11 +137,12 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-xl: 32px;
   --radius-full: 999px;
 
   /* ---------- Shadow ---------- */
-  --shadow-sm: 0 1px 2px rgb(31 29 43 / 0.06);
-  --shadow-md: 0 8px 24px rgb(31 29 43 / 0.08);
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-rgb) / 0.06);
+  --shadow-md: 0 8px 24px rgb(var(--shadow-rgb) / 0.08);
 
   /* ---------- Layout & motion ---------- */
   --container-max: 1120px;

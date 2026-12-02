@@ -9,16 +9,16 @@ const home = url(lang);
 ---
 <header class="header">
   <div class="container header__inner">
-    <a class="logo" href={home} aria-label="Stacy Antoci — home">Stacy&nbsp;Antoci</a>
+    <a class="logo t-logo" href={home} aria-label="Stacy Antoci — home">Stacy&nbsp;Antoci</a>
     <nav class="main-nav" aria-label="Main">
-      <ul class="nav">
+      <ul class="nav t-label">
         <li><a href={`${home}#cases`}>{t('nav.cases')}</a></li>
         <li><a href={`${home}#about`}>{t('nav.about')}</a></li>
         <li><a href={`${home}#contact`}>{t('nav.contact')}</a></li>
         {contacts.cv && <li><a href={contacts.cv}>{t('nav.cv')}</a></li>}
       </ul>
     </nav>
-    <div class="langs" aria-label="Language">
+    <div class="langs t-label" aria-label="Language">
       {Object.entries(languages).map(([code, label]) => (
         code === lang
           ? <span aria-current="true">{label}</span>
@@ -40,13 +40,12 @@ const home = url(lang);
     min-height: 64px;
   }
   .logo {
-    font-family: var(--font-display); font-size: var(--text-lg);
     color: var(--color-text); text-decoration: none; margin-right: auto;
   }
   .nav { display: flex; gap: var(--space-6); list-style: none; padding: 0; }
-  .nav a, .langs a { color: var(--color-text); text-decoration: none; font-size: var(--text-sm); }
-  .nav a:hover, .langs a:hover { color: var(--color-accent); }
-  .langs { display: flex; gap: var(--space-2); font-size: var(--text-sm); font-weight: var(--weight-medium); }
+  .nav a, .langs a { color: var(--color-text); text-decoration: none; }
+  .nav a:hover, .langs a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .langs { display: flex; gap: var(--space-2); }
   .langs span { color: var(--color-accent); }
 
   @media (max-width: 640px) {

@@ -6,21 +6,21 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
-<section class="container section">
+<section class="container section" id="testimonials">
   <SectionHeading eyebrow={t('testimonials.eyebrow')} title={t('testimonials.title')} />
   <div class="grid">
     {testimonials.map((item, i) => (
       <figure class="statement">
-        <p class="statement__num" aria-hidden="true">№{String(i + 1).padStart(2, '0')}</p>
-        <blockquote><p>«{item.quote[lang]}»</p></blockquote>
+        <p class="statement__num t-subtitle-1" aria-hidden="true">№{String(i + 1).padStart(2, '0')}</p>
+        <blockquote><p class="t-quote">«{item.quote[lang]}»</p></blockquote>
         <figcaption>
           <strong>{item.name[lang]}</strong>
-          <span>{item.role[lang]}</span>
+          <span class="t-body-3">{item.role[lang]}</span>
         </figcaption>
       </figure>
     ))}
   </div>
-  <p class="note">{t('testimonials.note')}</p>
+  <p class="note t-caption">{t('testimonials.note')}</p>
 </section>
 
 <style>
@@ -31,11 +31,9 @@ const t = useTranslations(lang);
     padding: var(--space-6); background: var(--color-surface);
     border: 1px solid var(--color-border); border-radius: var(--radius-lg);
   }
-  .statement__num { font-size: var(--text-xs); letter-spacing: 0.12em; color: var(--color-accent); font-weight: var(--weight-bold); }
+  .statement__num { color: var(--color-accent); }
   blockquote { margin: 0; flex: 1; }
-  blockquote p { font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.45; }
   figcaption { display: grid; gap: var(--space-1); padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
-  figcaption strong { font-weight: var(--weight-medium); }
-  figcaption span { font-size: var(--text-sm); color: var(--color-text-muted); }
-  .note { font-size: var(--text-xs); color: var(--color-text-muted); }
+  figcaption span { color: var(--color-text-muted); }
+  .note { color: var(--color-text-muted); }
 </style>

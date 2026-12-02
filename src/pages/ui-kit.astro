@@ -3,25 +3,145 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/ui/Button.astro';
 import Tag from '../components/ui/Tag.astro';
+import SectionHeading from '../components/ui/SectionHeading.astro';
 import ProjectCard from '../components/ui/ProjectCard.astro';
+import tokensCss from '../styles/tokens.css?raw';
+
+// Palette for the showcase, read straight from tokens.css so it never drifts.
+const hexOf = (name: string) => tokensCss.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? '';
+// Three stacks: paper, ink with its supporting brown & teal, the warm accent.
+const families = [
+  ['paper', 'sand-50', 'sand-100', 'sand-200'],
+  ['ink-900', 'ink-800', 'ink-700', 'wool-600', 'teal-700'],
+  ['accent-400', 'accent-500', 'accent-600', 'burgundy-700'],
+].map((names) => ({ chips: names.map((name) => ({ name, hex: hexOf(name) })) }));
+/** Dark text on light chips, light text on dark ones. */
+const isLight = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150;
+};
+const fonts = [
+  { name: 'Lora', role: 'Display · headings · 400 / 500', css: 'var(--font-display)' },
+  { name: 'Inter', role: 'Interface · body text · 400 / 500 / 700', css: 'var(--font-body)' },
+  { name: 'PT Mono', role: 'Decor · dossier typewriter · 400', css: 'var(--font-mono)' },
+];
 
 const colors = [
   'bg', 'surface', 'text', 'text-muted', 'border', 'accent', 'accent-hover', 'on-accent',
 ];
-const typeScale = [
-  ['3xl', 'Display'], ['2xl', 'Heading 1'], ['xl', 'Heading 2'], ['lg', 'Lead'],
-  ['base', 'Body text'], ['sm', 'Small text'], ['xs', 'Caption'],
-];
+
+// Text styles table: values are resolved from tokens.css at build time, so the table can't lie.
+const vars = new Map([...tokensCss.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()]));
+const resolve = (v: string): string => v.replace(/var\((--[\w-]+)\)/g, (_, k) => resolve(vars.get(k) ?? ''));
+const px = (rem: string) => Math.round(parseFloat(rem) * 16);
+const pct = (n: number) => `${+(n * 100).toFixed(1)}%`;
+const weightNames: Record<string, string> = { '400': 'Regular', '500': 'Medium', '700': 'Bold' };
+function spec(id: string) {
+  const [, weight, size, leading, family] = resolve(`var(--type-${id})`).match(/^(\d+)\s+(.+)\/([\d.]+)\s+(.+)$/)!;
+  const fluid = size.match(/clamp\(\s*([\d.]+)rem,.*,\s*([\d.]+)rem\s*\)/);
+  return {
+    font: family.split(',')[0].replace(/['"]/g, ''),
+    weight: weightNames[weight] ?? weight,
+    size: fluid ? `${px(fluid[1])} → ${px(fluid[2])}px` : `${px(size)}px`,
+    leading: pct(parseFloat(leading)),
+    tracking: pct(parseFloat(resolve(`var(--tracking-${id})`))),
+  };
+}
+const textStyles = [
+  ['display', 'title/display', 'Display', 'Home hero, 404'],
+  ['h1', 'title/H1', 'Heading 1', 'Page titles: case, drafts'],
+  ['h2', 'title/H2', 'Heading 2', 'Section titles, case chapters'],
+  ['h3', 'title/H3', 'Heading 3', 'Metrics, evidence numbers'],
+  ['h4', 'title/H4', 'Heading 4', 'Card titles, sub-headings in cases'],
+  ['subtitle-1', 'subtitle/1', 'Subtitle', 'Eyebrows, chapter labels, testimonial №'],
+  ['subtitle-2', 'subtitle/2', 'Subtitle', 'Case file №, contents title'],
+  ['body-1', 'body/1', 'Lead paragraph', 'Hero text, case summary'],
+  ['body-2', 'body/2', 'Body text', 'Default text'],
+  ['body-3', 'body/3', 'Small text', 'Card descriptions, footer, captions under quotes'],
+  ['quote', 'body/quote', '«Quote»', 'Testimonials, quotes in cases'],
+  ['caption', 'body/caption', 'Caption', 'Notes, dossier labels'],
+  ['label', 'ui/label', 'Label', 'Navigation, links, dossier values'],
+  ['button-1', 'ui/button 1', 'Button', 'Large button'],
+  ['button-2', 'ui/button 2', 'Button', 'Default button'],
+  ['tag', 'ui/tag', 'Tag', 'Tags'],
+  ['stamp', 'decor/stamp', 'Classified', 'Case-file stamp'],
+  ['logo', 'decor/logo', 'Stacy Antoci', 'Logo'],
+  ['typewriter', 'decor/typewriter', 'Field value', 'Dossier form values (About)'],
+].map(([id, name, sample, use]) => ({ id, name, sample, use, ...spec(id) }));
 const spaces = ['1', '2', '3', '4', '6', '8', '12', '16', '24'];
 const radii = ['sm', 'md', 'lg', 'full'];
 ---
 <BaseLayout title="UI Kit — Stacy Antoci" bare>
   <div class="container kit">
-    <header>
-      <p class="eyebrow">Design system</p>
-      <h1>UI Kit</h1>
-      <p class="muted">Токени та компоненти портфоліо. Значення живуть у <code>src/styles/tokens.css</code>.</p>
+    <header class="intro">
+      <p class="eyebrow t-subtitle-1">Design system</p>
+      <h1 class="t-display">UI Kit</h1>
+      <div class="intro__text">
+        <p>A detective's desk: candle-ivory paper, pipe-smoke ink and foggy grey, with wool brown and deep teal in support.
+          Brick terracotta warms it up and marks what matters — links, active states, the case-file stamp. Lora gives headlines an editorial
+          voice, Inter keeps the interface quiet and readable.</p>
+        <p>Every value lives in one place as a token — colour, type scale, 4px spacing grid, radii, motion — and mirrors
+          Figma variables. Components are built only from these tokens, so a change in <code>tokens.css</code> reaches
+          every page at once.</p>
+      </div>
     </header>
+
+    <section class="bento" aria-label="Showcase">
+      <div class="plate plate--colors">
+        {families.map((f) => (
+          <div class="chips">
+            {f.chips.map((c) => (
+              <div class:list={['chip', { 'chip--dark': !isLight(c.hex) }]} style={`background: ${c.hex}`}>
+                <span>{c.name}</span>
+                <span>{c.hex.toUpperCase()}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="plate plate--type">
+        {fonts.map((f) => (
+          <div class="specimen" style={`font-family: ${f.css}`}>
+            <p class="specimen__name"><span class="marker">{f.name}</span></p>
+            <p class="specimen__glyphs">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz<br />1234567890</p>
+            <p class="specimen__role t-caption">{f.role}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="plate plate--wide plate--components">
+        <div class="tray tray--stack">
+          <Button>Primary</Button>
+          <Button variant="secondary">Secondary</Button>
+          <Button variant="ghost">Ghost</Button>
+        </div>
+        <div class="tray tray--card">
+          <ProjectCard
+            label="Case file №001"
+            title="Project name"
+            description="The problem and what I did, in one sentence."
+            tags={['UI/UX', 'Mobile']}
+            href="#"
+          />
+        </div>
+        <div class="tray-col">
+          <div class="tray tray--stack">
+            <SectionHeading eyebrow="Archive" title="Case files" />
+          </div>
+          <div class="tray tray--tags">
+            <Tag>UI/UX</Tag>
+            <Tag>Branding</Tag>
+            <Tag>Figma</Tag>
+          </div>
+          <div class="tray tray--stamp">
+            <span class="stamp t-stamp">Classified</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="spec-title">Specification</h2>
 
     <section>
       <h2>Colors</h2>
@@ -37,11 +157,27 @@ const radii = ['sm', 'md', 'lg', 'full'];
 
     <section>
       <h2>Typography</h2>
-      <div class="stack">
-        {typeScale.map(([size, label]) => (
-          <div class="type-row">
-            <code>--text-{size}</code>
-            <span style={`font-size: var(--text-${size}); font-family: ${['3xl', '2xl', 'xl'].includes(size) ? 'var(--font-display)' : 'var(--font-body)'}`}>{label}</span>
+      <p class="muted">{textStyles.length} text styles. Use them as <code>.t-*</code> classes (<code>src/styles/typography.css</code>);
+        values live in <code>tokens.css</code>. Fluid sizes grow from phone to ~1200px.</p>
+      <div class="ts-list">
+        {textStyles.map((st) => (
+          <div class="ts">
+            <div class="ts__name">
+              <span class="ts__key t-body-3">Style name:</span>
+              <span class="t-label">{st.name}</span>
+              <code>.t-{st.id}</code>
+            </div>
+            <div class="ts__main">
+              <p class={`ts__sample t-${st.id}`}>{st.sample}</p>
+              <dl class="ts__meta t-body-3">
+                <div><dt>Font:</dt> <dd>{st.font}</dd></div>
+                <div><dt>Weight:</dt> <dd>{st.weight}</dd></div>
+                <div><dt>Size:</dt> <dd>{st.size}</dd></div>
+                <div><dt>Line height:</dt> <dd>{st.leading}</dd></div>
+                <div><dt>Spacing:</dt> <dd>{st.tracking}</dd></div>
+              </dl>
+              <p class="ts__use t-caption">{st.use}</p>
+            </div>
           </div>
         ))}
       </div>
@@ -96,6 +232,7 @@ const radii = ['sm', 'md', 'lg', 'full'];
       <div class="cards">
         <ProjectCard title="Project name" description="Short description of the case: the problem and what I did." tags={['UI/UX', 'Mobile']} href="#" />
         <ProjectCard title="Another project" description="One or two sentences are enough here." tags={['Branding']} />
+        <ProjectCard variant="plain" ratio="3 / 4" title="Plain variant" description="No frame: tags, title, description. Used in “More case files”." tags={['Branding', 'Web']} href="#" />
       </div>
     </section>
   </div>
@@ -104,8 +241,84 @@ const radii = ['sm', 'md', 'lg', 'full'];
 <style>
   .kit { display: grid; gap: var(--space-16); padding-block: var(--space-16); }
   .kit section { display: grid; gap: var(--space-6); }
-  .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: var(--text-xs); color: var(--color-accent); margin-bottom: var(--space-2); }
+  .eyebrow { color: var(--color-accent); margin-bottom: var(--space-2); }
   .muted { color: var(--color-text-muted); margin-top: var(--space-4); }
+
+  /* ---------- Showcase ---------- */
+  .intro { display: grid; gap: var(--space-2); }
+  .intro h1 { margin-bottom: var(--space-6); }
+  .intro__text { display: grid; gap: var(--space-4); max-width: 60ch; }
+
+  .bento { display: grid; gap: var(--space-4); margin-top: calc(-1 * var(--space-4)); }
+  @media (min-width: 900px) { .bento { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
+
+  /* Sand "paper" plate with a subtle grain */
+  .plate {
+    position: relative; isolation: isolate; overflow: hidden;
+    padding: clamp(var(--space-6), 4vw, var(--space-12));
+    background: var(--sand-100);
+  }
+  .plate::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.35; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (min-width: 900px) { .plate:not(.plate--wide) { aspect-ratio: 1 / 1.08; } .plate--wide { grid-column: 1 / -1; } }
+
+  /* Colors: three stacks of paint chips */
+  .plate--colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); align-content: center; }
+  .chips { display: grid; align-content: center; filter: drop-shadow(0 12px 24px rgb(var(--shadow-rgb) / 0.08)); }
+  .chip {
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+    min-height: clamp(64px, 8vw, 88px); padding: var(--space-3);
+    font-size: var(--text-xs); color: var(--ink-900);
+  }
+  .chip:first-child { border-radius: var(--radius-md) var(--radius-md) 0 0; }
+  .chip:last-child { border-radius: 0 0 var(--radius-md) var(--radius-md); }
+  .chip span:first-child { font-weight: var(--weight-medium); }
+  .chip span:last-child { opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .chip--dark { color: var(--sand-50); }
+
+  /* Type specimen */
+  .plate--type { display: grid; align-content: space-evenly; gap: var(--space-12); }
+  .specimen { display: grid; gap: var(--space-4); }
+  .specimen__name { font-size: clamp(3rem, 7vw, 5rem); line-height: 1; }
+  .marker { position: relative; padding-inline: 0.15em; }
+  .marker::before {
+    content: ''; position: absolute; inset: 0.05em -0.1em -0.08em -0.15em; z-index: -1;
+    background: var(--accent-400); opacity: 0.35; transform: rotate(-1.5deg);
+    clip-path: polygon(1% 8%, 22% 2%, 48% 6%, 76% 0, 99% 5%, 97% 38%, 100% 70%, 96% 97%, 70% 100%, 41% 94%, 14% 99%, 0 93%, 3% 60%, 0 30%);
+  }
+  .specimen__glyphs { font-size: clamp(0.6875rem, 3vw, var(--text-sm)); letter-spacing: 0.14em; line-height: 1.5; color: var(--color-text); overflow-wrap: anywhere; }
+  .specimen__role { color: var(--color-text-muted); }
+
+  /* Components: frosted trays */
+  .plate--components { display: grid; gap: var(--space-4); align-items: center; }
+  @media (min-width: 768px) {
+    .plate--components { grid-template-columns: 1fr 1.25fr 1fr; gap: var(--space-6); }
+  }
+  .tray-col { display: grid; gap: var(--space-4); }
+  .tray {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-4);
+    padding: var(--space-8) var(--space-6);
+    background: rgb(255 255 255 / 0.45);
+    border: 1px solid rgb(255 255 255 / 0.85);
+    border-radius: 32px;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 16px 40px rgb(var(--shadow-rgb) / 0.06);
+    backdrop-filter: blur(8px);
+  }
+  .tray--stack { flex-direction: column; flex-wrap: nowrap; }
+  .tray--stack :global(.btn) { min-width: 180px; }
+  .tray--card { padding: var(--space-6); }
+  .tray--card :global(.card) { width: 100%; }
+  .tray--tags { gap: var(--space-2); }
+  .stamp {
+    display: inline-block; transform: rotate(-8deg);
+    padding: var(--space-2) var(--space-4);
+    border: 3px solid var(--color-accent); border-radius: var(--radius-sm);
+    color: var(--color-accent); background: var(--color-surface);
+  }
+
+  .spec-title { padding-top: var(--space-8); border-top: 1px solid var(--color-border); }
   code { font-size: var(--text-xs); color: var(--color-text-muted); }
 
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-4); }
@@ -113,7 +326,20 @@ const radii = ['sm', 'md', 'lg', 'full'];
   .swatch__color { aspect-ratio: 3 / 2; border-radius: var(--radius-md); border: 1px solid var(--color-border); }
 
   .stack { display: grid; gap: var(--space-4); }
-  .type-row, .space-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: var(--space-4); }
+  /* Text styles table */
+  .ts-list { border-top: 1px solid var(--color-border); }
+  .ts { display: grid; gap: var(--space-4); padding-block: var(--space-8); border-bottom: 1px solid var(--color-border); }
+  @media (min-width: 768px) { .ts { grid-template-columns: 200px minmax(0, 1fr); gap: var(--space-8); } }
+  .ts__name { display: grid; align-content: start; gap: var(--space-1); }
+  .ts__key, .ts__meta dt, .ts__use { color: var(--color-text-muted); }
+  .ts__main { display: grid; gap: var(--space-4); min-width: 0; }
+  .ts__sample { overflow-wrap: anywhere; padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-border); }
+  .ts__meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-2) var(--space-6); }
+  @media (min-width: 900px) { .ts__meta { grid-template-columns: repeat(5, 1fr); } }
+  .ts__meta div { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+  .ts__meta dd { margin: 0; color: var(--color-text); }
+
+  .space-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: var(--space-4); }
   .space-bar { height: var(--space-4); background: var(--color-accent); border-radius: 2px; }
 
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }

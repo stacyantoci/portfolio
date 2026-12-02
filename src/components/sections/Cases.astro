@@ -1,6 +1,8 @@
 ---
+// Case files as a calm grid of cards with folder tabs (all visible at once, easy to scan).
+// Missing slots show as "classified" so the grid stays even.
 import { getCollection } from 'astro:content';
-import ProjectCard from '../ui/ProjectCard.astro';
+import CaseCard from '../ui/CaseCard.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
@@ -9,39 +11,38 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-/** How many cards the grid shows; missing ones appear as "classified". */
-const SLOTS = 4;
-
 const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
   .sort((a, b) => a.data.order - b.data.order);
-const placeholders = Math.max(0, SLOTS - cases.length);
+/** Fill the last row of the two-column grid with a "classified" card */
+const placeholders = cases.length % 2;
 ---
 <section id="cases" class="container section">
   <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
   <div class="grid">
     {cases.map((c) => (
-      <ProjectCard
+      <CaseCard
+        tabLabel={`${t('cases.file')}${c.data.caseNumber}`}
         href={url(lang, `cases/${slugFromId(c.id)}`)}
-        label={`${t('cases.file')}${c.data.caseNumber}`}
         title={c.data.title}
         description={c.data.summary}
         tags={c.data.tags}
         cover={c.data.cover}
+        cta={t('cases.open')}
       />
     ))}
-    {Array.from({ length: placeholders }, (_, i) => (
-      <ProjectCard
+    {Array.from({ length: placeholders }, () => (
+      <CaseCard
+        tabLabel={`${t('cases.file')}???`}
         classified
         classifiedText={t('cases.classified')}
-        label={`${t('cases.file')}00${cases.length + i + 1}`}
         title={t('cases.soon')}
-        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
       />
     ))}
   </div>
 </section>
 
 <style>
-  .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); scroll-margin-top: 64px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: var(--space-6); }
+  .section { display: grid; gap: var(--space-10, 2.5rem); padding-block: var(--space-24) var(--space-16); scroll-margin-top: 64px; }
+  .grid { display: grid; gap: var(--space-12) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
 </style>
