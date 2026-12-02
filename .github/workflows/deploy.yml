@@ -4,6 +4,8 @@ name: Deploy to GitHub Pages
 #   main           → https://stacyantoci.github.io/portfolio/          (the live site)
 #   PREVIEW_BRANCH → https://stacyantoci.github.io/portfolio/preview/  (work in progress, noindex)
 # A push to either branch rebuilds both, so neither ever disappears.
+# Pages only accepts deploys from main, so a push to the preview branch just re-runs this
+# workflow on main (workflow_dispatch is allowed to start runs from GITHUB_TOKEN).
 on:
   push:
     branches: [main, claude/sharp-mayer-mwfch4]
@@ -14,16 +16,20 @@ env:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  kick:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }
+
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: { group: pages, cancel-in-progress: true }
     steps:
       - uses: actions/checkout@v7
         with: { ref: main, path: live }
@@ -57,6 +63,8 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    concurrency: { group: pages-deploy }
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
