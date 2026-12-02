@@ -13,7 +13,7 @@ const FONT_URL = ransomFontUrl(samples);
     <header class="intro">
       <p class="t-subtitle-1 intro__eyebrow">Прототип · типографіка</p>
       <h1 class="t-h1">Вирізані літери</h1>
-      <p class="t-body-1 intro__text">Кожна літера ніби вирізана зі старої газети: великі — із заголовків (дідона, вузький гротеск, брусковий), дрібні — з основного тексту (антиква, зрідка машинка), з запасом паперу навколо. Палітра нейтральна: білий, кремовий, газетний папір і чорне чорнило. Усе кодом, без картинок, тож працює для будь-якого слова й обох мов. Нижче три варіанти «розкладки» для імені, щоб порівняти.</p>
+      <p class="t-body-1 intro__text">Як у справжньому листі з вирізок: текст вирізано шматками по 1–3 літери, тонкі газетні й книжкові шрифти на білому папері, поля навколо літер різні, краї майже прямі, розмір і рядок «стрибають». Усе кодом, без картинок, тож працює для будь-якого слова й обох мов. Нижче три варіанти «розкладки» для імені, щоб порівняти.</p>
     </header>
 
     <div class="sheet">
@@ -38,7 +38,7 @@ const FONT_URL = ransomFontUrl(samples);
   .intro { display: grid; gap: var(--space-4); }
   .intro__eyebrow { color: var(--color-accent); }
   .intro__text { color: var(--color-text-muted); max-width: 62ch; }
-  .sheet { display: grid; gap: var(--space-12); padding: clamp(var(--space-6), 4vw, var(--space-12)); background: var(--sand-100); border-radius: var(--radius-lg); }
+  .sheet { display: grid; gap: var(--space-12); padding: clamp(var(--space-6), 4vw, var(--space-12)); background: radial-gradient(120% 90% at 30% 20%, #f3ead6, #e6d6b6); border-radius: var(--radius-lg); }
   .row { display: grid; gap: var(--space-4); justify-items: start; }
   .row__label { color: var(--color-text-muted); }
   .sheet--small { gap: var(--space-6); justify-items: start; }
