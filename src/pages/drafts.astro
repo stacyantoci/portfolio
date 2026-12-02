@@ -1,8 +1,51 @@
 ---
-// Private-ish preview list of all draft cases. Not linked from anywhere, hidden from search engines.
+// Project board: the one page to see everything — the site preview, the live site, 404, all prototypes
+// (live thumbnails + status), decisions so far, what we're waiting for, and unpublished draft cases.
+// Not linked from the site (only from the preview badge), hidden from search engines.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url, langFromId, slugFromId } from '../i18n/utils';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const LIVE = 'https://stacyantoci.github.io/portfolio/';
+
+type Status = 'live' | 'latest' | 'chosen' | 'spare' | 'idea' | 'figma';
+const STATUS: Record<Status, string> = {
+  live: 'Зараз на сайті', latest: 'Остання версія', chosen: 'Обрано', spare: 'Запасний варіант',
+  idea: 'Ідея', figma: 'Робиш у Фігмі',
+};
+interface Card { title: string; href: string; status: Status; note: string }
+
+const site: Card[] = [
+  { title: 'Сайт українською', href: url('uk'), status: 'latest', note: 'Усі зміни з роботи разом: теки, досьє «Про мене», ховери.' },
+  { title: 'Сайт англійською', href: url('en'), status: 'latest', note: 'Те саме англійською.' },
+  { title: 'Сторінка 404', href: `${base}/404.html`, status: 'latest', note: 'Темна, з УФ-ліхтариком. Поводьте мишкою.' },
+  { title: 'Живий сайт', href: LIVE, status: 'live', note: 'Те, що зараз бачать усі. Без змін з прев\'ю.' },
+];
+const prototypes: Card[] = [
+  { title: 'Хіро А: портрет із фрагментів', href: `${base}/drafts/hero-a/`, status: 'chosen', note: 'Доопрацюєш у Фігмі, потім перенесу на головну.' },
+  { title: 'Хіро Б: газетна шпальта', href: `${base}/drafts/hero-b/`, status: 'spare', note: 'Можна взяти рядок новин чи «зміст».' },
+  { title: 'Кейси: стос тек (3D)', href: `${base}/drafts/stack/`, status: 'idea', note: 'Теки зсуваються при прокрутці. На головній поки звичайний список.' },
+  { title: 'Кейси: теки зигзагом', href: `${base}/drafts/zigzag/`, status: 'idea', note: 'Потрібні обкладинки кейсів і текстура картону.' },
+  { title: 'Вирізані літери', href: `${base}/drafts/letters/`, status: 'figma', note: 'Кодова чернетка. Основний варіант — твій SVG з Фігми.' },
+];
+
+const decisions = [
+  'Концепція: дошка детектива. Спокійна основа для читання і кілька гучних моментів.',
+  'Теки одного кольору, манільський картон. Без кольору на кожен кейс.',
+  'На ховері текст підкреслюється, а не змінює колір.',
+  'Без шифрів. Лишаємо анаграму: ТОЧНА → АНТОЧ, ACTION → ANTOCI.',
+  'Хіро: варіант А, з доопрацюванням.',
+  'Вирізані літери: нейтральні, білий папір. Робиш у Фігмі.',
+  'Список кейсів на головній поки лишається як є.',
+];
+const waiting = [
+  'Фото для хіро, від 1600 px по довшій стороні (можна з Gemini).',
+  'Тексти «Про мене» замість [TODO]: місто, стаж, методи, інструменти, «зараз розслідую».',
+  'SVG вирізаних літер з Фігми (текст у кривих), окремо EN і UA.',
+  'Звідки текстури (корок, теки, кнопка, цегляна стіна): сток чи Gemini. Від цього залежить, чи можна їх ставити на сайт.',
+  'Обкладинки кейсів 4:3, від 1600 px, якщо підемо в зигзаг.',
+];
 
 const drafts = (await getCollection('cases', (c) => c.data.draft))
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
@@ -12,43 +55,108 @@ for (const d of drafts) {
   bySlug.set(s, [...(bySlug.get(s) ?? []), d]);
 }
 ---
-<BaseLayout lang="uk" title="Чернетки — Stacy Antoci" noindex>
-  <section class="container drafts">
-    <p class="eyebrow t-subtitle-1">Тільки для нас</p>
-    <h1>Чернетки</h1>
-    <p class="muted">Ці справи ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
-    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/stack/`}>Прототип: стос справ →</a></p>
-    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/zigzag/`}>Прототип: теки зигзагом →</a></p>
-    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/letters/`}>Прототип: вирізані літери →</a></p>
-    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/hero-a/`}>Прототип: хіро А, портрет із фрагментів →</a></p>
-    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/hero-b/`}>Прототип: хіро Б, газетна шпальта →</a></p>
-    {bySlug.size === 0 && <p>Чернеток немає — усе опубліковано 🎉</p>}
-    <ul class="list">
-      {[...bySlug.entries()].map(([slug, entries]) => {
-        const uk = entries.find((e) => langFromId(e.id) === 'uk');
-        const en = entries.find((e) => langFromId(e.id) === 'en');
-        const main = uk ?? en!;
-        return (
-          <li class="item">
-            <p class="num t-subtitle-2">Справа №{main.data.caseNumber}</p>
-            <p class="title t-h4">{main.data.title}</p>
-            <p class="links">
-              {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}
-              {en && <a href={url('en', `cases/${slug}`)}>English →</a>}
-            </p>
-          </li>
-        );
-      })}
-    </ul>
+<BaseLayout lang="uk" title="Дошка проєкту — Stacy Antoci" noindex>
+  <section class="container board">
+    <header class="intro">
+      <p class="eyebrow t-subtitle-1">Тільки для нас · усе в одному місці</p>
+      <h1 class="t-h1">Дошка проєкту</h1>
+      <p class="t-body-1 muted">Збережіть цю сторінку в закладки: тут остання версія сайту, усі прототипи, рішення і що ще потрібно. Мініатюри живі, оновлюються самі після кожної зміни.</p>
+    </header>
+
+    {[['Сайт', site], ['Прототипи', prototypes]].map(([heading, cards]) => (
+      <section class="group">
+        <h2 class="t-h3">{heading as string}</h2>
+        <ul class="cards">
+          {(cards as Card[]).map((c) => (
+            <li class="card">
+              <a class="card__link" href={c.href}>
+                <span class="thumb" aria-hidden="true">
+                  <iframe src={c.href} loading="lazy" tabindex="-1" title="" />
+                </span>
+                <span class:list={['chip', 't-caption', `chip--${c.status}`]}>{STATUS[c.status]}</span>
+                <span class="card__title t-h4">{c.title}</span>
+                <span class="card__note t-body-3">{c.note}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+
+    <div class="notes">
+      <section class="note">
+        <h2 class="t-h4">Вирішили</h2>
+        <ul class="t-body-2">{decisions.map((d) => <li>{d}</li>)}</ul>
+      </section>
+      <section class="note note--waiting">
+        <h2 class="t-h4">Чекаю від тебе</h2>
+        <ul class="t-body-2">{waiting.map((d) => <li>{d}</li>)}</ul>
+      </section>
+    </div>
+
+    {bySlug.size > 0 && (
+      <section class="group">
+        <h2 class="t-h3">Неопубліковані кейси</h2>
+        <ul class="list">
+          {[...bySlug.entries()].map(([slug, entries]) => {
+            const uk = entries.find((e) => langFromId(e.id) === 'uk');
+            const en = entries.find((e) => langFromId(e.id) === 'en');
+            const main = uk ?? en!;
+            return (
+              <li class="item">
+                <p class="muted t-subtitle-2">Справа №{main.data.caseNumber}</p>
+                <p class="t-h4">{main.data.title}</p>
+                <p class="links">
+                  {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}
+                  {en && <a href={url('en', `cases/${slug}`)}>English →</a>}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )}
   </section>
 </BaseLayout>
 
 <style>
-  .drafts { display: grid; gap: var(--space-6); padding-block: var(--space-16); }
+  .board { display: grid; gap: var(--space-16); padding-block: var(--space-16) var(--space-24); }
+  .intro { display: grid; gap: var(--space-4); }
   .eyebrow { color: var(--color-accent); }
   .muted { color: var(--color-text-muted); }
+  .intro .muted { max-width: 62ch; }
+  .group { display: grid; gap: var(--space-6); }
+
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .card__link {
+    display: grid; gap: var(--space-2); justify-items: start; height: 100%;
+    padding: var(--space-3) var(--space-3) var(--space-5);
+    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    color: inherit; text-decoration: none;
+  }
+  .card__link:hover .card__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  .card__title, .card__note { padding-inline: var(--space-2); }
+  .card__note { color: var(--color-text-muted); }
+  /* Live thumbnail of the page */
+  .thumb {
+    position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+    border-radius: var(--radius-md); background: var(--sand-100); margin-bottom: var(--space-2);
+  }
+  .thumb iframe { /* rendered 4× the card size (a desktop-width page), scaled down */
+    position: absolute; top: 0; left: 0; width: 400%; height: 400%; border: 0; pointer-events: none;
+    transform-origin: 0 0; transform: scale(0.25);
+  }
+  .chip { margin-inline: var(--space-2); padding: 2px var(--space-3); border-radius: var(--radius-full); border: 1px solid currentColor; }
+  .chip--latest, .chip--chosen { background: var(--ink-900); color: var(--sand-50); border-color: var(--ink-900); }
+  .chip--live, .chip--spare, .chip--idea, .chip--figma { color: var(--color-text-muted); }
+
+  .notes { display: grid; gap: var(--space-6); }
+  @media (min-width: 900px) { .notes { grid-template-columns: 1fr 1fr; } }
+  .note { display: grid; align-content: start; gap: var(--space-4); padding: var(--space-8); background: var(--paper); border: 1px solid var(--sand-200); border-radius: var(--radius-lg); }
+  .note--waiting { background: var(--manila-300); border-color: var(--manila-500); }
+  .note ul { display: grid; gap: var(--space-3); padding-left: 1.2em; margin: 0; }
+
   .list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
   .item { display: grid; gap: var(--space-2); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
-  .num { color: var(--color-text-muted); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 </style>
