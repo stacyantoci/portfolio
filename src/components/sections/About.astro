@@ -1,25 +1,155 @@
 ---
-import SectionHeading from '../ui/SectionHeading.astro';
-import { type Lang, useTranslations } from '../../i18n/ui';
+// "About" as the detective's own personal file: a cardboard folder with a typed form sheet,
+// a clipped polaroid, the statement and two boxes at the bottom. A sketch to be refined in Figma.
+import { type Lang, type UiKey, useTranslations } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
+const fields = ['name', 'role', 'base', 'experience', 'methods'] as const;
+const boxes: [UiKey, UiKey][] = [['about.tools', 'about.v.tools'], ['about.now', 'about.v.now']];
 ---
-<section id="about" class="container section about">
-  <div class="about__photo" aria-hidden="true">Photo</div>
-  <div class="about__text">
-    <SectionHeading eyebrow={t('about.eyebrow')} title={t('about.title')} />
-    <p>{t('about.text')}</p>
+<section id="about" class="container section" aria-labelledby="about-title">
+  <div class="dossier tone tone-teal">
+    <span class="dossier__tab t-subtitle-2"><span class="dossier__num">00</span>{t('about.fileNo')}</span>
+    <div class="dossier__body">
+      <div class="sheet-back" aria-hidden="true" />
+      <div class="sheet">
+        <header class="sheet__head">
+          <div class="sheet__heading">
+            <p class="sheet__eyebrow t-subtitle-1">{t('about.eyebrow')} · {t('about.confidential')}</p>
+            <h2 id="about-title" class="t-h2">{t('about.title')}</h2>
+          </div>
+          <span class="sheet__stamp t-stamp" aria-hidden="true">{t('about.stamp')}</span>
+        </header>
+
+        <dl class="fields">
+          {fields.map((k) => (
+            <div class="field">
+              <dt class="field__label t-subtitle-1">{t(`about.f.${k}`)}</dt>
+              <dd class="field__value t-typewriter">{t(`about.v.${k}`)}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <figure class="polaroid">
+          <div class="polaroid__photo t-caption">{t('about.photo')}</div>
+        </figure>
+
+        <div class="box box--statement">
+          <p class="box__label t-subtitle-1">{t('about.statement')}</p>
+          <p class="t-body-2">{t('about.text')}</p>
+        </div>
+
+        <div class="boxes">
+          {boxes.map(([label, value]) => (
+            <div class="box">
+              <p class="box__label t-subtitle-1">{t(label)}</p>
+              <p class="t-typewriter">{t(value)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
   .section { padding-block: var(--space-16); scroll-margin-top: 64px; }
-  .about { display: grid; gap: var(--space-8); align-items: center; }
-  @media (min-width: 768px) { .about { grid-template-columns: 1fr 1.4fr; gap: var(--space-16); } }
-  .about__photo {
-    aspect-ratio: 4 / 5; display: grid; place-items: center;
-    background: var(--color-border); border-radius: var(--radius-lg); color: var(--color-text-muted);
+
+  /* Folder: same tab language as the case folders */
+  .dossier { position: relative; padding-top: 34px; }
+  .dossier__tab {
+    position: absolute; top: 0; left: var(--space-8);
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    height: 34px; padding: 0 var(--space-4) 0 var(--space-2);
+    background: var(--tone-fill); color: var(--tone-on-fill);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
   }
-  .about__text { display: grid; gap: var(--space-6); }
-  .about__text p { color: var(--color-text-muted); max-width: 60ch; }
+  .dossier__num {
+    display: grid; place-items: center; min-width: 24px; height: 20px; padding-inline: 6px;
+    border-radius: var(--radius-full); background: var(--ink-900); color: var(--sand-50);
+  }
+  .dossier__body {
+    display: grid;
+    padding: clamp(var(--space-4), 4vw, var(--space-12));
+    background: var(--tone-fill);
+    border-radius: var(--radius-xl);
+  }
+
+  /* Two sheets in one cell: the back one is turned a little, the front one stays straight for reading */
+  .sheet-back, .sheet { grid-area: 1 / 1; border-radius: var(--radius-md); }
+  .sheet-back { background: var(--sand-100); transform: rotate(0.8deg); }
+  @media (min-width: 768px) { .sheet-back { transform: rotate(1.4deg); } }
+  .sheet {
+    position: relative;
+    display: grid; gap: var(--space-8);
+    padding: clamp(var(--space-6), 4vw, var(--space-12));
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px rgb(var(--shadow-rgb) / 0.18);
+  }
+  @media (min-width: 768px) {
+    .sheet {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-template-areas: 'head head' 'fields photo' 'statement photo' 'boxes boxes';
+      column-gap: var(--space-12);
+    }
+    .sheet__head { grid-area: head; }
+    .fields { grid-area: fields; }
+    .polaroid { grid-area: photo; }
+    .box--statement { grid-area: statement; align-self: start; }
+    .boxes { grid-area: boxes; }
+  }
+
+  .sheet__head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4);
+    padding-bottom: var(--space-6); border-bottom: 2px solid var(--color-text);
+  }
+  .sheet__heading { display: grid; gap: var(--space-3); }
+  .sheet__eyebrow { color: var(--color-accent); }
+  .sheet__stamp {
+    padding: var(--space-2) var(--space-4);
+    border: 3px solid var(--accent-600); border-radius: var(--radius-sm);
+    color: var(--accent-600); transform: rotate(-8deg); opacity: 0.85;
+  }
+
+  /* Form: label column + typed value on a ruled line */
+  .field {
+    display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: var(--space-4); align-items: baseline;
+    padding-block: var(--space-3); border-bottom: 1px solid var(--color-border);
+  }
+  .field__label { color: var(--color-text-muted); }
+  @media (max-width: 559px) { .field { grid-template-columns: 1fr; gap: var(--space-1); } }
+
+  /* Polaroid with a paperclip */
+  .polaroid {
+    position: relative; justify-self: center; align-self: start;
+    width: min(100%, 280px); margin: var(--space-4) 0 0;
+    padding: var(--space-3) var(--space-3) var(--space-12);
+    background: #fff; border-radius: var(--radius-sm);
+    box-shadow: 0 14px 30px rgb(var(--shadow-rgb) / 0.18);
+    transform: rotate(2.5deg);
+  }
+  .polaroid__photo {
+    aspect-ratio: 4 / 5; display: grid; place-items: center;
+    background: var(--tone-soft); color: var(--color-text-muted);
+  }
+  .polaroid::before, .polaroid::after {
+    content: ''; position: absolute; left: var(--space-8);
+    border: 2.5px solid var(--ink-700); border-radius: var(--radius-full);
+  }
+  .polaroid::before { top: -22px; width: 18px; height: 60px; }
+  .polaroid::after { top: -12px; left: calc(var(--space-8) + 4px); width: 10px; height: 40px; border-bottom-color: transparent; }
+
+  /* Boxes with the label sitting on the top line */
+  .box {
+    position: relative; display: grid; gap: var(--space-2);
+    padding: var(--space-6) var(--space-6) var(--space-4);
+    border: 1px solid var(--color-text); border-radius: var(--radius-sm);
+  }
+  .box__label {
+    position: absolute; top: 0; left: var(--space-4); translate: 0 -50%;
+    padding-inline: var(--space-2); background: var(--color-surface);
+  }
+  .box--statement .t-body-2 { color: var(--color-text-muted); }
+  .boxes { display: grid; gap: var(--space-8) var(--space-6); }
+  @media (min-width: 600px) { .boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

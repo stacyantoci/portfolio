@@ -23,6 +23,7 @@ const isLight = (hex: string) => {
 const fonts = [
   { name: 'Lora', role: 'Display · headings · 400 / 500', css: 'var(--font-display)' },
   { name: 'Inter', role: 'Interface · body text · 400 / 500 / 700', css: 'var(--font-body)' },
+  { name: 'PT Mono', role: 'Decor · dossier typewriter · 400', css: 'var(--font-mono)' },
 ];
 
 const colors = [
@@ -66,6 +67,7 @@ const textStyles = [
   ['stamp', 'decor/stamp', 'Classified', 'Case-file stamp'],
   ['logo', 'decor/logo', 'Stacy Antoci', 'Logo'],
   ['numeral', 'decor/numeral', '?', 'Outlined mark in loud blocks (Break)'],
+  ['typewriter', 'decor/typewriter', 'Field value', 'Dossier form values (About)'],
 ].map(([id, name, sample, use]) => ({ id, name, sample, use, ...spec(id) }));
 const spaces = ['1', '2', '3', '4', '6', '8', '12', '16', '24'];
 const radii = ['sm', 'md', 'lg', 'full'];

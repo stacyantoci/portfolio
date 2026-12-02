@@ -57,6 +57,8 @@
   /* ---------- Typography ---------- */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Decor only: the dossier "typewriter". PT Mono because it has Cyrillic (Special Elite / Courier Prime don't). */
+  --font-mono: 'PT Mono', ui-monospace, 'Courier New', monospace;
 
   /* Size scale. Large steps are fluid: min on phones → max from ~1200px. */
   --text-xs: 0.75rem;   /* 12 */
@@ -121,6 +123,8 @@
   --tracking-logo: -0.01em;
   --type-numeral: var(--weight-regular) clamp(8rem, 26vw, 22rem)/0.8 var(--font-display);
   --tracking-numeral: -0.04em;
+  --type-typewriter: var(--weight-regular) var(--text-base)/1.5 var(--font-mono);
+  --tracking-typewriter: 0;
 
   /* ---------- Spacing (4px grid) ---------- */
   --space-1: 0.25rem;  /* 4 */
