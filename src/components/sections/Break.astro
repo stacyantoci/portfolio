@@ -1,26 +1,64 @@
 ---
-import SectionHeading from '../ui/SectionHeading.astro';
+// A loud "chapter" block: coloured panel, chip label, big statement with one italic word,
+// giant outlined mark in the corner. Keep to one such block per page.
 import { type Lang, useTranslations } from '../../i18n/ui';
 interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
+// *word* in the title is set in italic
+const titleParts = t('break.title').split(/\*(.+?)\*/);
 ---
-<section class="container section">
-  <SectionHeading eyebrow={t('break.eyebrow')} title={t('break.title')} />
-  <p class="muted">{t('break.text')}</p>
-  <div class="evidence">
-    {[1, 2, 3].map((n) => <div class="evidence__item t-h3" aria-hidden="true">#{n}</div>)}
+<section class="container section" aria-labelledby="break-title">
+  <div class="panel tone tone-yellow">
+    <span class="panel__mark t-numeral" aria-hidden="true">?</span>
+    <p class="panel__chip t-subtitle-1">{t('break.eyebrow')}</p>
+    <h2 id="break-title" class="panel__title t-display">
+      {titleParts.map((part, i) => (i % 2 ? <em>{part}</em> : part))}
+    </h2>
+    <p class="panel__text t-body-1">{t('break.text')}</p>
+    <div class="evidence">
+      {[1, 2, 3].map((n) => <div class="evidence__item t-h3" aria-hidden="true">#{n}</div>)}
+    </div>
   </div>
 </section>
 
 <style>
-  .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); }
-  .muted { color: var(--color-text-muted); max-width: 60ch; }
-  .evidence { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-6); }
+  .section { padding-block: var(--space-16); }
+
+  .panel {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: grid; gap: var(--space-6); justify-items: start;
+    padding: clamp(var(--space-8), 6vw, var(--space-16));
+    background: var(--tone-fill); color: var(--tone-on-fill);
+    border-radius: var(--radius-xl);
+  }
+  .panel__mark {
+    position: absolute; z-index: -1; right: 0.04em; top: -0.06em;
+    font-style: italic;
+    color: transparent; -webkit-text-stroke: 2px color-mix(in srgb, var(--tone-on-fill) 22%, transparent);
+    user-select: none;
+  }
+  .panel__chip {
+    padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+    background: color-mix(in srgb, var(--color-surface) 55%, transparent);
+  }
+  .panel__title { max-width: 14ch; }
+  .panel__title em { font-style: italic; font-weight: var(--weight-regular); }
+  .panel__text { max-width: 48ch; opacity: 0.8; }
+
+  /* Pinned "photos" — placeholders for memes / sketches / behind-the-scenes */
+  .evidence {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-6);
+    width: 100%; margin-top: var(--space-8);
+  }
   .evidence__item {
     aspect-ratio: 1; display: grid; place-items: center;
-    background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-3) var(--space-12);
+    background: linear-gradient(var(--sand-100), var(--sand-100)) content-box, var(--color-surface);
+    border-radius: var(--radius-sm);
+    box-shadow: 0 18px 40px rgb(31 29 43 / 0.16);
     color: var(--color-text-muted);
   }
-  .evidence__item:nth-child(odd) { transform: rotate(-2deg); }
-  .evidence__item:nth-child(even) { transform: rotate(2deg); }
+  .evidence__item:nth-child(1) { transform: rotate(-3deg); }
+  .evidence__item:nth-child(2) { transform: rotate(2deg) translateY(var(--space-4)); }
+  .evidence__item:nth-child(3) { transform: rotate(-1.5deg); }
 </style>

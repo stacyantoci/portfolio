@@ -5,6 +5,7 @@ caseNumber: "001-B"
 order: 2
 draft: false
 tags: [Design system, Mobile app, AI workflow]
+accent: violet
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"

@@ -1,5 +1,6 @@
 @import './tokens.css';
 @import './typography.css';
+@import './themes.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }

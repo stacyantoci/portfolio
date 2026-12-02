@@ -37,6 +37,7 @@ const placeholders = SLOTS - others.length;
         description={c.data.summary}
         tags={c.data.tags}
         cover={c.data.cover}
+        tone={c.data.accent}
       />
     ))}
     {Array.from({ length: placeholders }, (_, i) => (

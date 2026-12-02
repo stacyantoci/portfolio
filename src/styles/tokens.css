@@ -16,6 +16,21 @@
   --accent-400: #ff8a65;
   --accent-500: #f26b43;
   --accent-600: #d9532b;
+  --accent-100: #fde4da;
+
+  /* Case tones: soft = tints, fill = big surfaces, ink = text & lines on sand (≥ 4.5:1) */
+  --green-100: #d9f2e3;
+  --green-400: #3cc480;
+  --green-700: #147040;
+  --yellow-100: #fcf0c8;
+  --yellow-400: #f6c844;
+  --yellow-700: #7a5900;
+  --blue-100: #e0e7ff;
+  --blue-500: #4169ff;
+  --blue-700: #2443c2;
+  --violet-100: #ebe4fd;
+  --violet-400: #a68cf2;
+  --violet-700: #5c3cc0;
 
   /* ---------- Color: semantic (use these in components) ---------- */
   --color-bg: var(--sand-50);
@@ -26,6 +41,12 @@
   --color-accent: var(--accent-600);
   --color-accent-hover: var(--accent-500);
   --color-on-accent: #ffffff;
+
+  /* Tone of the current block (default = brand coral). Overridden by .tone-* in themes.css */
+  --tone-soft: var(--accent-100);
+  --tone-fill: var(--accent-500);
+  --tone-ink: var(--accent-600);
+  --tone-on-fill: #ffffff;
 
   /* ---------- Typography ---------- */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
@@ -92,6 +113,8 @@
   --tracking-stamp: 0.12em;
   --type-logo: var(--weight-medium) var(--text-lg)/1.2 var(--font-display);
   --tracking-logo: -0.01em;
+  --type-numeral: var(--weight-regular) clamp(8rem, 26vw, 22rem)/0.8 var(--font-display);
+  --tracking-numeral: -0.04em;
 
   /* ---------- Spacing (4px grid) ---------- */
   --space-1: 0.25rem;  /* 4 */
@@ -108,6 +131,7 @@
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
+  --radius-xl: 32px;
   --radius-full: 999px;
 
   /* ---------- Shadow ---------- */

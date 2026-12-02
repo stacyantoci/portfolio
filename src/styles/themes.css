@@ -1,0 +1,15 @@
+/*
+ * Tones: one colour per case (frontmatter `accent`) or per loud block.
+ * Put `tone tone-<name>` on a container: inside it the brand accent becomes the tone's ink,
+ * so eyebrows, links, the contents list and primary buttons follow automatically.
+ */
+.tone-coral  { --tone-soft: var(--accent-100); --tone-fill: var(--accent-500); --tone-ink: var(--accent-600); --tone-on-fill: #ffffff; }
+.tone-green  { --tone-soft: var(--green-100);  --tone-fill: var(--green-400);  --tone-ink: var(--green-700);  --tone-on-fill: var(--ink-900); }
+.tone-yellow { --tone-soft: var(--yellow-100); --tone-fill: var(--yellow-400); --tone-ink: var(--yellow-700); --tone-on-fill: var(--ink-900); }
+.tone-blue   { --tone-soft: var(--blue-100);   --tone-fill: var(--blue-500);   --tone-ink: var(--blue-700);   --tone-on-fill: #ffffff; }
+.tone-violet { --tone-soft: var(--violet-100); --tone-fill: var(--violet-400); --tone-ink: var(--violet-700); --tone-on-fill: var(--ink-900); }
+
+.tone {
+  --color-accent: var(--tone-ink);
+  --color-accent-hover: color-mix(in srgb, var(--tone-ink) 80%, var(--tone-fill));
+}

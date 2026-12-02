@@ -1,0 +1,130 @@
+---
+// A case as a file folder: coloured tab on top, text on the left, cover on the right.
+// In a list the folders stack on scroll (see Cases.astro): each new one slides over the previous,
+// leaving the tabs visible.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  index: number;
+  tabLabel: string;
+  title: string;
+  description: string;
+  tags?: string[];
+  href?: string;
+  cover?: ImageMetadata;
+  cta?: string;
+  tone?: string;
+  classified?: boolean;
+  classifiedText?: string;
+}
+const {
+  index, tabLabel, title, description, tags = [], href, cover, cta,
+  tone, classified = false, classifiedText = 'Classified',
+} = Astro.props;
+const Wrapper = href && !classified ? 'a' : 'article';
+const num = String(index).padStart(2, '0');
+---
+<Wrapper
+  class:list={['folder', { 'folder--classified': classified }, tone && ['tone', `tone-${tone}`]]}
+  href={classified ? undefined : href}
+  style={`--i: ${index - 1}`}
+>
+  <span class="folder__tab t-subtitle-2">
+    <span class="folder__num">{num}</span>
+    {tabLabel}
+  </span>
+  <div class="folder__body">
+    <div class="folder__text">
+      {tags.length > 0 && (
+        <p class="folder__tags t-subtitle-2"><span class="folder__dot" aria-hidden="true" />{tags.join(' · ')}</p>
+      )}
+      <h3 class="folder__title t-h2">{title}</h3>
+      <p class="folder__description t-body-2">{description}</p>
+      {cta && !classified && <span class="folder__cta t-button-2">{cta} →</span>}
+    </div>
+    <div class="folder__media">
+      {cover ? <Image src={cover} alt="" widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 600px" />
+        : <div class="folder__placeholder" aria-hidden="true" />}
+      {classified && <span class="folder__stamp t-stamp">{classifiedText}</span>}
+    </div>
+  </div>
+</Wrapper>
+
+<style>
+  .folder {
+    position: relative; display: block;
+    padding-top: 34px; /* room for the tab */
+    color: inherit; text-decoration: none;
+  }
+
+  .folder__tab {
+    position: absolute; top: 0; left: var(--space-8);
+    display: inline-flex; align-items: center; gap: var(--space-2);
+    height: 34px; padding: 0 var(--space-4) 0 var(--space-2);
+    background: var(--tone-fill); color: var(--tone-on-fill);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .folder__num {
+    display: grid; place-items: center; min-width: 24px; height: 20px; padding-inline: 6px;
+    border-radius: var(--radius-full); background: var(--ink-900); color: var(--sand-50);
+  }
+
+  .folder__body {
+    display: grid; gap: var(--space-8); align-items: center;
+    padding: var(--space-8);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-top: 3px solid var(--tone-fill);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 -12px 32px rgb(31 29 43 / 0.06);
+  }
+  @media (min-width: 900px) {
+    .folder__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-12); padding: var(--space-12); }
+  }
+
+  .folder__text { display: grid; gap: var(--space-4); justify-items: start; }
+  .folder__tags { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+  .folder__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--tone-fill); flex: none; }
+  .folder__description { color: var(--color-text-muted); max-width: 46ch; }
+  .folder__cta {
+    margin-top: var(--space-2); padding: var(--space-3) var(--space-6);
+    border: 1px solid var(--color-text); border-radius: var(--radius-full);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+  a.folder:hover .folder__cta { background: var(--color-text); color: var(--color-bg); }
+  a.folder:hover .folder__title { color: var(--color-accent); }
+
+  /* Cover with a strip of the folder colour peeking out, like paper in a folder */
+  .folder__media {
+    position: relative; aspect-ratio: 4 / 3; border-radius: var(--radius-lg);
+    box-shadow: 10px 10px 0 -2px var(--tone-fill);
+    overflow: hidden;
+  }
+  .folder__media img { width: 100%; height: 100%; object-fit: cover; }
+  .folder__placeholder {
+    width: 100%; height: 100%;
+    background:
+      radial-gradient(circle at 82% 18%, var(--tone-fill) 0 8%, transparent 8.4%),
+      radial-gradient(circle at 35% 135%, color-mix(in srgb, var(--tone-fill) 45%, var(--tone-soft)) 0 40%, transparent 40.4%),
+      radial-gradient(circle at 85% 150%, color-mix(in srgb, var(--tone-fill) 30%, var(--tone-soft)) 0 38%, transparent 38.4%),
+      var(--tone-soft);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  a.folder:hover .folder__placeholder,
+  a.folder:hover .folder__media img { transform: scale(1.03); }
+
+  /* Classified folder */
+  .folder--classified { --tone-fill: var(--sand-500); --tone-on-fill: var(--sand-50); }
+  .folder--classified .folder__title,
+  .folder--classified .folder__description { filter: blur(4px); user-select: none; }
+  .folder--classified .folder__placeholder {
+    background: repeating-linear-gradient(-45deg, var(--color-border) 0 12px, var(--color-bg) 12px 24px);
+  }
+  .folder__stamp {
+    position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%) rotate(-8deg);
+    padding: var(--space-2) var(--space-4);
+    border: 3px solid var(--accent-600); border-radius: var(--radius-sm);
+    color: var(--accent-600); background: var(--color-surface);
+  }
+</style>

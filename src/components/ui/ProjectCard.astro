@@ -24,17 +24,19 @@ interface Props {
   variant?: 'default' | 'plain';
   /** Media aspect ratio, e.g. "3 / 4". Defaults to 4 / 3. */
   ratio?: string;
+  /** Case colour (themes.css): tints the cover placeholder and the case-file label. */
+  tone?: string;
 }
 
 const {
   title, description, tags = [], href, image, cover, label,
-  classified = false, classifiedText = 'Classified', variant = 'default', ratio,
+  classified = false, classifiedText = 'Classified', variant = 'default', ratio, tone,
 } = Astro.props;
 const Wrapper = href && !classified ? 'a' : 'article';
 const plain = variant === 'plain';
 ---
 <Wrapper
-  class:list={['card', `card--${variant}`, { 'card--classified': classified }]}
+  class:list={['card', `card--${variant}`, { 'card--classified': classified }, tone && ['tone', `tone-${tone}`]]}
   href={classified ? undefined : href}
   style={ratio ? `--card-ratio: ${ratio}` : undefined}
 >
@@ -69,13 +71,17 @@ const plain = variant === 'plain';
 
   .card__media { position: relative; aspect-ratio: var(--card-ratio, 4 / 3); overflow: hidden; background: var(--color-border); }
   .card__media img { width: 100%; height: 100%; object-fit: cover; }
+  /* Cover placeholder in the card's tone: a "sun" and a "hill" on a tinted field */
   .card__placeholder {
     width: 100%; height: 100%;
-    background: linear-gradient(135deg, var(--color-border), var(--color-bg));
+    background:
+      radial-gradient(circle at 82% 16%, var(--tone-fill) 0 9%, transparent 9.5%),
+      radial-gradient(circle at 50% 125%, color-mix(in srgb, var(--tone-fill) 45%, var(--tone-soft)) 0 32%, transparent 32.5%),
+      var(--tone-soft);
   }
 
   .card__body { display: grid; gap: var(--space-3); padding: var(--space-6); }
-  .card__label { color: var(--color-text-muted); }
+  .card__label { color: var(--color-accent); }
   .card__description { color: var(--color-text-muted); }
   .card__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
@@ -90,13 +96,10 @@ const plain = variant === 'plain';
   .card--plain .card__body { align-content: start; gap: var(--space-2); padding: var(--space-4) 0 0; }
   .card--plain .card__tags { margin-bottom: var(--space-2); }
   a.card--plain:hover .card__title { color: var(--color-accent); }
-  .card--plain .card__placeholder {
-    background:
-      radial-gradient(circle at 82% 14%, var(--sand-200) 0 9%, transparent 9.5%),
-      radial-gradient(circle at 50% 120%, var(--sand-200) 0 30%, transparent 30.5%),
-      linear-gradient(160deg, var(--sand-100), var(--color-border));
-  }
 
+  /* Classified cards stay neutral whatever tone surrounds them; the stamp is always brand red */
+  .card--classified { --color-accent: var(--accent-600); }
+  .card--classified .card__label { color: var(--color-text-muted); }
   .card--classified .card__placeholder {
     background: repeating-linear-gradient(-45deg, var(--color-border) 0 12px, var(--color-bg) 12px 24px);
   }

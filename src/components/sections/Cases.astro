@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import ProjectCard from '../ui/ProjectCard.astro';
+import CaseFolder from '../ui/CaseFolder.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
@@ -9,7 +9,7 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-/** How many cards the grid shows; missing ones appear as "classified". */
+/** How many folders the stack shows; missing ones appear as "classified". */
 const SLOTS = 4;
 
 const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
@@ -18,24 +18,28 @@ const placeholders = Math.max(0, SLOTS - cases.length);
 ---
 <section id="cases" class="container section">
   <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
-  <div class="grid">
-    {cases.map((c) => (
-      <ProjectCard
+  <div class="stack">
+    {cases.map((c, i) => (
+      <CaseFolder
+        index={i + 1}
+        tabLabel={`${t('cases.file')}${c.data.caseNumber}`}
         href={url(lang, `cases/${slugFromId(c.id)}`)}
-        label={`${t('cases.file')}${c.data.caseNumber}`}
         title={c.data.title}
         description={c.data.summary}
         tags={c.data.tags}
         cover={c.data.cover}
+        tone={c.data.accent}
+        cta={t('cases.open')}
       />
     ))}
     {Array.from({ length: placeholders }, (_, i) => (
-      <ProjectCard
+      <CaseFolder
+        index={cases.length + i + 1}
+        tabLabel={`${t('cases.file')}???`}
         classified
         classifiedText={t('cases.classified')}
-        label={`${t('cases.file')}00${cases.length + i + 1}`}
         title={t('cases.soon')}
-        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+        description="Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor."
       />
     ))}
   </div>
@@ -43,5 +47,11 @@ const placeholders = Math.max(0, SLOTS - cases.length);
 
 <style>
   .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); scroll-margin-top: 64px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: var(--space-6); }
+  .stack { display: grid; gap: var(--space-8); }
+
+  /* Desktop: folders stick under the header and pile up, leaving earlier tabs visible. */
+  @media (min-width: 900px) and (min-height: 700px) {
+    .stack { gap: var(--space-24); }
+    .stack > :global(.folder) { position: sticky; top: calc(64px + var(--space-6) + var(--i) * 40px); }
+  }
 </style>

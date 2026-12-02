@@ -17,6 +17,7 @@ const cases = defineCollection({
       order: z.number().default(99),// position on the home page (1 = first)
       draft: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
+      accent: z.enum(['coral', 'green', 'yellow', 'blue', 'violet']).optional(), // case colour, see themes.css
       cover: image().optional(),
       meta: z.object({
         role: z.string(),

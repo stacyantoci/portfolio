@@ -32,7 +32,7 @@ const metaRows = [
   {data.draft && (
     <div class="draft-banner t-label" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
   )}
-  <article class="case">
+  <article class:list={['case', data.accent && ['tone', `tone-${data.accent}`]]}>
     <header class="container case__hero">
       <a class="back t-label" href={casesUrl}>← {t('case.back')}</a>
       <div class="case__intro">
@@ -143,14 +143,21 @@ const metaRows = [
   .dossier__deliverables { display: grid; gap: var(--space-2); }
 
   .case__cover { width: 100%; height: auto; border-radius: var(--radius-lg); }
-  .case__cover--placeholder { aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--color-border), var(--color-bg)); }
+  .case__cover--placeholder {
+    aspect-ratio: 16 / 9;
+    background:
+      radial-gradient(circle at 86% 20%, var(--tone-fill) 0 7%, transparent 7.3%),
+      radial-gradient(circle at 30% 160%, color-mix(in srgb, var(--tone-fill) 45%, var(--tone-soft)) 0 45%, transparent 45.3%),
+      radial-gradient(circle at 80% 175%, color-mix(in srgb, var(--tone-fill) 30%, var(--tone-soft)) 0 40%, transparent 40.3%),
+      var(--tone-soft);
+  }
 
   .metrics {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
     list-style: none; padding: 0; margin-top: var(--space-6);
-    border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden;
+    background: var(--tone-soft); border-radius: var(--radius-lg); overflow: hidden;
   }
-  .metrics li { display: grid; gap: var(--space-1); padding: var(--space-6); border-right: 1px solid var(--color-border); }
+  .metrics li { display: grid; gap: var(--space-1); padding: var(--space-6); border-right: 1px solid color-mix(in srgb, var(--tone-fill) 35%, transparent); }
   .metrics li:last-child { border-right: 0; }
   .metrics strong { color: var(--color-accent); }
   .metrics span { color: var(--color-text-muted); }
