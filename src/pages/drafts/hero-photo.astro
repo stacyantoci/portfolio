@@ -63,9 +63,11 @@ const base = import.meta.env.BASE_URL;
   .hero__photo img { position: relative; display: block; width: 100%; height: auto; filter: saturate(0.85) contrast(1.04); }
 
   @media (min-width: 960px) {
-    .hero__inner { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); gap: var(--space-12); min-height: min(820px, calc(100vh - 64px)); }
+    .hero__inner { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--space-12); min-height: min(820px, calc(100vh - 64px)); }
     .hero__text { padding-bottom: var(--space-24); }
-    .hero__photo { width: auto; height: 100%; max-height: 760px; display: flex; align-items: flex-end; justify-self: end; }
-    .hero__photo img { width: auto; height: 100%; max-height: 760px; }
+    /* Width follows the column, height follows the photo's own proportions (never stretched):
+       the photo gets as tall as 760px allows, or narrower if the column is narrow */
+    .hero__photo { width: min(100%, calc(760px * 1200 / 1527)); justify-self: end; }
+    .hero__photo img { width: 100%; height: auto; }
   }
 </style>
