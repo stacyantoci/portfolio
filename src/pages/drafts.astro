@@ -17,6 +17,7 @@ for (const d of drafts) {
     <p class="eyebrow t-subtitle-1">Тільки для нас</p>
     <h1>Чернетки</h1>
     <p class="muted">Ці справи ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
+    <p><a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/drafts/stack/`}>Прототип: стос справ →</a></p>
     {bySlug.size === 0 && <p>Чернеток немає — усе опубліковано 🎉</p>}
     <ul class="list">
       {[...bySlug.entries()].map(([slug, entries]) => {
