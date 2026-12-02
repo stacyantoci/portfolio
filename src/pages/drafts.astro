@@ -20,7 +20,7 @@ const site: Card[] = [
   { title: 'Сайт українською', href: url('uk'), status: 'latest', note: 'Усі зміни з роботи разом: теки, досьє «Про мене», ховери.' },
   { title: 'Сайт англійською', href: url('en'), status: 'latest', note: 'Те саме англійською.' },
   { title: 'Сторінка 404', href: `${base}/404.html`, status: 'latest', note: 'Темна, з УФ-ліхтариком. Поводьте мишкою.' },
-  { title: 'Живий сайт', href: LIVE, status: 'live', note: 'Те, що зараз бачать усі. Без змін з прев\'ю.' },
+  { title: 'Живий сайт', href: `${LIVE}uk/`, status: 'live', note: 'Те, що зараз бачать усі. Без змін з прев\'ю.' },
 ];
 const prototypes: Card[] = [
   { title: 'Хіро А: портрет із фрагментів', href: `${base}/drafts/hero-a/`, status: 'chosen', note: 'Доопрацюєш у Фігмі, потім перенесу на головну.' },
@@ -60,7 +60,7 @@ for (const d of drafts) {
     <header class="intro">
       <p class="eyebrow t-subtitle-1">Тільки для нас · усе в одному місці</p>
       <h1 class="t-h1">Дошка проєкту</h1>
-      <p class="t-body-1 muted">Збережіть цю сторінку в закладки: тут остання версія сайту, усі прототипи, рішення і що ще потрібно. Мініатюри живі, оновлюються самі після кожної зміни.</p>
+      <p class="t-body-1 muted">Збережи цю сторінку в закладки: тут остання версія сайту, усі прототипи, рішення і що ще потрібно. Мініатюри живі, оновлюються самі після кожної зміни.</p>
     </header>
 
     {[['Сайт', site], ['Прототипи', prototypes]].map(([heading, cards]) => (
@@ -127,7 +127,7 @@ for (const d of drafts) {
   .intro .muted { max-width: 62ch; }
   .group { display: grid; gap: var(--space-6); }
 
-  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  .cards { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
   .card__link {
     display: grid; gap: var(--space-2); justify-items: start; height: 100%;
     padding: var(--space-3) var(--space-3) var(--space-5);
