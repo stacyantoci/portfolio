@@ -1,6 +1,6 @@
 ---
-// "Ransom note" letters: every letter cut from a different magazine. Pure CSS: a mix of Cyrillic-capable
-// display fonts (loaded only for the glyphs used, see FONT_URL), paper colours, halftone or grain,
+// "Ransom note" letters: every letter cut from a different old newspaper or book. Pure CSS: a mix of
+// Cyrillic-capable display fonts (loaded only for the glyphs used, see FONT_URL), neutral papers, grain,
 // scissor-cut edges (irregular clip-path), tilt and a small drop shadow. Deterministic per `seed`.
 interface Props { text: string; seed?: number; size?: string; class?: string }
 const { text, seed = 1, size = 'clamp(2.5rem, 7vw, 5.5rem)', class: cls } = Astro.props;
@@ -16,11 +16,12 @@ const FONTS = [
   ['Lora', 'var(--font-display)', 500],
   ['PT Mono', 'var(--font-mono)', 400],
 ] as const;
-// paper, ink: calm palette from the site, plus inverted black and brick cut-outs
+// paper, ink, effect: neutral like cut-outs from old newspapers and books — white, cream, newsprint,
+// black ink; a black cut-out only now and then (listed once among many light ones)
 const PAPERS = [
-  ['#fbf8f2', '#2b2926', 'grain'], ['#e9e0d1', '#2b2926', 'grain'], ['#2b2926', '#f3ede3', 'none'],
-  ['#e3cc9f', '#2b2926', 'grain'], ['#a23b2a', '#fbf8f2', 'dots'], ['#d8d4cc', '#2b2926', 'dots'],
-  ['#fbf8f2', '#a23b2a', 'none'], ['#3a5c5c', '#f3ede3', 'dots'],
+  ['#fbf8f2', '#1f1d1b', 'grain'], ['#f4efe4', '#1f1d1b', 'grain'], ['#ece6da', '#2b2926', 'dots'],
+  ['#ffffff', '#1f1d1b', 'none'], ['#e4ddd0', '#2b2926', 'grain'], ['#f7f3ea', '#3c3c3c', 'none'],
+  ['#fbf8f2', '#1f1d1b', 'none'], ['#efe9dd', '#1f1d1b', 'grain'], ['#2b2926', '#f4efe4', 'none'],
 ] as const;
 
 function rng(n: number) { // mulberry32
@@ -34,7 +35,7 @@ let lastFont = -1, lastPaper = -1;
 const pieces = [...text].map((ch) => {
   if (ch === ' ') return { space: true as const };
   let f = Math.floor(r() * FONTS.length); if (f === lastFont) f = (f + 1) % FONTS.length; lastFont = f;
-  let p = Math.floor(r() * PAPERS.length); if (p === lastPaper) p = (p + 3) % PAPERS.length; lastPaper = p;
+  let p = Math.floor(r() * PAPERS.length); if (p === lastPaper) p = (p + 1) % PAPERS.length; lastPaper = p;
   const [, stack, weight] = FONTS[f];
   const [bg, ink, fx] = PAPERS[p];
   const lower = r() < 0.35;
@@ -45,8 +46,8 @@ const pieces = [...text].map((ch) => {
     space: false as const, ch: lower ? ch.toLowerCase() : ch.toUpperCase(),
     style: [
       `--bg:${bg}`, `--ink:${ink}`, `font-family:${stack}`, `font-weight:${weight}`,
-      `--rot:${(r() * 12 - 6).toFixed(1)}deg`, `--s:${(0.82 + r() * 0.36).toFixed(2)}`,
-      `--y:${(r() * 0.16 - 0.08).toFixed(2)}em`, `--px:${(0.06 + r() * 0.12).toFixed(2)}em`, `--clip:${clip}`,
+      `--rot:${(r() * 8 - 4).toFixed(1)}deg`, `--s:${(0.8 + r() * 0.4).toFixed(2)}`,
+      `--y:${(r() * 0.16 - 0.08).toFixed(2)}em`, `--px:${(0.03 + r() * 0.08).toFixed(2)}em`, `--clip:${clip}`,
     ].join(';'),
     fx,
   };
@@ -64,14 +65,14 @@ const pieces = [...text].map((ch) => {
   .ransom { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.06em 0.04em; font-size: var(--size); line-height: 1; }
   .ransom__gap { width: 0.35em; }
   /* The shadow sits on the wrapper, because clip-path on the paper would cut it off */
-  .ransom__cut { display: inline-block; transform: translateY(var(--y)) rotate(var(--rot)); filter: drop-shadow(0 0.04em 0.05em rgb(43 41 38 / 0.35)); }
+  .ransom__cut { display: inline-block; transform: translateY(var(--y)) rotate(var(--rot)); filter: drop-shadow(0 0.02em 0.03em rgb(43 41 38 / 0.28)); }
   .ransom__paper {
-    display: inline-block; padding: 0.08em var(--px) 0.1em;
+    display: inline-block; padding: 0.05em var(--px) 0.07em;
     font-size: calc(1em * var(--s)); background-color: var(--bg); color: var(--ink);
     clip-path: var(--clip);
   }
   .fx-grain {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0 0.12 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .fx-dots { background-image: radial-gradient(circle, rgb(0 0 0 / 0.14) 0.6px, transparent 1.1px); background-size: 4px 4px; }
+  .fx-dots { background-image: radial-gradient(circle, rgb(0 0 0 / 0.08) 0.6px, transparent 1.1px); background-size: 4px 4px; }
 </style>
