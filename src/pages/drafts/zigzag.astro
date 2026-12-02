@@ -1,0 +1,165 @@
+---
+// PROTOTYPE: cases as overlapping kraft folders in a zigzag (after the "creative services" reference).
+// The tab is part of the folder's silhouette (curved shoulders), with a paper label on it.
+// Each next folder overlaps the previous one; text and photo swap sides; the photo is a print
+// held by a binder clip. Shades of manila instead of per-case colours.
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/ui';
+import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
+
+const t = useTranslations('uk');
+const SLOTS = 6;
+const SHADES = ['400', '300', '500'];
+const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === 'uk'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((c) => ({
+    num: c.data.caseNumber, title: c.data.title, summary: c.data.summary, tags: c.data.tags ?? [],
+    cover: c.data.cover, href: url('uk', `cases/${slugFromId(c.id)}`), classified: false,
+  }));
+const items = [
+  ...cases,
+  ...Array.from({ length: Math.max(0, SLOTS - cases.length) }, () => ({
+    num: '???', title: t('cases.soon'), summary: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
+    tags: ['Засекречено', 'Засекречено'], cover: undefined, href: undefined, classified: true,
+  })),
+];
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<BaseLayout lang="uk" title="Прототип: теки зигзагом — Stacy Antoci" noindex>
+  <section class="container intro">
+    <p class="t-subtitle-1 intro__eyebrow">Прототип · композиція</p>
+    <h1 class="t-h1">Теки зигзагом</h1>
+    <p class="t-body-1 intro__text">Теки лежать внахлест: вкладка кожної наступної накриває край попередньої, текст і фото міняються місцями. Порівняйте зі <a href="../stack/">стосом справ</a>.</p>
+  </section>
+
+  <section class="container">
+    <ol class="folders">
+      {items.map((it, i) => {
+        const Tag = it.href ? 'a' : 'article';
+        const side = i % 2 ? 'right' : 'left';
+        return (
+          <li class:list={['folder', `folder--${side}`, { 'folder--classified': it.classified }]}
+            style={`--f: var(--manila-${SHADES[i % 3]}); --z: ${i + 1}`}>
+            <Tag class="folder__link" href={it.href}>
+              <span class="folder__tab"><span class="label t-typewriter">{pad(i + 1)} · {t('cases.file')}{it.num}</span></span>
+              <div class="folder__body">
+                <div class="folder__text">
+                  <h2 class="t-h2 folder__title">{it.title}</h2>
+                  <p class="t-body-2 folder__summary">{it.summary}</p>
+                  {it.tags.length > 0 && (
+                    <ul class="lines">{it.tags.slice(0, 3).map((tag) => <li class="t-typewriter">{tag}</li>)}</ul>
+                  )}
+                  {it.href && <span class="folder__cta t-button-2">{t('cases.open')} →</span>}
+                </div>
+                <figure class="print" style={`--tilt: ${i % 2 ? -2 : 2}deg`}>
+                  <span class="clip" aria-hidden="true"><i class="clip__wire" /><i class="clip__body" /></span>
+                  {it.cover ? <Image src={it.cover} alt="" widths={[500, 900]} sizes="(max-width: 900px) 90vw, 480px" />
+                    : <div class="print__placeholder" aria-hidden="true" />}
+                  {it.classified && <span class="print__stamp t-stamp">{t('cases.classified')}</span>}
+                </figure>
+              </div>
+            </Tag>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro { display: grid; gap: var(--space-4); padding-block: var(--space-16) var(--space-12); }
+  .intro__eyebrow { color: var(--color-accent); }
+  .intro__text { color: var(--color-text-muted); max-width: 60ch; }
+
+  .folders { list-style: none; padding: 0 0 var(--space-24); margin: 0; display: grid; }
+
+  /* ---------- Folder: tab + body share one colour, so the tab reads as part of the cardboard ---------- */
+  .folder { --tab-h: 44px; --shoulder: 16px; position: relative; z-index: var(--z); padding-top: var(--tab-h); }
+  .folder + .folder { margin-top: calc(-1 * var(--space-12)); } /* overlap: the next tab sits on the previous body */
+  .folder__link { display: block; color: var(--ink-900); text-decoration: none; }
+
+  .folder__tab {
+    position: absolute; z-index: 1; top: 0; height: calc(var(--tab-h) + 2px); width: min(22rem, 62%); /* above the body's shadow: no seam */
+    display: flex; align-items: center; padding-inline: var(--space-4);
+    background: var(--f); border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+  .folder--left .folder__tab { left: var(--space-6); }
+  .folder--right .folder__tab { right: var(--space-6); justify-content: flex-end; }
+  /* Curved shoulders where the tab meets the body */
+  .folder__tab::before, .folder__tab::after {
+    content: ''; position: absolute; bottom: 0; width: var(--shoulder); height: var(--shoulder);
+  }
+  .folder__tab::before { left: calc(-1 * var(--shoulder)); background: radial-gradient(circle at 0 0, transparent calc(var(--shoulder) - 0.5px), var(--f) var(--shoulder)); }
+  .folder__tab::after { right: calc(-1 * var(--shoulder)); background: radial-gradient(circle at 100% 0, transparent calc(var(--shoulder) - 0.5px), var(--f) var(--shoulder)); }
+  /* Paper label stuck on the tab */
+  .label {
+    padding: 2px var(--space-3); background: var(--paper); text-transform: uppercase; font-size: var(--text-sm);
+    box-shadow: 0 1px 0 rgb(var(--shadow-rgb) / 0.12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .folder__body {
+    position: relative; display: grid; gap: var(--space-8); align-items: center;
+    padding: var(--space-8) var(--space-6) var(--space-16);
+    background-color: var(--f);
+    /* cardboard grain */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    border-radius: var(--radius-lg);
+    box-shadow: 0 -6px 18px rgb(var(--shadow-rgb) / 0.12);
+  }
+  .folder--left .folder__body { border-top-left-radius: var(--radius-sm); }
+  .folder--right .folder__body { border-top-right-radius: var(--radius-sm); }
+
+  .folder__text { display: grid; gap: var(--space-4); justify-items: start; }
+  .folder__summary { color: var(--ink-800); max-width: 46ch; }
+  .folder:nth-child(3n) .folder__summary { color: var(--ink-900); } /* darkest manila: keep 4.5:1+ */
+  .lines { list-style: none; padding: 0; margin: 0; width: min(100%, 22rem); }
+  .lines li { padding-block: var(--space-2); border-bottom: 1px solid rgb(var(--shadow-rgb) / 0.35); text-transform: uppercase; }
+  .folder__cta { margin-top: var(--space-2); padding: var(--space-3) var(--space-6); border: 1px solid var(--ink-900); border-radius: var(--radius-full); }
+  a.folder__link:hover .folder__title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a.folder__link:hover .print { transform: rotate(var(--tilt)) translateY(-4px); }
+
+  /* ---------- Photo print with a binder clip ---------- */
+  .print {
+    position: relative; margin: 0; padding: var(--space-3) var(--space-3) var(--space-8);
+    background: #fff; transform: rotate(var(--tilt));
+    box-shadow: 0 14px 28px rgb(var(--shadow-rgb) / 0.22);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .print :global(img), .print__placeholder { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .print__placeholder {
+    background:
+      radial-gradient(circle at 82% 18%, var(--sand-500) 0 8%, transparent 8.4%),
+      radial-gradient(circle at 35% 135%, var(--sand-200) 0 40%, transparent 40.4%),
+      var(--sand-100);
+  }
+  .folder--classified .print__placeholder { background: repeating-linear-gradient(-45deg, var(--color-border) 0 12px, var(--color-bg) 12px 24px); }
+  .folder--classified .folder__title, .folder--classified .folder__summary, .folder--classified .lines { filter: blur(4px); user-select: none; }
+  .print__stamp {
+    position: absolute; inset: 45% auto auto 50%; transform: translate(-50%, -50%) rotate(-8deg);
+    padding: var(--space-2) var(--space-4); border: 3px solid var(--accent-600); border-radius: var(--radius-sm);
+    color: var(--accent-600); background: var(--color-surface);
+  }
+  /* Binder clip: black body + silver wire handles */
+  .clip { position: absolute; top: -36px; right: 14%; width: 68px; height: 60px; z-index: 1; }
+  .folder--right .clip { right: auto; left: 14%; }
+  .clip__wire {
+    position: absolute; left: 12px; right: 12px; top: 0; height: 40px;
+    border: 3px solid #a9a9a9; border-bottom: 0; border-radius: 14px 14px 0 0;
+    box-shadow: inset 0 0 0 4px transparent, 0 0 0 0 transparent;
+  }
+  .clip__wire::after { content: ''; position: absolute; left: 6px; right: 6px; top: 6px; bottom: 0; border: 3px solid #c8c8c8; border-bottom: 0; border-radius: 10px 10px 0 0; }
+  .clip__body {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+    background: linear-gradient(#3a3a3a, #111); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+    box-shadow: 0 4px 8px rgb(0 0 0 / 0.3);
+  }
+
+  /* ---------- Desktop: zigzag ---------- */
+  @media (min-width: 900px) {
+    .folder__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--space-16); padding: var(--space-12) var(--space-12) var(--space-24); }
+    .folder--right .folder__text { order: 2; }
+    .folder + .folder { margin-top: calc(-1 * var(--space-16)); }
+  }
+</style>
