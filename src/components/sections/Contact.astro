@@ -1,5 +1,5 @@
 ---
-// Closing dark band, a bookend to the dark hero: big question, one action, contacts in plain text.
+// Closing Deep Teal band, a bookend to the dark hero: big question, one action, contacts in plain text.
 import Button from '../ui/Button.astro';
 import { type Lang, useTranslations, contacts } from '../../i18n/ui';
 interface Props { lang: Lang }
@@ -20,13 +20,13 @@ const t = useTranslations(Astro.props.lang);
 
 <style>
   .contact {
-    --color-text: var(--sand-100); --color-text-muted: #b9b0a3; --color-bg: var(--night-950);
-    --color-accent: var(--accent-400); --color-accent-hover: var(--accent-500); --color-on-accent: var(--ink-900);
-    margin: var(--space-16) var(--space-4) var(--space-4); background: var(--night-950); color: var(--color-text);
+    --color-text: var(--sand-50); --color-text-muted: var(--sand-100); --color-bg: var(--teal-700);
+    --color-accent: var(--accent-600); --color-accent-hover: var(--burgundy-700); --color-on-accent: var(--paper);
+    margin: var(--space-16) var(--space-4) var(--space-4); background: var(--teal-700); color: var(--color-text);
     border-radius: var(--radius-xl); scroll-margin-top: 64px;
   }
   .contact__inner { display: grid; gap: var(--space-6); justify-items: start; padding-block: var(--space-24); }
-  .eyebrow { color: var(--color-accent); }
+  .eyebrow { color: var(--sand-50); } /* terracotta on teal is only 2:1 */
   .contact__title { max-width: 16ch; }
   .contact__text { color: var(--color-text-muted); max-width: 48ch; }
   .contact__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin-top: var(--space-4); }

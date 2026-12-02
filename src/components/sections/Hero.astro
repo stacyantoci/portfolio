@@ -34,7 +34,7 @@ const name = lang === 'uk'
   /* Dark band: local semantic tokens so text and buttons switch to light-on-dark */
   .hero {
     --color-text: var(--sand-100); --color-text-muted: #b9b0a3; --color-bg: var(--night-950);
-    --color-accent: var(--accent-400); --color-accent-hover: var(--accent-500); --color-on-accent: var(--ink-900);
+    --color-accent: var(--accent-600); --color-accent-hover: var(--burgundy-700); --color-on-accent: var(--paper);
     position: relative; overflow: hidden; color: var(--color-text);
     background:
       linear-gradient(90deg, rgb(10 10 10 / 0.85) 0%, rgb(10 10 10 / 0.35) 45%, transparent 70%),
@@ -43,7 +43,7 @@ const name = lang === 'uk'
   }
   .hero__inner { display: grid; gap: var(--space-8); padding-top: var(--space-16); }
   .hero__text { display: grid; gap: var(--space-6); justify-items: start; align-content: center; padding-bottom: var(--space-8); }
-  .eyebrow { color: var(--color-accent); }
+  .eyebrow { color: var(--accent-400); } /* 4.9:1 on the dark wall */
   .hero__name { margin: 0; }
   .hint { color: var(--color-text-muted); margin-top: calc(-1 * var(--space-2)); }
   .lead { color: var(--color-text-muted); max-width: 46ch; }

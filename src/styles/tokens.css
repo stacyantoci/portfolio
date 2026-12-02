@@ -36,11 +36,11 @@
   --plum-100: #ebdce2;
   --plum-700: #6e3b55;
 
-  /* Cardboard folders are one neutral manila, not per-case colours. Ink on it 7.4:1 */
-  --manila-300: #e3cc9f;  /* ink 9.3:1 */
-  --manila-400: #d4b483;
-  --manila-500: #c49f6a;  /* ink 5.9:1 */
-  --folder-fill: var(--manila-400);
+  /* Cardboard folders: one neutral Candle Ivory from the palette, not per-case colours */
+  --ivory-300: #e4d9c6;
+  --ivory-400: #d9cbb5;  /* candle ivory, ink 8.9:1 */
+  --ivory-500: #c9b89c;  /* ink 7.4:1 */
+  --folder-fill: var(--ivory-400);
   --folder-on-fill: var(--ink-900);
 
   /* Night: the only dark scene (404). Glow = glow-in-the-dark ink under UV */
