@@ -5,48 +5,54 @@
  */
 
 :root {
-  /* ---------- Color: primitives ---------- */
-  --sand-50: #faf7f2;
-  --sand-100: #f4efe6;
-  --sand-200: #e6ddcf;
-  --sand-500: #9a8f80;
-  --ink-700: #3a3747;
-  --ink-800: #2a2836;
-  --ink-900: #1f1d2b;
-  --accent-400: #ff8a65;
-  --accent-500: #f26b43;
-  --accent-600: #d9532b;
-  --accent-100: #fde4da;
+  /* ---------- Color: primitives ----------
+   * "Detective's desk": candle-ivory paper, pipe-smoke ink, foggy grey, wool brown, deep teal,
+   * warmed up by brick terracotta and burgundy. Contrast is noted against --sand-50 (page bg).
+   */
+  --sand-50: #f3ede3;   /* page */
+  --sand-100: #e9e0d1;  /* plates, tints */
+  --sand-200: #d9cbb5;  /* candle ivory: lines, borders */
+  --sand-500: #8f8170;
+  --paper: #fbf8f2;     /* cards, folders */
+  --ink-700: #5e5e5e;   /* foggy grey, 5.6:1 */
+  --ink-800: #3c3c3c;   /* pipe smoke, 9.5:1 */
+  --ink-900: #2b2926;   /* text, 12.5:1 */
+  --wool-600: #6a4e3b;  /* wool brown, 6.5:1 */
+  --teal-700: #3a5c5c;  /* deep teal, 6.3:1 */
+  --accent-100: #f2ddd3;
+  --accent-400: #cf6a4a;
+  --accent-500: #b4482c; /* terracotta: fills only (4.6:1) */
+  --accent-600: #a23b2a; /* brick: text, buttons, stamp (5.6:1) */
+  --burgundy-700: #7e2a2e; /* hover, depth (8.0:1) */
 
-  /* Case tones: soft = tints, fill = big surfaces, ink = text & lines on sand (≥ 4.5:1) */
-  --green-100: #d9f2e3;
-  --green-400: #3cc480;
-  --green-700: #147040;
-  --yellow-100: #fcf0c8;
-  --yellow-400: #f6c844;
-  --yellow-700: #7a5900;
-  --blue-100: #e0e7ff;
-  --blue-500: #4169ff;
-  --blue-700: #2443c2;
-  --violet-100: #ebe4fd;
-  --violet-400: #a68cf2;
-  --violet-700: #5c3cc0;
+  /* Case tones: soft = tints, fill = tabs & big surfaces, ink = text on sand (all ≥ 4.5:1) */
+  --teal-100: #dae4e1;
+  --olive-100: #e6e4cf;
+  --olive-500: #6f7140;
+  --olive-700: #565828;
+  --ochre-100: #f4e4bf;
+  --ochre-400: #dda93e;
+  --ochre-700: #7a5600;
+  --plum-100: #ebdce2;
+  --plum-700: #6e3b55;
+
+  --shadow-rgb: 43 41 38;
 
   /* ---------- Color: semantic (use these in components) ---------- */
   --color-bg: var(--sand-50);
-  --color-surface: #ffffff;
+  --color-surface: var(--paper);
   --color-text: var(--ink-900);
-  --color-text-muted: #6b6578;
+  --color-text-muted: var(--ink-700);
   --color-border: var(--sand-200);
   --color-accent: var(--accent-600);
-  --color-accent-hover: var(--accent-500);
-  --color-on-accent: #ffffff;
+  --color-accent-hover: var(--burgundy-700);
+  --color-on-accent: var(--paper);
 
-  /* Tone of the current block (default = brand coral). Overridden by .tone-* in themes.css */
+  /* Tone of the current block (default = brick). Overridden by .tone-* in themes.css */
   --tone-soft: var(--accent-100);
   --tone-fill: var(--accent-500);
   --tone-ink: var(--accent-600);
-  --tone-on-fill: #ffffff;
+  --tone-on-fill: var(--paper);
 
   /* ---------- Typography ---------- */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
@@ -135,8 +141,8 @@
   --radius-full: 999px;
 
   /* ---------- Shadow ---------- */
-  --shadow-sm: 0 1px 2px rgb(31 29 43 / 0.06);
-  --shadow-md: 0 8px 24px rgb(31 29 43 / 0.08);
+  --shadow-sm: 0 1px 2px rgb(var(--shadow-rgb) / 0.06);
+  --shadow-md: 0 8px 24px rgb(var(--shadow-rgb) / 0.08);
 
   /* ---------- Layout & motion ---------- */
   --container-max: 1120px;

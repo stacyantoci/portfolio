@@ -8,12 +8,13 @@ import ProjectCard from '../components/ui/ProjectCard.astro';
 import tokensCss from '../styles/tokens.css?raw';
 
 // Palette for the showcase, read straight from tokens.css so it never drifts.
-const primitives = [...tokensCss.matchAll(/--(sand|ink|accent)-(\d+):\s*(#[0-9a-f]{6})/gi)]
-  .map(([, family, step, hex]) => ({ family, step, hex }));
-const families = ['sand', 'ink', 'accent'].map((f) => ({
-  name: f,
-  chips: primitives.filter((p) => p.family === f),
-}));
+const hexOf = (name: string) => tokensCss.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1] ?? '';
+// Three stacks: paper, ink with its supporting brown & teal, the warm accent.
+const families = [
+  ['paper', 'sand-50', 'sand-100', 'sand-200'],
+  ['ink-900', 'ink-800', 'ink-700', 'wool-600', 'teal-700'],
+  ['accent-400', 'accent-500', 'accent-600', 'burgundy-700'],
+].map((names) => ({ chips: names.map((name) => ({ name, hex: hexOf(name) })) }));
 /** Dark text on light chips, light text on dark ones. */
 const isLight = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -75,8 +76,8 @@ const radii = ['sm', 'md', 'lg', 'full'];
       <p class="eyebrow t-subtitle-1">Design system</p>
       <h1 class="t-display">UI Kit</h1>
       <div class="intro__text">
-        <p>Warm sand backgrounds and white surfaces make a calm, paper-like base; deep ink carries the text, and a single
-          coral accent marks what matters — links, active states, the case-file stamp. Lora gives headlines an editorial
+        <p>A detective's desk: candle-ivory paper, pipe-smoke ink and foggy grey, with wool brown and deep teal in support.
+          Brick terracotta warms it up and marks what matters — links, active states, the case-file stamp. Lora gives headlines an editorial
           voice, Inter keeps the interface quiet and readable.</p>
         <p>Every value lives in one place as a token — colour, type scale, 4px spacing grid, radii, motion — and mirrors
           Figma variables. Components are built only from these tokens, so a change in <code>tokens.css</code> reaches
@@ -90,7 +91,7 @@ const radii = ['sm', 'md', 'lg', 'full'];
           <div class="chips">
             {f.chips.map((c) => (
               <div class:list={['chip', { 'chip--dark': !isLight(c.hex) }]} style={`background: ${c.hex}`}>
-                <span>{f.name}-{c.step}</span>
+                <span>{c.name}</span>
                 <span>{c.hex.toUpperCase()}</span>
               </div>
             ))}
@@ -264,7 +265,7 @@ const radii = ['sm', 'md', 'lg', 'full'];
 
   /* Colors: three stacks of paint chips */
   .plate--colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); align-content: center; }
-  .chips { display: grid; align-content: center; filter: drop-shadow(0 12px 24px rgb(31 29 43 / 0.08)); }
+  .chips { display: grid; align-content: center; filter: drop-shadow(0 12px 24px rgb(var(--shadow-rgb) / 0.08)); }
   .chip {
     display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
     min-height: clamp(64px, 8vw, 88px); padding: var(--space-3);
@@ -301,7 +302,7 @@ const radii = ['sm', 'md', 'lg', 'full'];
     background: rgb(255 255 255 / 0.45);
     border: 1px solid rgb(255 255 255 / 0.85);
     border-radius: 32px;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 16px 40px rgb(31 29 43 / 0.06);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 16px 40px rgb(var(--shadow-rgb) / 0.06);
     backdrop-filter: blur(8px);
   }
   .tray--stack { flex-direction: column; flex-wrap: nowrap; }

@@ -5,7 +5,7 @@ caseNumber: "001-B"
 order: 2
 draft: false
 tags: [Дизайн-система, Мобільний застосунок, AI-воркфлоу]
-accent: violet
+accent: plum
 meta:
   role: Продуктова дизайнерка
   timeline: "[TODO: тривалість]"

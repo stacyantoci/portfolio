@@ -5,7 +5,7 @@ caseNumber: "001-C"
 order: 3
 draft: false
 tags: [Мобільний застосунок, UI, Доступність]
-accent: blue
+accent: olive
 meta:
   role: Продуктова дизайнерка
   timeline: "[TODO: тривалість]"

@@ -77,7 +77,7 @@ const num = String(index).padStart(2, '0');
     border: 1px solid var(--color-border);
     border-top: 3px solid var(--tone-fill);
     border-radius: var(--radius-xl);
-    box-shadow: 0 -12px 32px rgb(31 29 43 / 0.06);
+    box-shadow: 0 -12px 32px rgb(var(--shadow-rgb) / 0.06);
   }
   @media (min-width: 900px) {
     .folder__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-12); padding: var(--space-12); }
