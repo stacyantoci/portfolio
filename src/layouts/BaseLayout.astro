@@ -15,7 +15,10 @@ interface Props {
   noindex?: boolean;
 }
 
-const { lang = 'en', bare = false, noindex = false } = Astro.props;
+const { lang = 'en', bare = false } = Astro.props;
+/** Built as the branch preview (see .github/workflows/deploy.yml): never indexed, marked with a badge */
+const isPreview = process.env.PREVIEW === '1';
+const noindex = Astro.props.noindex || isPreview;
 const t = useTranslations(lang);
 const title = Astro.props.title ?? t('meta.title');
 const description = Astro.props.description ?? t('meta.description');
@@ -52,6 +55,7 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
       <slot />
     </main>
     {!bare && <Footer lang={lang} />}
+    {isPreview && <a class="preview-badge" href={`${base}drafts/`}>Прев'ю · не живий сайт</a>}
   </body>
 </html>
 
@@ -62,4 +66,10 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
     background: var(--color-accent); color: var(--color-on-accent); border-radius: var(--radius-sm);
   }
   .skip-link:focus { top: var(--space-4); }
+  .preview-badge {
+    position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 100;
+    padding: var(--space-2) var(--space-4); border-radius: var(--radius-full);
+    background: var(--ink-900); color: var(--sand-50); text-decoration: none;
+    font: var(--type-label); box-shadow: 0 6px 18px rgb(var(--shadow-rgb) / 0.25);
+  }
 </style>

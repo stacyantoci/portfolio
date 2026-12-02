@@ -1,9 +1,9 @@
 ---
-// Name as letter tiles on a desk. On load the tiles drop in showing a "clue", then the detective solves it:
-//  - cipher rows flip each tile from its cipher letter to the real one (ROT13 for Latin, Caesar +3 for Cyrillic) (FGNPL → STACY, ФХГФВ → СТАСЯ);
-//  - anagram rows slide tiles to new places (ACTION → ANTOCI, ТОЧНА → АНТОЧ).
+// Name as letter tiles on a desk. On load the tiles drop in, an anagram row first shows the "clue" word,
+// then its tiles slide into the name (ACTION → ANTOCI, ТОЧНА → АНТОЧ). Static rows just drop in.
+// (A cipher mode, flipping tiles from a coded letter, exists but isn't used: too much.)
 // Without JS or with reduced motion the final name is simply shown. Click the tiles to replay.
-interface Row { word: string; from: string; mode: 'cipher' | 'anagram' }
+interface Row { word: string; from?: string; mode: 'static' | 'cipher' | 'anagram' }
 interface Props { rows: Row[]; label: string; class?: string }
 const { rows, label, class: cls } = Astro.props;
 
@@ -14,11 +14,11 @@ const built = rows.map((row) => {
   return [...row.word].map((ch, j) => {
     let off = 0, front = ch;
     if (row.mode === 'anagram') {
-      const start = [...row.from].findIndex((c, i) => c === ch && !used.has(i));
+      const start = [...row.from!].findIndex((c, i) => c === ch && !used.has(i));
       used.add(start);
       off = start - j;
-    } else {
-      front = row.from[j];
+    } else if (row.mode === 'cipher') {
+      front = row.from![j];
     }
     const i = k++;
     return {

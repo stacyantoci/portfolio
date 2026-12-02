@@ -32,7 +32,7 @@ const news = [
           <p class="kicker t-subtitle-1">Ексклюзив · Особова справа №000</p>
           <h1 class="front__name">
             <NameTiles label="Стася Анточ" rows={[
-              { word: 'СТАСЯ', from: 'ФХГФВ', mode: 'cipher' },
+              { word: 'СТАСЯ', mode: 'static' },
               { word: 'АНТОЧ', from: 'ТОЧНА', mode: 'anagram' },
             ]} />
           </h1>
@@ -47,7 +47,7 @@ const news = [
         <div class="col col--lead">
           <p class="col__label t-subtitle-1">Головне</p>
           <p class="lead t-body-2"><span class="dropcap">З</span>бирає докази, перевіряє припущення й іде за слідами, доки проблему користувача не розкрито. За даними редакції, жодна справа не закрита без дослідження.</p>
-          <p class="hint t-caption">P.S. ФХГФВ — шифр Цезаря, а АНТОЧ — анаграма слова ТОЧНА. Клікніть по фішках.</p>
+          <p class="hint t-caption">P.S. Переставте літери в «Анточ» — вийде «точна». Збіг? Не думаю.</p>
           <Button href={url('uk') + '#cases'}>{t('hero.cta')}</Button>
         </div>
 
