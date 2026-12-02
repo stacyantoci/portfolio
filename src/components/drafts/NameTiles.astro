@@ -1,7 +1,7 @@
 ---
 // Name as letter tiles on a desk. On load the tiles drop in showing a "clue", then the detective solves it:
-//  - cipher rows flip each tile from its ROT13 letter to the real one (FGNPL → STACY);
-//  - anagram rows slide tiles to new places (ACTION → ANTOCI).
+//  - cipher rows flip each tile from its cipher letter to the real one (ROT13 for Latin, Caesar +3 for Cyrillic) (FGNPL → STACY, ФХГФВ → СТАСЯ);
+//  - anagram rows slide tiles to new places (ACTION → ANTOCI, ТОЧНА → АНТОЧ).
 // Without JS or with reduced motion the final name is simply shown. Click the tiles to replay.
 interface Row { word: string; from: string; mode: 'cipher' | 'anagram' }
 interface Props { rows: Row[]; label: string; class?: string }

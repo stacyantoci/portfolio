@@ -103,7 +103,7 @@ export const ui = {
     'about.fileNo': 'Особова справа №000',
     'about.confidential': 'Конфіденційно',
     'about.f.name': 'Ім’я',
-    'about.v.name': 'Stacy Antoci',
+    'about.v.name': 'Стася Анточ',
     'about.f.role': 'Спеціалізація',
     'about.v.role': 'Продуктова дизайнерка',
     'about.f.base': 'База',
