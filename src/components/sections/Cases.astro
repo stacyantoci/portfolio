@@ -1,6 +1,8 @@
 ---
+// Case files as a calm grid of cards with folder tabs (all visible at once, easy to scan).
+// Missing slots show as "classified" so the grid stays even.
 import { getCollection } from 'astro:content';
-import CaseFolder from '../ui/CaseFolder.astro';
+import CaseCard from '../ui/CaseCard.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
@@ -9,21 +11,16 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-/** How many folders the stack shows; missing ones appear as "classified". */
-const SLOTS = 4;
-
 const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
   .sort((a, b) => a.data.order - b.data.order);
-const placeholders = Math.max(0, SLOTS - cases.length);
+/** Fill the last row of the two-column grid with a "classified" card */
+const placeholders = cases.length % 2;
 ---
 <section id="cases" class="container section">
-  <div class="stack-head">
-    <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
-  </div>
-  <div class="stack">
-    {cases.map((c, i) => (
-      <CaseFolder
-        index={i + 1}
+  <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
+  <div class="grid">
+    {cases.map((c) => (
+      <CaseCard
         tabLabel={`${t('cases.file')}${c.data.caseNumber}`}
         href={url(lang, `cases/${slugFromId(c.id)}`)}
         title={c.data.title}
@@ -33,9 +30,8 @@ const placeholders = Math.max(0, SLOTS - cases.length);
         cta={t('cases.open')}
       />
     ))}
-    {Array.from({ length: placeholders }, (_, i) => (
-      <CaseFolder
-        index={cases.length + i + 1}
+    {Array.from({ length: placeholders }, () => (
+      <CaseCard
         tabLabel={`${t('cases.file')}???`}
         classified
         classifiedText={t('cases.classified')}
@@ -47,24 +43,6 @@ const placeholders = Math.max(0, SLOTS - cases.length);
 </section>
 
 <style>
-  .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); scroll-margin-top: 64px; }
-  .stack { display: grid; gap: var(--space-8); }
-
-  /*
-   * Desktop: the section title sticks under the site header, folders stick under the title
-   * and pile up, leaving earlier tabs visible.
-   * Heights: header 64 + title band 104 (eyebrow 15 + gap 12 + H2 44 + padding) + 8 + 40 per folder.
-   * A folder is ~500px tall, so the third one (offset 256) needs a viewport of ~760px → min-height 800px.
-   */
-  @media (min-width: 900px) and (min-height: 800px) {
-    .section { --stack-head: 6.5rem; }
-    .stack-head {
-      position: sticky; top: 64px; z-index: 2;
-      height: var(--stack-head); display: grid; align-content: end; padding-bottom: var(--space-4);
-      margin-bottom: calc(var(--space-2) - var(--space-8)); /* section gap 32 → 8, same as the stuck offset */
-      background: var(--color-bg);
-    }
-    .stack { gap: var(--space-24); }
-    .stack > :global(.folder) { position: sticky; top: calc(64px + var(--stack-head) + var(--space-2) + var(--i) * 40px); }
-  }
+  .section { display: grid; gap: var(--space-10, 2.5rem); padding-block: var(--space-24) var(--space-16); scroll-margin-top: 64px; }
+  .grid { display: grid; gap: var(--space-12) var(--space-8); grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
 </style>
