@@ -7,7 +7,7 @@ const t = useTranslations(Astro.props.lang);
 // *word* in the title is set in italic
 const titleParts = t('break.title').split(/\*(.+?)\*/);
 ---
-<section class="container section" aria-labelledby="break-title">
+<section class="container section" id="break" aria-labelledby="break-title">
   <div class="panel tone tone-ochre">
     <span class="panel__mark t-numeral" aria-hidden="true">?</span>
     <p class="panel__chip t-subtitle-1">{t('break.eyebrow')}</p>
