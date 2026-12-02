@@ -24,19 +24,17 @@ interface Props {
   variant?: 'default' | 'plain';
   /** Media aspect ratio, e.g. "3 / 4". Defaults to 4 / 3. */
   ratio?: string;
-  /** Case colour (themes.css): tints the cover placeholder and the case-file label. */
-  tone?: string;
 }
 
 const {
   title, description, tags = [], href, image, cover, label,
-  classified = false, classifiedText = 'Classified', variant = 'default', ratio, tone,
+  classified = false, classifiedText = 'Classified', variant = 'default', ratio,
 } = Astro.props;
 const Wrapper = href && !classified ? 'a' : 'article';
 const plain = variant === 'plain';
 ---
 <Wrapper
-  class:list={['card', `card--${variant}`, { 'card--classified': classified }, tone && ['tone', `tone-${tone}`]]}
+  class:list={['card', `card--${variant}`, { 'card--classified': classified }]}
   href={classified ? undefined : href}
   style={ratio ? `--card-ratio: ${ratio}` : undefined}
 >
@@ -71,7 +69,7 @@ const plain = variant === 'plain';
 
   .card__media { position: relative; aspect-ratio: var(--card-ratio, 4 / 3); overflow: hidden; background: var(--color-border); }
   .card__media img { width: 100%; height: 100%; object-fit: cover; }
-  /* Cover placeholder in the card's tone: a "sun" and a "hill" on a tinted field */
+  /* Cover placeholder: a "sun" and a "hill" on a tinted field */
   .card__placeholder {
     width: 100%; height: 100%;
     background:

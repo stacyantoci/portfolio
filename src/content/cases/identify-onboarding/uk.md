@@ -5,7 +5,6 @@ caseNumber: "001-A"
 order: 1
 draft: false
 tags: [Мобільний застосунок, Підписка, ML]
-accent: teal
 meta:
   role: Продуктова дизайнерка
   timeline: "[TODO: тривалість]"

@@ -5,7 +5,6 @@ caseNumber: "001-A"
 order: 1
 draft: false
 tags: [Mobile app, Subscription, ML]
-accent: teal
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"

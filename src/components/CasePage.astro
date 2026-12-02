@@ -32,7 +32,7 @@ const metaRows = [
   {data.draft && (
     <div class="draft-banner t-label" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
   )}
-  <article class:list={['case', data.accent && ['tone', `tone-${data.accent}`]]}>
+  <article class="case">
     <header class="container case__hero">
       <a class="back t-label" href={casesUrl}>← {t('case.back')}</a>
       <div class="case__intro">

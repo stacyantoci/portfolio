@@ -1,23 +1,100 @@
 ---
+// The dark bottom of every page: the closing call ("Got a case for me? Let's talk."), a pill button,
+// round contact icons, then a thin rule and the sign-off line. Deep Teal with a faint dot grid.
+// Carries id="contact", so the header's "Contact" link lands here on any page.
 import { type Lang, useTranslations, contacts } from '../i18n/ui';
 interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
 const year = new Date().getFullYear();
+const links = [
+  contacts.email && { href: `mailto:${contacts.email}`, label: 'Email', icon: 'mail' },
+  contacts.linkedin && { href: contacts.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+  contacts.telegram && { href: contacts.telegram, label: 'Telegram', icon: 'telegram' },
+].filter(Boolean) as { href: string; label: string; icon: string }[];
 ---
-<footer class="footer">
-  <div class="container footer__inner t-body-3">
-    <p>© {year} Stacy Antoci. {t('footer.rights')}</p>
-    <ul class="footer__links">
-      {contacts.email && <li><a href={`mailto:${contacts.email}`}>Email</a></li>}
-      {contacts.linkedin && <li><a href={contacts.linkedin}>LinkedIn</a></li>}
-      {contacts.telegram && <li><a href={contacts.telegram}>Telegram</a></li>}
-    </ul>
+<footer id="contact" class="footer">
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__call">
+        <h2 class="footer__title t-h1">
+          <span class="footer__title-muted">{t('contact.title')}</span>
+          <span>{t('contact.talk')}</span>
+        </h2>
+        <ul class="footer__icons">
+          {links.map((l) => (
+            <li>
+              <a href={l.href} aria-label={l.label} target={l.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">
+                {l.icon === 'mail' && <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></svg>}
+                {l.icon === 'linkedin' && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10v7M7 7v.01M11 17v-7M11 13.5c0-2 1.2-3.5 3-3.5s3 1.2 3 3.5V17" /></svg>}
+                {l.icon === 'telegram' && <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 4.5 3.5 11l6 2 2 6 3-4 4.5 3.5z" /><path d="m9.5 13 11-8.5" /></svg>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {contacts.email && (
+        <a class="footer__cta t-button-1" href={`mailto:${contacts.email}`}>
+          {t('contact.cta')}
+          <span class="footer__cta-dot" aria-hidden="true"></span>
+        </a>
+      )}
+    </div>
+    <div class="footer__bottom">
+      <span class="footer__mark" aria-hidden="true">A<span>.</span></span>
+      <p class="footer__sign">{t('footer.sign')}</p>
+      <p class="footer__copy t-body-3">© {year}</p>
+    </div>
   </div>
 </footer>
 
 <style>
-  .footer { border-top: 1px solid var(--color-border); padding-block: var(--space-8); margin-top: var(--space-24); }
-  .footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); color: var(--color-text-muted); }
-  .footer__links { display: flex; gap: var(--space-6); list-style: none; padding: 0; }
-  .footer__links a { color: inherit; }
+  .footer {
+    --line: rgb(243 237 227 / 0.22);
+    margin-top: var(--space-24); scroll-margin-top: 64px;
+    color: var(--sand-50);
+    background:
+      radial-gradient(rgb(243 237 227 / 0.09) 1px, transparent 1.5px) 0 0 / 22px 22px,
+      var(--teal-700);
+  }
+  .footer__top {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-8);
+    padding-block: var(--space-24) var(--space-12);
+  }
+  .footer__call { display: grid; gap: var(--space-8); }
+  .footer__title { margin: 0; display: grid; }
+  .footer__title-muted { color: var(--sand-200); } /* 4.6:1 on teal, large text */
+
+  .footer__icons { display: flex; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
+  .footer__icons a {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); color: var(--sand-50);
+    transition: border-color var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
+  }
+  .footer__icons a:hover { border-color: var(--sand-50); background: rgb(243 237 227 / 0.08); }
+  .footer__icons svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Light pill: the one bright thing on the dark band */
+  .footer__cta {
+    display: inline-flex; align-items: center; gap: var(--space-3);
+    padding: var(--space-4) var(--space-6); border-radius: 999px;
+    background: var(--sand-50); color: var(--ink-900); text-decoration: none;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+  .footer__cta:hover { transform: translateY(-2px); text-decoration: underline; text-underline-offset: 0.18em; }
+  .footer__cta-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-600); }
+
+  .footer__bottom {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--space-4);
+    padding-block: var(--space-6) var(--space-8); border-top: 1px solid var(--line);
+  }
+  .footer__mark { font: var(--weight-semibold, 600) 1.5rem/1 var(--font-display); }
+  .footer__mark span { color: var(--accent-400); }
+  .footer__sign { margin: 0; font: 0.9375rem/1.4 var(--font-mono); color: var(--sand-100); text-align: center; }
+  .footer__copy { margin: 0; justify-self: end; color: var(--sand-100); }
+
+  @media (max-width: 640px) {
+    .footer__bottom { grid-template-columns: 1fr auto; }
+    .footer__sign { grid-column: 1 / -1; grid-row: 2; text-align: start; }
+  }
+  @media (prefers-reduced-motion: reduce) { .footer__cta:hover { transform: none; } }
 </style>

@@ -1,5 +1,5 @@
 ---
-// Project board: the one page to see everything — the site preview, the live site, 404, all prototypes
+// Project board: the one page to see everything — the site preview, the live site and 404
 // (live thumbnails + status), decisions so far, what we're waiting for, and unpublished draft cases.
 // Not linked from the site (only from the preview badge), hidden from search engines.
 import { getCollection } from 'astro:content';
@@ -9,43 +9,32 @@ import { url, langFromId, slugFromId } from '../i18n/utils';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const LIVE = 'https://stacyantoci.github.io/portfolio/';
 
-type Status = 'live' | 'latest' | 'chosen' | 'spare' | 'idea' | 'figma';
-const STATUS: Record<Status, string> = {
-  live: 'Зараз на сайті', latest: 'Остання версія', chosen: 'Обрано', spare: 'Запасний варіант',
-  idea: 'Ідея', figma: 'Робиш у Фігмі',
-};
+type Status = 'live' | 'latest';
+const STATUS: Record<Status, string> = { live: 'Зараз на сайті', latest: 'Остання версія' };
 interface Card { title: string; href: string; status: Status; note: string }
 
 const site: Card[] = [
-  { title: 'Сайт українською', href: url('uk'), status: 'latest', note: 'Усі зміни з роботи разом: теки, досьє «Про мене», ховери.' },
+  { title: 'Сайт українською', href: url('uk'), status: 'latest', note: 'Хіро з фото, справи в теках, метод, свідчення, досьє, контакти.' },
   { title: 'Сайт англійською', href: url('en'), status: 'latest', note: 'Те саме англійською.' },
-  { title: 'Сторінка 404', href: `${base}/404.html`, status: 'latest', note: 'Темна, з УФ-ліхтариком. Поводьте мишкою.' },
+  { title: 'Сторінка 404', href: `${base}/404.html`, status: 'latest', note: 'Темна, з УФ-ліхтариком. Поводь мишкою.' },
   { title: 'Живий сайт', href: `${LIVE}uk/`, status: 'live', note: 'Те, що зараз бачать усі. Без змін з прев\'ю.' },
-];
-const prototypes: Card[] = [
-  { title: 'Хіро: фото в темряві', href: `${base}/drafts/hero-photo/`, status: 'latest', note: 'Твоє фото на темній стіні зі світлом з вікна, як у референсі-постері.' },
-  { title: 'Хіро А: портрет із фрагментів', href: `${base}/drafts/hero-a/`, status: 'chosen', note: 'Доопрацюєш у Фігмі, потім перенесу на головну.' },
-  { title: 'Хіро Б: газетна шпальта', href: `${base}/drafts/hero-b/`, status: 'spare', note: 'Можна взяти рядок новин чи «зміст».' },
-  { title: 'Кейси: стос тек (3D)', href: `${base}/drafts/stack/`, status: 'idea', note: 'Теки зсуваються при прокрутці. На головній поки звичайний список.' },
-  { title: 'Кейси: теки зигзагом', href: `${base}/drafts/zigzag/`, status: 'idea', note: 'Потрібні обкладинки кейсів і текстура картону.' },
-  { title: 'Вирізані літери', href: `${base}/drafts/letters/`, status: 'figma', note: 'Кодова чернетка. Основний варіант — твій SVG з Фігми.' },
 ];
 
 const decisions = [
-  'Концепція: дошка детектива. Спокійна основа для читання і кілька гучних моментів.',
-  'Теки одного кольору, манільський картон. Без кольору на кожен кейс.',
+  'Концепція: детективне розслідування. Спокійна основа для читання і кілька гучних моментів.',
+  'Палітра з референсу Шерлока: Candle Ivory, Wool Brown, Deep Teal, Foggy Grey, Pipe Smoke і цегляний акцент. Інших кольорів не додаємо.',
+  'Теки одного кольору, Candle Ivory. Без кольору на кожен кейс.',
   'На ховері текст підкреслюється, а не змінює колір.',
   'Без шифрів. Лишаємо анаграму: ТОЧНА → АНТОЧ, ACTION → ANTOCI.',
-  'Хіро: варіант А, з доопрацюванням.',
-  'Вирізані літери: нейтральні, білий папір. Робиш у Фігмі.',
-  'Список кейсів на головній поки лишається як є.',
+  'Хіро: твоє фото на темній стіні.',
+  'Вирізані літери робиш у Фігмі.',
 ];
 const waiting = [
-  'Фото для хіро, від 1600 px по довшій стороні (можна з Gemini).',
   'Тексти «Про мене» замість [TODO]: місто, стаж, методи, інструменти, «зараз розслідую».',
+  'Тексти методу: перевір чи перепиши мою чернетку.',
+  'Обкладинки кейсів, 16:10, від 1600 px.',
   'SVG вирізаних літер з Фігми (текст у кривих), окремо EN і UA.',
-  'Звідки текстури (корок, теки, кнопка, цегляна стіна): сток чи Gemini. Від цього залежить, чи можна їх ставити на сайт.',
-  'Обкладинки кейсів 4:3, від 1600 px, якщо підемо в зигзаг.',
+  'Справжні email і LinkedIn для контактів.',
 ];
 
 const drafts = (await getCollection('cases', (c) => c.data.draft))
@@ -61,10 +50,10 @@ for (const d of drafts) {
     <header class="intro">
       <p class="eyebrow t-subtitle-1">Тільки для нас · усе в одному місці</p>
       <h1 class="t-h1">Дошка проєкту</h1>
-      <p class="t-body-1 muted">Збережи цю сторінку в закладки: тут остання версія сайту, усі прототипи, рішення і що ще потрібно. Мініатюри живі, оновлюються самі після кожної зміни.</p>
+      <p class="t-body-1 muted">Тут остання версія сайту, рішення і що ще потрібно. Мініатюри живі, оновлюються самі після кожної зміни.</p>
     </header>
 
-    {[['Сайт', site], ['Прототипи', prototypes]].map(([heading, cards]) => (
+    {[['Сайт', site]].map(([heading, cards]) => (
       <section class="group">
         <h2 class="t-h3">{heading as string}</h2>
         <ul class="cards">
@@ -148,8 +137,8 @@ for (const d of drafts) {
     transform-origin: 0 0; transform: scale(0.25);
   }
   .chip { margin-inline: var(--space-2); padding: 2px var(--space-3); border-radius: var(--radius-full); border: 1px solid currentColor; }
-  .chip--latest, .chip--chosen { background: var(--ink-900); color: var(--sand-50); border-color: var(--ink-900); }
-  .chip--live, .chip--spare, .chip--idea, .chip--figma { color: var(--color-text-muted); }
+  .chip--latest { background: var(--ink-900); color: var(--sand-50); border-color: var(--ink-900); }
+  .chip--live { color: var(--color-text-muted); }
 
   .notes { display: grid; gap: var(--space-6); }
   @media (min-width: 900px) { .notes { grid-template-columns: 1fr 1fr; } }

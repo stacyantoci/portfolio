@@ -19,22 +19,10 @@
   --ink-900: #2b2926;   /* text, 12.5:1 */
   --wool-600: #6a4e3b;  /* wool brown, 6.5:1 */
   --teal-700: #3a5c5c;  /* deep teal, 6.3:1 */
-  --accent-100: #f2ddd3;
   --accent-400: #cf6a4a;
   --accent-500: #b4482c; /* terracotta: fills only (4.6:1) */
   --accent-600: #a23b2a; /* brick: text, buttons, stamp (5.6:1) */
   --burgundy-700: #7e2a2e; /* hover, depth (8.0:1) */
-
-  /* Case tones: soft = tints, fill = tabs & big surfaces, ink = text on sand (all ≥ 4.5:1) */
-  --teal-100: #dae4e1;
-  --olive-100: #e6e4cf;
-  --olive-500: #6f7140;
-  --olive-700: #565828;
-  --ochre-100: #f4e4bf;
-  --ochre-400: #dda93e;
-  --ochre-700: #7a5600;
-  --plum-100: #ebdce2;
-  --plum-700: #6e3b55;
 
   /* Cardboard folders: one neutral Candle Ivory from the palette, not per-case colours */
   --ivory-300: #e4d9c6;
@@ -60,11 +48,9 @@
   --color-accent-hover: var(--burgundy-700);
   --color-on-accent: var(--paper);
 
-  /* Tone of the current block (default = brick). Overridden by .tone-* in themes.css */
-  --tone-soft: var(--accent-100);
-  --tone-fill: var(--accent-500);
-  --tone-ink: var(--accent-600);
-  --tone-on-fill: var(--paper);
+  /* Neutral tone for case placeholders and the metrics band (no per-case colours) */
+  --tone-soft: var(--sand-100);
+  --tone-fill: var(--sand-500);
 
   /* ---------- Typography ---------- */
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
@@ -133,8 +119,6 @@
   --tracking-stamp: 0.12em;
   --type-logo: var(--weight-medium) var(--text-lg)/1.2 var(--font-display);
   --tracking-logo: -0.01em;
-  --type-numeral: var(--weight-regular) clamp(8rem, 26vw, 22rem)/0.8 var(--font-display);
-  --tracking-numeral: -0.04em;
   --type-typewriter: var(--weight-regular) var(--text-base)/1.5 var(--font-mono);
   --tracking-typewriter: 0;
 

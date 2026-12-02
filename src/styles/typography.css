@@ -33,5 +33,4 @@
 /* decor */
 .t-stamp { font: var(--type-stamp); letter-spacing: var(--tracking-stamp); text-transform: uppercase; }
 .t-logo { font: var(--type-logo); letter-spacing: var(--tracking-logo); }
-.t-numeral { font: var(--type-numeral); letter-spacing: var(--tracking-numeral); }
 .t-typewriter { font: var(--type-typewriter); letter-spacing: var(--tracking-typewriter); }

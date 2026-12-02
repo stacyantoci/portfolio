@@ -5,7 +5,6 @@ caseNumber: "001-C"
 order: 3
 draft: false
 tags: [Mobile app, UI, Accessibility]
-accent: olive
 meta:
   role: Product Designer
   timeline: "[TODO: duration]"
