@@ -1,29 +1,70 @@
 name: Deploy to GitHub Pages
 
+# One Pages site, two builds:
+#   main           → https://stacyantoci.github.io/portfolio/          (the live site)
+#   PREVIEW_BRANCH → https://stacyantoci.github.io/portfolio/preview/  (work in progress, noindex)
+# A push to either branch rebuilds both, so neither ever disappears.
+# Pages only accepts deploys from main, so a push to the preview branch just re-runs this
+# workflow on main (workflow_dispatch is allowed to start runs from GITHUB_TOKEN).
 on:
   push:
-    branches: [main]
+    branches: [main, claude/sharp-mayer-mwfch4]
   workflow_dispatch:
+
+env:
+  PREVIEW_BRANCH: claude/sharp-mayer-mwfch4
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
-  build:
+  kick:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions: { actions: write }
+    steps:
+      - run: gh workflow run deploy.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: '${{ github.token }}' }
+
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: { group: pages, cancel-in-progress: true }
     steps:
       - uses: actions/checkout@v7
-      - uses: withastro/action@v6
+        with: { ref: main, path: live }
+      - name: Check out the preview branch (if it still exists)
+        id: preview
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" "$PREVIEW_BRANCH" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.preview.outputs.exists == 'true'
+        with: { ref: '${{ env.PREVIEW_BRANCH }}', path: preview }
+      - uses: actions/setup-node@v5
+        with: { node-version-file: live/.nvmrc, cache: npm, cache-dependency-path: '*/package-lock.json' }
+
+      - name: Build the live site
+        working-directory: live
+        run: npm ci && npm run build
+      - name: Build the preview
+        if: steps.preview.outputs.exists == 'true'
+        working-directory: preview
+        env: { BASE_PATH: /portfolio/preview/, PREVIEW: '1' }
+        run: npm ci && npm run build
+      - name: Combine
+        run: |
+          mkdir -p out && cp -r live/dist/. out/
+          if [ -d preview/dist ]; then mkdir -p out/preview && cp -r preview/dist/. out/preview/; fi
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: out }
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    concurrency: { group: pages-deploy }
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
