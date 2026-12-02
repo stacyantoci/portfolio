@@ -7,8 +7,8 @@ draft: false
 tags: [Mobile app, Subscription, ML]
 meta:
   role: Product Designer
-  timeline: "[TODO: duration]"
-  team: Me (the only designer), 2 mobile developers, a backend developer, QA, product manager, project manager
+  timeline: ~2 months (May–June)
+  team: Me (the only designer), 2 Flutter developers, a backend developer, QA, product manager, project manager
   platform: iOS, Android
 deliverables: [Scan flow audit, Scan limit logic, Hypotheses backlog]
 metrics: []

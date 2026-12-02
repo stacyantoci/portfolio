@@ -1,5 +1,5 @@
 ---
-title: A design system that cut a typical UI task from 2–3 working days to 1–2
+title: A design system that roughly halved development time for a typical UI task
 summary: The company wanted one multi-brand design system for every app. I proposed a standalone one based on Material 3, cleaned up production components together with the developers and moved routine screen work to Claude.
 caseNumber: "001-B"
 order: 2
@@ -7,13 +7,13 @@ draft: false
 tags: [Design system, Mobile app, AI workflow]
 meta:
   role: Product Designer
-  timeline: "[TODO: duration]"
-  team: Me (the only designer), 2 mobile developers, a backend developer, QA, product manager, project manager
+  timeline: ~2 months (May–June)
+  team: Me (the only designer), 2 Flutter developers, a backend developer, QA, product manager, project manager
   platform: iOS, Android (Flutter)
 deliverables: [Design system, Component audit, Tokens, Documentation, AI automation]
 metrics:
-  - value: "2–3 → 1–2"
-    label: working days for a typical UI task
+  - value: "~2 → ~1"
+    label: days of development for a typical UI task
 ---
 
 ## The case
@@ -40,7 +40,7 @@ Styles were often overridden inline (`copyWith`) instead of using shared compone
 
 **Architecture.** I proposed a standalone mono-brand design system built on Material 3 guidelines and adapted to this product and its platforms, so we could pay down the accumulated design debt step by step.
 
-**Code style.** We agreed with the developers to move away from inline overrides to standard components. The developer then moved the core elements onto shared templates.
+**Code style.** Design and production had drifted apart in many places. The Flutter developer backed my initiative to bring them back in line: we agreed to drop inline overrides in favour of standard components, and the core elements moved onto shared templates.
 
 **Graphic tokens.** I designed an extended colour palette and tokens for graphic elements, removing inconsistencies between screens.
 
@@ -52,7 +52,7 @@ Styles were often overridden inline (`copyWith`) instead of using shared compone
 
 ### Less debt, smoother handoff, faster delivery.
 
-- **Faster delivery:** a typical UI task went from 2–3 working days to 1–2. Not every task depended on components, so the gain varied.
+- **Faster development:** a typical UI task took the developers about 1 day instead of 2. My design time stayed about the same: the gain came from design and code finally matching. Not every task depended on components, so it varied.
 - **Cleaner code:** far fewer one-off styles and duplicate components in production and in Figma.
 - **Smoother handoff:** fewer misunderstandings with developers and QA thanks to a single source of truth.
 
