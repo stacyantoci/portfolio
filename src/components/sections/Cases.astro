@@ -17,7 +17,9 @@ const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(
 const placeholders = Math.max(0, SLOTS - cases.length);
 ---
 <section id="cases" class="container section">
-  <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
+  <div class="stack-head">
+    <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
+  </div>
   <div class="stack">
     {cases.map((c, i) => (
       <CaseFolder
@@ -49,9 +51,21 @@ const placeholders = Math.max(0, SLOTS - cases.length);
   .section { display: grid; gap: var(--space-8); padding-block: var(--space-16); scroll-margin-top: 64px; }
   .stack { display: grid; gap: var(--space-8); }
 
-  /* Desktop: folders stick under the header and pile up, leaving earlier tabs visible. */
-  @media (min-width: 900px) and (min-height: 700px) {
+  /*
+   * Desktop: the section title sticks under the site header, folders stick under the title
+   * and pile up, leaving earlier tabs visible.
+   * Heights: header 64 + title band 104 (eyebrow 15 + gap 12 + H2 44 + padding) + 8 + 40 per folder.
+   * A folder is ~500px tall, so the third one (offset 256) needs a viewport of ~760px → min-height 800px.
+   */
+  @media (min-width: 900px) and (min-height: 800px) {
+    .section { --stack-head: 6.5rem; }
+    .stack-head {
+      position: sticky; top: 64px; z-index: 2;
+      height: var(--stack-head); display: grid; align-content: end; padding-bottom: var(--space-4);
+      margin-bottom: calc(var(--space-2) - var(--space-8)); /* section gap 32 → 8, same as the stuck offset */
+      background: var(--color-bg);
+    }
     .stack { gap: var(--space-24); }
-    .stack > :global(.folder) { position: sticky; top: calc(64px + var(--space-6) + var(--i) * 40px); }
+    .stack > :global(.folder) { position: sticky; top: calc(64px + var(--stack-head) + var(--space-2) + var(--i) * 40px); }
   }
 </style>
