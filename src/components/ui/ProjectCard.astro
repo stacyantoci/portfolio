@@ -42,13 +42,13 @@ const plain = variant === 'plain';
     {cover ? <Image src={cover} alt="" widths={[400, 800]} sizes="(max-width: 640px) 100vw, 50vw" />
       : image ? <img src={image} alt="" loading="lazy" />
       : <div class="card__placeholder" aria-hidden="true" />}
-    {classified && <span class="card__stamp">{classifiedText}</span>}
+    {classified && <span class="card__stamp t-stamp">{classifiedText}</span>}
   </div>
   <div class="card__body">
     {plain && tags.length > 0 && <div class="card__tags">{tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
-    {label && <p class="card__label">{label}</p>}
-    <h3 class="card__title">{title}</h3>
-    <p class="card__description">{description}</p>
+    {label && <p class="card__label t-subtitle-2">{label}</p>}
+    <h3 class="card__title t-h4">{title}</h3>
+    <p class="card__description t-body-3">{description}</p>
     {!plain && tags.length > 0 && <div class="card__tags">{tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
   </div>
 </Wrapper>
@@ -75,9 +75,8 @@ const plain = variant === 'plain';
   }
 
   .card__body { display: grid; gap: var(--space-3); padding: var(--space-6); }
-  .card__label { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
-  .card__title { font-size: var(--text-lg); }
-  .card__description { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .card__label { color: var(--color-text-muted); }
+  .card__description { color: var(--color-text-muted); }
   .card__tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 
   /* ---------- Plain variant ---------- */
@@ -90,7 +89,6 @@ const plain = variant === 'plain';
   a.card--plain:hover .card__placeholder { transform: scale(1.03); }
   .card--plain .card__body { align-content: start; gap: var(--space-2); padding: var(--space-4) 0 0; }
   .card--plain .card__tags { margin-bottom: var(--space-2); }
-  .card--plain .card__title { font-family: var(--font-body); font-size: var(--text-lg); font-weight: var(--weight-bold); }
   a.card--plain:hover .card__title { color: var(--color-accent); }
   .card--plain .card__placeholder {
     background:
@@ -109,6 +107,5 @@ const plain = variant === 'plain';
     padding: var(--space-2) var(--space-4);
     border: 3px solid var(--color-accent); border-radius: var(--radius-sm);
     color: var(--color-accent); background: var(--color-surface);
-    font-weight: var(--weight-bold); letter-spacing: 0.12em; text-transform: uppercase;
   }
 </style>

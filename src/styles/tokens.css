@@ -31,19 +31,67 @@
   --font-display: 'Lora', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
+  /* Size scale. Large steps are fluid: min on phones → max from ~1200px. */
   --text-xs: 0.75rem;   /* 12 */
   --text-sm: 0.875rem;  /* 14 */
   --text-base: 1rem;    /* 16 */
   --text-lg: 1.25rem;   /* 20 */
-  --text-xl: 1.75rem;   /* 28 */
-  --text-2xl: 2.5rem;   /* 40 */
-  --text-3xl: clamp(2.75rem, 6vw, 4.5rem); /* 44 → 72, fluid */
+  --text-xl: clamp(1.5rem, 1.2rem + 1vw, 1.75rem);      /* 24 → 28 */
+  --text-2xl: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);  /* 30 → 40 */
+  --text-3xl: clamp(2.25rem, 1.6rem + 2.2vw, 3.25rem);  /* 36 → 52 */
+  --text-4xl: clamp(2.75rem, 6vw, 4.5rem);              /* 44 → 72 */
 
-  --leading-tight: 1.1;
-  --leading-normal: 1.6;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-bold: 700;
+
+  /*
+   * ---------- Type styles ----------
+   * One named style = font shorthand (weight size/line-height family) + tracking.
+   * Use them through the .t-* classes in typography.css; the tokens are for places
+   * where a class can't be added (markdown content, element defaults).
+   * Figma → CSS: line-height 110% = 1.1, letter spacing -1% = -0.01em.
+   */
+  --type-display: var(--weight-medium) var(--text-4xl)/1.05 var(--font-display);
+  --tracking-display: -0.02em;
+  --type-h1: var(--weight-medium) var(--text-3xl)/1.1 var(--font-display);
+  --tracking-h1: -0.015em;
+  --type-h2: var(--weight-medium) var(--text-2xl)/1.1 var(--font-display);
+  --tracking-h2: -0.01em;
+  --type-h3: var(--weight-medium) var(--text-xl)/1.2 var(--font-display);
+  --tracking-h3: -0.01em;
+  --type-h4: var(--weight-bold) var(--text-lg)/1.26 var(--font-body);
+  --tracking-h4: -0.01em;
+
+  --type-subtitle-1: var(--weight-bold) var(--text-xs)/1.26 var(--font-body);
+  --tracking-subtitle-1: 0.14em;
+  --type-subtitle-2: var(--weight-medium) var(--text-xs)/1.26 var(--font-body);
+  --tracking-subtitle-2: 0.14em;
+
+  --type-body-1: var(--weight-regular) var(--text-lg)/1.5 var(--font-body);
+  --tracking-body-1: 0em;
+  --type-body-2: var(--weight-regular) var(--text-base)/1.6 var(--font-body);
+  --tracking-body-2: 0em;
+  --type-body-3: var(--weight-regular) var(--text-sm)/1.6 var(--font-body);
+  --tracking-body-3: 0em;
+  --type-quote: var(--weight-regular) var(--text-lg)/1.45 var(--font-display);
+  --tracking-quote: 0em;
+  --type-caption: var(--weight-regular) var(--text-xs)/1.5 var(--font-body);
+  --tracking-caption: 0em;
+
+  --type-label: var(--weight-medium) var(--text-sm)/1.4 var(--font-body);
+  --tracking-label: 0em;
+  --type-button-1: var(--weight-medium) var(--text-base)/1.2 var(--font-body);
+  --tracking-button-1: 0.01em;
+  --type-button-2: var(--weight-medium) var(--text-sm)/1.2 var(--font-body);
+  --tracking-button-2: 0.01em;
+  --type-tag: var(--weight-medium) var(--text-xs)/1.2 var(--font-body);
+  --tracking-tag: 0.02em;
+
+  --type-stamp: var(--weight-bold) var(--text-base)/1 var(--font-body);
+  --tracking-stamp: 0.12em;
+  --type-logo: var(--weight-medium) var(--text-lg)/1.2 var(--font-display);
+  --tracking-logo: -0.01em;
 
   /* ---------- Spacing (4px grid) ---------- */
   --space-1: 0.25rem;  /* 4 */

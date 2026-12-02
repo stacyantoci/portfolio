@@ -14,7 +14,7 @@ for (const d of drafts) {
 ---
 <BaseLayout lang="uk" title="Чернетки — Stacy Antoci" noindex>
   <section class="container drafts">
-    <p class="eyebrow">Тільки для нас</p>
+    <p class="eyebrow t-subtitle-1">Тільки для нас</p>
     <h1>Чернетки</h1>
     <p class="muted">Ці справи ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
     {bySlug.size === 0 && <p>Чернеток немає — усе опубліковано 🎉</p>}
@@ -25,8 +25,8 @@ for (const d of drafts) {
         const main = uk ?? en!;
         return (
           <li class="item">
-            <p class="num">Справа №{main.data.caseNumber}</p>
-            <p class="title">{main.data.title}</p>
+            <p class="num t-subtitle-2">Справа №{main.data.caseNumber}</p>
+            <p class="title t-h4">{main.data.title}</p>
             <p class="links">
               {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}
               {en && <a href={url('en', `cases/${slug}`)}>English →</a>}
@@ -40,11 +40,10 @@ for (const d of drafts) {
 
 <style>
   .drafts { display: grid; gap: var(--space-6); padding-block: var(--space-16); }
-  .eyebrow { font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
+  .eyebrow { color: var(--color-accent); }
   .muted { color: var(--color-text-muted); }
   .list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
   .item { display: grid; gap: var(--space-2); padding: var(--space-6); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
-  .num { font-size: var(--text-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-text-muted); }
-  .title { font-family: var(--font-display); font-size: var(--text-lg); }
+  .num { color: var(--color-text-muted); }
   .links { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 </style>

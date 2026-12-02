@@ -8,7 +8,7 @@ const t = useTranslations(Astro.props.lang);
   <SectionHeading eyebrow={t('break.eyebrow')} title={t('break.title')} />
   <p class="muted">{t('break.text')}</p>
   <div class="evidence">
-    {[1, 2, 3].map((n) => <div class="evidence__item" aria-hidden="true">#{n}</div>)}
+    {[1, 2, 3].map((n) => <div class="evidence__item t-h3" aria-hidden="true">#{n}</div>)}
   </div>
 </section>
 
@@ -19,7 +19,7 @@ const t = useTranslations(Astro.props.lang);
   .evidence__item {
     aspect-ratio: 1; display: grid; place-items: center;
     background: var(--color-surface); border: 1px dashed var(--color-border); border-radius: var(--radius-md);
-    color: var(--color-text-muted); font-family: var(--font-display); font-size: var(--text-xl);
+    color: var(--color-text-muted);
   }
   .evidence__item:nth-child(odd) { transform: rotate(-2deg); }
   .evidence__item:nth-child(even) { transform: rotate(2deg); }

@@ -5,14 +5,11 @@ const { eyebrow, title, level = 'h2' } = Astro.props;
 const H = level;
 ---
 <div class="section-heading">
-  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  {eyebrow && <p class="eyebrow t-subtitle-1">{eyebrow}</p>}
   <H class="section-heading__title">{title}</H>
 </div>
 
 <style>
   .section-heading { display: grid; gap: var(--space-3); }
-  .eyebrow {
-    font-size: var(--text-xs); font-weight: var(--weight-bold);
-    letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);
-  }
+  .eyebrow { color: var(--color-accent); }
 </style>

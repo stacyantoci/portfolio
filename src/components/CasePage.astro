@@ -30,27 +30,27 @@ const metaRows = [
 ---
 <BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft}>
   {data.draft && (
-    <div class="draft-banner" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
+    <div class="draft-banner t-label" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
   )}
   <article class="case">
     <header class="container case__hero">
-      <a class="back" href={casesUrl}>← {t('case.back')}</a>
+      <a class="back t-label" href={casesUrl}>← {t('case.back')}</a>
       <div class="case__intro">
         <div class="case__headline">
           {data.tags.length > 0 && <div class="tags">{data.tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
-          <p class="eyebrow">{t('cases.file')}{data.caseNumber}</p>
+          <p class="eyebrow t-subtitle-1">{t('cases.file')}{data.caseNumber}</p>
           <h1>{data.title}</h1>
-          <p class="case__summary">{data.summary}</p>
+          <p class="case__summary t-body-1">{data.summary}</p>
         </div>
         <aside class="dossier" aria-label="Project details">
           <dl class="dossier__grid">
             {metaRows.map(([k, v]) => (
-              <div class="dossier__cell"><dt>{k}</dt><dd>{v}</dd></div>
+              <div class="dossier__cell"><dt class="t-caption">{k}</dt><dd class="t-label">{v}</dd></div>
             ))}
           </dl>
           {data.deliverables.length > 0 && (
             <div class="dossier__deliverables">
-              <p class="dossier__label">{t('case.deliverables')}</p>
+              <p class="dossier__label t-caption">{t('case.deliverables')}</p>
               <div class="tags">{data.deliverables.map((d) => <Tag>{d}</Tag>)}</div>
             </div>
           )}
@@ -65,7 +65,7 @@ const metaRows = [
 
       {data.metrics.length > 0 && (
         <ul class="metrics">
-          {data.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+          {data.metrics.map((m) => <li><strong class="t-h3">{m.value}</strong><span class="t-body-3">{m.label}</span></li>)}
         </ul>
       )}
     </div>
@@ -73,8 +73,8 @@ const metaRows = [
     <div class="container case__layout">
       {chapters.length > 0 && (
         <nav class="toc" aria-label={t('case.contents')}>
-          <p class="toc__title">{t('case.contents')}</p>
-          <ol>
+          <p class="toc__title t-subtitle-2">{t('case.contents')}</p>
+          <ol class="t-label">
             {chapters.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}
           </ol>
         </nav>
@@ -87,7 +87,7 @@ const metaRows = [
     <MoreCases current={entry} />
 
     <footer class="container case__footer">
-      <a class="back" href={casesUrl}>← {t('case.back')}</a>
+      <a class="back t-label" href={casesUrl}>← {t('case.back')}</a>
       <div class="case__links">
         {data.links.map((l) => <Button href={l.url} variant="secondary">{l.label} ↗</Button>)}
         {next && next.id !== entry.id && (
@@ -120,20 +120,17 @@ const metaRows = [
   .draft-banner {
     padding: var(--space-2) var(--gutter); text-align: center;
     background: var(--color-accent); color: var(--color-on-accent);
-    font-size: var(--text-sm); font-weight: var(--weight-medium);
   }
   .case__hero { display: grid; gap: var(--space-8); padding-block: var(--space-12) var(--space-8); }
-  .back { font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none; }
+  .back { color: var(--color-text-muted); text-decoration: none; }
   .back:hover { color: var(--color-accent); }
   .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .eyebrow { font-size: var(--text-xs); font-weight: var(--weight-bold); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent); }
+  .eyebrow { color: var(--color-accent); }
 
   .case__intro { display: grid; gap: var(--space-8); align-items: end; }
   @media (min-width: 900px) { .case__intro { grid-template-columns: 1.6fr 1fr; gap: var(--space-12); } }
   .case__headline { display: grid; gap: var(--space-4); }
-  .case__headline h1 { font-size: var(--text-2xl); }
-  @media (min-width: 768px) { .case__headline h1 { font-size: calc(var(--text-2xl) * 1.3); } }
-  .case__summary { font-size: var(--text-lg); color: var(--color-text-muted); max-width: 55ch; }
+  .case__summary { color: var(--color-text-muted); max-width: 55ch; }
 
   .dossier {
     display: grid; gap: var(--space-4); padding: var(--space-4);
@@ -141,8 +138,8 @@ const metaRows = [
   }
   .dossier__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
   .dossier__cell { padding: var(--space-3); background: var(--color-bg); border-radius: var(--radius-md); }
-  .dossier dt, .dossier__label { font-size: var(--text-xs); color: var(--color-text-muted); }
-  .dossier dd { margin: 0; font-weight: var(--weight-medium); font-size: var(--text-sm); }
+  .dossier dt, .dossier__label { color: var(--color-text-muted); }
+  .dossier dd { margin: 0; }
   .dossier__deliverables { display: grid; gap: var(--space-2); }
 
   .case__cover { width: 100%; height: auto; border-radius: var(--radius-lg); }
@@ -155,8 +152,8 @@ const metaRows = [
   }
   .metrics li { display: grid; gap: var(--space-1); padding: var(--space-6); border-right: 1px solid var(--color-border); }
   .metrics li:last-child { border-right: 0; }
-  .metrics strong { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-accent); font-weight: var(--weight-medium); }
-  .metrics span { font-size: var(--text-sm); color: var(--color-text-muted); }
+  .metrics strong { color: var(--color-accent); }
+  .metrics span { color: var(--color-text-muted); }
 
   .case__layout { display: grid; gap: var(--space-12); padding-block: var(--space-16); }
   @media (min-width: 1024px) { .case__layout { grid-template-columns: 200px minmax(0, 1fr); } }
@@ -165,11 +162,11 @@ const metaRows = [
   @media (min-width: 1024px) {
     .toc { display: block; position: sticky; top: calc(64px + var(--space-8)); align-self: start; }
   }
-  .toc__title { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-3); }
+  .toc__title { color: var(--color-text-muted); margin-bottom: var(--space-3); }
   .toc ol { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
   .toc a {
     display: block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
-    font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none;
+    color: var(--color-text-muted); text-decoration: none;
     transition: background-color var(--duration-fast), color var(--duration-fast);
   }
   .toc a:hover { color: var(--color-text); }
@@ -187,12 +184,12 @@ const metaRows = [
   .prose { display: grid; gap: var(--space-6); max-width: 760px; }
   .prose :global(h2) {
     margin-top: var(--space-16); scroll-margin-top: calc(64px + var(--space-6));
-    font-family: var(--font-body); font-size: var(--text-xs); font-weight: var(--weight-bold);
-    letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);
+    font: var(--type-subtitle-1); letter-spacing: var(--tracking-subtitle-1); text-transform: uppercase;
+    color: var(--color-accent);
   }
   .prose :global(h2:first-child) { margin-top: 0; }
-  .prose :global(h2 + h3) { margin-top: calc(-1 * var(--space-3)); font-size: var(--text-2xl); }
-  .prose :global(h3) { font-size: var(--text-lg); margin-top: var(--space-4); }
+  .prose :global(h3) { font: var(--type-h4); letter-spacing: var(--tracking-h4); margin-top: var(--space-4); }
+  .prose :global(h2 + h3) { font: var(--type-h2); letter-spacing: var(--tracking-h2); margin-top: calc(-1 * var(--space-3)); }
   .prose :global(p), .prose :global(li) { color: var(--color-text-muted); }
   .prose :global(strong) { color: var(--color-text); }
   .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
@@ -201,6 +198,6 @@ const metaRows = [
     padding: var(--space-6); background: var(--color-surface);
     border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius-md);
   }
-  .prose :global(blockquote p) { color: var(--color-text); font-size: var(--text-lg); }
+  .prose :global(blockquote p) { color: var(--color-text); font: var(--type-quote); letter-spacing: var(--tracking-quote); }
   .prose :global(hr) { border: 0; border-top: 1px solid var(--color-border); margin-block: var(--space-8); }
 </style>
