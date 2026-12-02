@@ -1,0 +1,47 @@
+---
+// PROTOTYPE: cut-out "ransom note" letters for headings. Fonts load only the glyphs used (Google Fonts `text=`).
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RansomText from '../../components/drafts/RansomText.astro';
+
+const samples = ['Stacy Antoci', 'Стася Анточ', 'Справи', 'Свідчення', 'Про мене', 'Маєте справу?'];
+const glyphs = [...new Set(samples.join('').replace(/\s/g, '') + samples.join('').toUpperCase().replace(/\s/g, '') + samples.join('').toLowerCase().replace(/\s/g, ''))].join('');
+const families = ['Playfair+Display:wght@900', 'Oswald:wght@600', 'Rubik+Mono+One', 'Yeseva+One', 'Old+Standard+TT:wght@700', 'Russo+One'];
+const FONT_URL = `https://fonts.googleapis.com/css2?${families.map((f) => `family=${f}`).join('&')}&text=${encodeURIComponent(glyphs)}&display=swap`;
+---
+<BaseLayout lang="uk" title="Прототип: вирізані літери — Stacy Antoci" noindex>
+  <link slot="head" rel="stylesheet" href={FONT_URL} />
+  <section class="container page">
+    <header class="intro">
+      <p class="t-subtitle-1 intro__eyebrow">Прототип · типографіка</p>
+      <h1 class="t-h1">Вирізані літери</h1>
+      <p class="t-body-1 intro__text">Кожна літера ніби вирізана з іншого журналу: свій шрифт, папір, нахил і нерівний край. Усе кодом, без картинок, тож працює для будь-якого слова й обох мов. Нижче три варіанти «розкладки» для імені, щоб порівняти.</p>
+    </header>
+
+    <div class="sheet">
+      {[1, 2, 3].map((seed) => (
+        <div class="row">
+          <p class="t-caption row__label">Варіант {seed}</p>
+          <RansomText text="Stacy Antoci" seed={seed} />
+          <RansomText text="Стася Анточ" seed={seed} />
+        </div>
+      ))}
+    </div>
+
+    <div class="sheet sheet--small">
+      <p class="t-caption row__label">Як заголовки секцій</p>
+      {samples.slice(2).map((s, i) => <h2 class="heading"><RansomText text={s} seed={i + 4} size="clamp(1.75rem, 4vw, 2.75rem)" /></h2>)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page { display: grid; gap: var(--space-12); padding-block: var(--space-16) var(--space-24); }
+  .intro { display: grid; gap: var(--space-4); }
+  .intro__eyebrow { color: var(--color-accent); }
+  .intro__text { color: var(--color-text-muted); max-width: 62ch; }
+  .sheet { display: grid; gap: var(--space-12); padding: clamp(var(--space-6), 4vw, var(--space-12)); background: var(--sand-100); border-radius: var(--radius-lg); }
+  .row { display: grid; gap: var(--space-4); justify-items: start; }
+  .row__label { color: var(--color-text-muted); }
+  .sheet--small { gap: var(--space-6); justify-items: start; }
+  .heading { margin: 0; }
+</style>
