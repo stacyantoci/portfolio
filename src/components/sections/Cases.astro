@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import ProjectCard from '../ui/ProjectCard.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
-import { type Lang, useTranslations } from '../../i18n/ui';
+import { type Lang, useTranslations, caseNo } from '../../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../../i18n/utils';
 
 interface Props { lang: Lang }
@@ -17,12 +17,12 @@ const cases = (await getCollection('cases', (c) => isPublished(c) && langFromId(
 const placeholders = Math.max(0, SLOTS - cases.length);
 ---
 <section id="cases" class="container section">
-  <SectionHeading eyebrow={t('cases.eyebrow')} title={t('cases.title')} />
+  <SectionHeading title={t('cases.title')} />
   <div class="grid">
     {cases.map((c) => (
       <ProjectCard
         href={url(lang, `cases/${slugFromId(c.id)}`)}
-        label={`${t('cases.file')}${c.data.caseNumber}`}
+        label={`${t('cases.file')}${caseNo(c.data.caseNumber)}`}
         title={c.data.title}
         description={c.data.summary}
         tags={c.data.tags}
@@ -33,7 +33,7 @@ const placeholders = Math.max(0, SLOTS - cases.length);
       <ProjectCard
         classified
         classifiedText={t('cases.classified')}
-        label={`${t('cases.file')}00${cases.length + i + 1}`}
+        label={`${t('cases.file')}${caseNo(cases.length + i + 1)}`}
         title={t('cases.soon')}
         description="Lorem ipsum dolor sit amet, consectetur adipiscing elit."
       />

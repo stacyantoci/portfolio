@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url, langFromId, slugFromId } from '../i18n/utils';
+import { caseNo } from '../i18n/ui';
 
 const drafts = (await getCollection('cases', (c) => c.data.draft))
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
@@ -16,7 +17,7 @@ for (const d of drafts) {
   <section class="container drafts">
     <p class="eyebrow">Тільки для нас</p>
     <h1>Чернетки</h1>
-    <p class="muted">Ці справи ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
+    <p class="muted">Ці кейси ще не опубліковані: на головній їх немає, а пошуковики їх не індексують.</p>
     {bySlug.size === 0 && <p>Чернеток немає — усе опубліковано 🎉</p>}
     <ul class="list">
       {[...bySlug.entries()].map(([slug, entries]) => {
@@ -25,7 +26,7 @@ for (const d of drafts) {
         const main = uk ?? en!;
         return (
           <li class="item">
-            <p class="num">Справа №{main.data.caseNumber}</p>
+            <p class="num">Кейс {caseNo(main.data.caseNumber)}</p>
             <p class="title">{main.data.title}</p>
             <p class="links">
               {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}

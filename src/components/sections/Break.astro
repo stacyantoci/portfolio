@@ -5,7 +5,7 @@ interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
 ---
 <section class="container section">
-  <SectionHeading eyebrow={t('break.eyebrow')} title={t('break.title')} />
+  <SectionHeading title={t('break.title')} />
   <p class="muted">{t('break.text')}</p>
   <div class="evidence">
     {[1, 2, 3].map((n) => <div class="evidence__item" aria-hidden="true">#{n}</div>)}

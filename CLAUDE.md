@@ -17,8 +17,8 @@ Personal portfolio of Stacy (Стася) Antoci, product designer. Live: https:/
 - Never invent metrics or results. Mark missing data as `[TODO: …]` in the case text.
 - Case studies: `src/content/cases/<slug>/{en,uk}.md`, schema in `src/content.config.ts`, guide in `docs/how-to-add-a-case.md`.
   - `draft: true` hides a case from the home page; it stays reachable by direct link and is listed on `/drafts/`.
-  - Chapters: `## Short label` (detective term) followed by `### Headline-conclusion` in plain product language.
-- Branding theme is an "investigation" (case files, evidence, hypotheses, verdict). Keep it light: labels and visuals play with the theme, headlines and body text stay clear for recruiters.
+  - Chapters: `## Short label` (Задача / Дослідження / Гіпотези / Рішення / Результат) followed by `### Headline-conclusion` in plain product language.
+- No detective / "investigation" theme (dropped 2026-12-05): plain product-design wording everywhere — cases, not case files; no eyebrows above section titles.
 - NDA: the Identify App cases use an anonymised product name; do not mention the real company. Testimonials use first names and roles only unless she says otherwise.
 - The repository is public: anything committed is visible to everyone, drafts included.
 - Interface strings (both languages) and contacts: `src/i18n/ui.ts`. Testimonials: `src/data/testimonials.ts`.

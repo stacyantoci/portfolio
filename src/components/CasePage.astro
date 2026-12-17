@@ -4,7 +4,7 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Tag from './ui/Tag.astro';
 import Button from './ui/Button.astro';
-import { type Lang, useTranslations } from '../i18n/ui';
+import { type Lang, useTranslations, caseNo } from '../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../i18n/utils';
 
 interface Props { entry: CollectionEntry<'cases'> }
@@ -29,7 +29,7 @@ const metaRows = [
 ---
 <BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft}>
   {data.draft && (
-    <div class="draft-banner" role="note">{lang === 'uk' ? 'Чернетка — цієї справи немає на головній, її видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
+    <div class="draft-banner" role="note">{lang === 'uk' ? 'Чернетка — цього кейсу немає на головній, його видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
   )}
   <article class="case">
     <header class="container case__hero">
@@ -37,7 +37,7 @@ const metaRows = [
       <div class="case__intro">
         <div class="case__headline">
           {data.tags.length > 0 && <div class="tags">{data.tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
-          <p class="eyebrow">{t('cases.file')}{data.caseNumber}</p>
+          <p class="eyebrow">{t('cases.file')}{caseNo(data.caseNumber)}</p>
           <h1>{data.title}</h1>
           <p class="case__summary">{data.summary}</p>
         </div>

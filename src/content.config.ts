@@ -3,7 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 /**
- * Case studies ("case files").
+ * Case studies.
  * One folder per case: src/content/cases/<slug>/en.md + uk.md (+ images next to them).
  * See docs/how-to-add-a-case.md.
  */
@@ -13,7 +13,7 @@ const cases = defineCollection({
     z.object({
       title: z.string(),            // headline-conclusion, e.g. "Turning X into Y"
       summary: z.string(),          // 1–2 sentences under the headline
-      caseNumber: z.string(),       // "001" — shown as "Case file №001"
+      caseNumber: z.string(),       // "001" — shown as "Case 01"
       order: z.number().default(99),// position on the home page (1 = first)
       draft: z.boolean().default(false),
       tags: z.array(z.string()).default([]),

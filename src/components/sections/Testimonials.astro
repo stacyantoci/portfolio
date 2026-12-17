@@ -7,7 +7,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 <section class="container section">
-  <SectionHeading eyebrow={t('testimonials.eyebrow')} title={t('testimonials.title')} />
+  <SectionHeading title={t('testimonials.title')} />
   <div class="grid">
     {testimonials.map((item, i) => (
       <figure class="statement">

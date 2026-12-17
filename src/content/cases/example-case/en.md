@@ -20,7 +20,7 @@ metrics:
     label: from insight to release
 ---
 
-## The case
+## Problem
 
 ### The checkout was losing every third customer — and nobody knew why.
 
@@ -29,7 +29,7 @@ Keep it short — 2–3 paragraphs.
 
 **The task:** one sentence with the main goal.
 
-## Evidence
+## Research
 
 ### I didn't redesign anything until I knew where people got stuck.
 
@@ -37,17 +37,17 @@ What you researched and how: interviews, analytics, usability tests, competitor 
 Add images of your research boards — just put the file next to this one and write:
 `![Research board](./research.png)`
 
-### Clue #1: the promo code field
+### Insight #1: the promo code field
 
 Each insight can be its own small heading like this.
 
-### Clue #2: hidden delivery costs
+### Insight #2: hidden delivery costs
 
 Another insight.
 
 ## Hypotheses
 
-### Three suspects, one culprit.
+### Three hypotheses, one cause.
 
 Which ideas you tested and why. Wireframes, user flows, A/B test setup.
 
@@ -57,9 +57,9 @@ Which ideas you tested and why. Wireframes, user flows, A/B test setup.
 
 The final design: key screens and the reasoning behind each decision.
 
-## Verdict
+## Result
 
-### Case closed: conversion up, support tickets down.
+### Conversion up, support tickets down.
 
 Results with numbers. You can add user quotes:
 
