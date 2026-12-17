@@ -21,7 +21,6 @@ export const ui = {
     'cases.open': 'View case',
     'cases.classified': 'Under NDA',
     'cases.soon': 'Coming soon',
-    'cases.file': 'Case ',
     'testimonials.title': 'What my teammates say',
     'testimonials.note': 'Excerpts from LinkedIn recommendations, translated from Ukrainian.',
     'break.title': 'Coffee break',
@@ -58,7 +57,6 @@ export const ui = {
     'cases.open': 'Дивитися кейс',
     'cases.classified': 'Під NDA',
     'cases.soon': 'Скоро',
-    'cases.file': 'Кейс ',
     'testimonials.title': 'Що кажуть колеги',
     'testimonials.note': 'Фрагменти рекомендацій у LinkedIn.',
     'break.title': 'Каво-брейк',
@@ -97,7 +95,3 @@ export const contacts = {
   cv: '',
 };
 
-/** Case number as shown on cards and case pages: "001" → "01". */
-export function caseNo(n: string | number) {
-  return String(Number(n)).padStart(2, '0');
-}

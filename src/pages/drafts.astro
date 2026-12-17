@@ -3,7 +3,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url, langFromId, slugFromId } from '../i18n/utils';
-import { caseNo } from '../i18n/ui';
 
 const drafts = (await getCollection('cases', (c) => c.data.draft))
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
@@ -26,7 +25,7 @@ for (const d of drafts) {
         const main = uk ?? en!;
         return (
           <li class="item">
-            <p class="num">Кейс {caseNo(main.data.caseNumber)}</p>
+            <p class="num">Кейс {main.data.caseNumber}</p>
             <p class="title">{main.data.title}</p>
             <p class="links">
               {uk && <a href={url('uk', `cases/${slug}`)}>Українською →</a>}

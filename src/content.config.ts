@@ -13,7 +13,7 @@ const cases = defineCollection({
     z.object({
       title: z.string(),            // headline-conclusion, e.g. "Turning X into Y"
       summary: z.string(),          // 1–2 sentences under the headline
-      caseNumber: z.string(),       // "001" — shown as "Case 01"
+      caseNumber: z.string(),       // "001" — internal order label, shown only on /drafts/
       order: z.number().default(99),// position on the home page (1 = first)
       draft: z.boolean().default(false),
       tags: z.array(z.string()).default([]),
