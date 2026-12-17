@@ -18,7 +18,7 @@ metrics:
     label: drop-off during that onboarding
 ---
 
-## The case
+## Problem
 
 ### New users kept arriving, but they didn't stay.
 
@@ -28,7 +28,7 @@ metrics:
 
 **Current state of the funnel:** a 20-screen onboarding with an extended survey had raised trial conversion by +5%, but about 20% of users dropped off before finishing it.
 
-## Evidence
+## Research
 
 ### Users came for one thing: an accurate identification.
 
@@ -36,7 +36,7 @@ User behaviour analysis showed that extra features created friction at the start
 
 [TODO: what data you requested from analysts and what it showed — one or two concrete findings]
 
-### Clue: the scan limit punished users for our errors
+### Insight: the scan limit punished users for our errors
 
 During the scan flow audit I found a critical flaw: going back or hitting an identification error still deducted from the user's free scan limit.
 
@@ -52,7 +52,7 @@ This preserved early user trust and fixed a critical leak in the monetisation fu
 
 ## Hypotheses
 
-### Case not closed: three hypotheses for the next iteration.
+### What’s next: three hypotheses for the next iteration.
 
 [TODO: you're reworking these — paste the new versions here]
 
@@ -62,7 +62,7 @@ This preserved early user trust and fixed a critical leak in the monetisation fu
 
 **3. Visual trust across the funnel.** If we turn the funnel screens into a cohesive visual story with a clear emphasis on the mineral database and the trial value, then trial conversion will increase, because the product feels premium and trustworthy at every step.
 
-## Verdict
+## Result
 
 ### What this case taught me
 

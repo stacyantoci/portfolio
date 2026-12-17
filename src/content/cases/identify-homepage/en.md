@@ -18,7 +18,7 @@ metrics:
     label: contrast for body text
 ---
 
-## The case
+## Problem
 
 ### Every new block was urgent — so every block shouted.
 
@@ -28,7 +28,7 @@ Over a year, the home screen was continuously updated with new blocks to match s
 
 **Goal:** systematise the home screen, remove visual noise and make the way to the core feature obvious — without losing brand recognition.
 
-## Evidence
+## Research
 
 ### A radical redesign looked tempting, but the audit showed the risk.
 
@@ -36,7 +36,7 @@ The team asked for a radical redesign of the hero section, which was overcrowded
 
 My UX audit highlighted the risks: breaking the familiar layout could confuse existing users, weaken brand recognition and potentially increase churn.
 
-### Clue: many users struggled to read the screen at all
+### Insight: many users struggled to read the screen at all
 
 User demographic analysis revealed a high share of older adults who struggled with low-contrast text.
 
@@ -52,7 +52,7 @@ User demographic analysis revealed a high share of older adults who struggled wi
 
 **Accessibility.** I raised text and element contrast to WCAG AA (AAA for body text) and replaced heavy text blocks with short visual cards.
 
-## Verdict
+## Result
 
 ### Calmer for users, easier for the team.
 

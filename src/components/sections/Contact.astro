@@ -6,7 +6,7 @@ interface Props { lang: Lang }
 const t = useTranslations(Astro.props.lang);
 ---
 <section id="contact" class="container section contact">
-  <SectionHeading eyebrow={t('contact.eyebrow')} title={t('contact.title')} />
+  <SectionHeading title={t('contact.title')} />
   <p>{t('contact.text')}</p>
   <Button href={`mailto:${contacts.email}`} size="lg">{t('contact.cta')}</Button>
 </section>

@@ -14,7 +14,7 @@ deliverables: [Design system, Component audit, Tokens, Documentation, AI automat
 metrics: []
 ---
 
-## The case
+## Problem
 
 ### One design system for every product sounded efficient — until it didn't.
 
@@ -22,7 +22,7 @@ metrics: []
 
 The company tried to adopt a shared multi-brand design system across its whole app ecosystem. Because each app had a different product strategy, this created potential conflicts in both Figma and the codebase.
 
-## Evidence
+## Research
 
 ### The production code had its own, unofficial design system.
 
@@ -46,7 +46,7 @@ Styles were often overridden inline (`copyWith`) instead of using shared compone
 
 **AI in the workflow.** Based on that documentation I integrated Claude into the design workflow to speed up screen assembly and update system bottom sheets according to the design system rules — removing repetitive work and accelerating handoff.
 
-## Verdict
+## Result
 
 ### Less debt, smoother handoff, faster delivery.
 
