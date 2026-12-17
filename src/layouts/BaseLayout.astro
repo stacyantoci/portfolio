@@ -15,7 +15,10 @@ interface Props {
   noindex?: boolean;
 }
 
-const { lang = 'en', bare = false, noindex = false } = Astro.props;
+const { lang = 'en', bare = false } = Astro.props;
+/** Built as the branch preview (see .github/workflows/deploy.yml): never indexed, marked with a badge. */
+const isPreview = process.env.PREVIEW === '1';
+const noindex = Astro.props.noindex || isPreview;
 const t = useTranslations(lang);
 const title = Astro.props.title ?? t('meta.title');
 const description = Astro.props.description ?? t('meta.description');
@@ -51,10 +54,16 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
       <slot />
     </main>
     {!bare && <Footer lang={lang} />}
+    {isPreview && <p class="preview-badge">Прев'ю · не живий сайт</p>}
   </body>
 </html>
 
 <style>
+  .preview-badge {
+    position: fixed; right: 16px; bottom: 16px; z-index: 100; margin: 0;
+    padding: 8px 16px; border-radius: var(--radius-full);
+    background: var(--color-text); color: var(--color-bg); font-size: var(--text-xs);
+  }
   .skip-link {
     position: absolute; left: var(--space-4); top: -100px; z-index: 100;
     padding: var(--space-2) var(--space-4);

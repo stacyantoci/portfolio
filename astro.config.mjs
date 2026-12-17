@@ -5,7 +5,8 @@ import { defineConfig } from 'astro/config';
 // When a custom domain is connected: set `site` to it and remove `base`.
 export default defineConfig({
   site: 'https://stacyantoci.github.io',
-  base: '/portfolio/',
+  // BASE_PATH lets the deploy workflow build the preview branch at /portfolio/preview/.
+  base: process.env.BASE_PATH ?? '/portfolio/',
   i18n: {
     locales: ['en', 'uk'],
     defaultLocale: 'en',
