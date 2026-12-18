@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="uk" data-style="a" data-cases="pocket" data-frost="off">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проба · компоненти — Стася Анточ</title>
+<link rel="stylesheet" href="_proba-styl-spilne.css">
+<link rel="stylesheet" href="_lib/Lanyard.css">
+<!-- бібліотеки для проби підтягуються з інтернету; на живому сайті все збере Astro -->
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+<!-- Tailwind лише для класів готових компонентів (Lightswind, Magic UI); без скидання стилів сторінки -->
+<script>window.tailwind = { config: { darkMode: "class", corePlugins: { preflight: false } } };</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.1.0",
+  "react/jsx-runtime": "https://esm.sh/react@19.1.0/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.1.0?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.1.0/client?external=react",
+  "three": "https://esm.sh/three@0.172.0",
+  "three/examples/jsm/environments/RoomEnvironment.js": "https://esm.sh/three@0.172.0/examples/jsm/environments/RoomEnvironment.js",
+  "motion/react": "https://esm.sh/motion@12.23.12/react?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@0.468.0?external=react"
+} }
+</script>
+<style>
+/* ШРИФТИ (обрано 18.12): основний — Fixel (MacPaw, Україна, OFL), рукописний — First Time Writing! (GGBotNet, CC0).
+   Fixel: у файлі великі літери сидять на 0,1 em вище центру рядка (ascent 0,75 · descent 0,25 · висота великої 0,703) → текст у кнопках «підскакує».
+   Виправлено метриками: ascent 85,16% + descent 14,84% = 100%, різниця = 70,3% = висота великої → великі літери рівно по центру будь-якого рядка (18.12).
+   Рукописне — лише те, що не клікається: підписи, підказки, формула, листи. У рукописного одна вага — 400. */
+@font-face{font-family:'Fixel Text';src:url(fonts/FixelText-Regular.woff2) format('woff2');font-weight:400;font-display:swap;ascent-override:85.16%;descent-override:14.84%;line-gap-override:0%}
+@font-face{font-family:'Fixel Text';src:url(fonts/FixelText-Bold.woff2) format('woff2');font-weight:700;font-display:swap;ascent-override:85.16%;descent-override:14.84%;line-gap-override:0%}
+@font-face{font-family:'First Time Writing';src:url(fonts/FirstTimeWriting.woff2) format('woff2');font-weight:400;font-display:swap}
+:root{--raw-font-text:'Fixel Text',system-ui,sans-serif; --raw-font-note:'First Time Writing','Segoe Print',cursive; --raw-fw-strong:700}
+
+/* ───────── 1. СИРИЙ ШАР: два стартові набори з проб А і Б ───────── */
+:root[data-style="a"]{
+  --raw-paper-1:#F6F3EE; --raw-paper-2:#EDE8E0; --raw-paper-3:#E2DBD0; --raw-white:#FFFFFF;
+  --raw-ink-900:#171512; --raw-ink-700:#2E2A25; --raw-ink-500:#5E5850; --raw-ink-300:#A39B8F; --raw-line:#DDD6CB;
+  --raw-accent:#171512; --raw-accent-hover:#2448D8; --raw-accent-ink:#FFFFFF;
+  --raw-deco:#2448D8; --raw-deco-strong:#1E3BB3; --raw-deco-soft:#FFE97A; --raw-green:#2E9B63;
+}
+:root[data-style="b"]{
+  --raw-paper-1:#F4F4F1; --raw-paper-2:#EAEAE4; --raw-paper-3:#DDDDD5; --raw-white:#FFFFFF;
+  --raw-ink-900:#121212; --raw-ink-700:#2A2A28; --raw-ink-500:#5A5A56; --raw-ink-300:#9A9A92; --raw-line:#D9D9D1;
+  --raw-accent:#F5C842; --raw-accent-hover:#FFD966; --raw-accent-ink:#121212;
+  --raw-deco:#7A8A26; --raw-deco-strong:#55620F; --raw-deco-soft:#E7ECC6; --raw-green:#2E9B63;
+}
+
+/* ───────── панель проби (не частина сайту) ───────── */
+.probe{position:fixed;z-index:100;left:50%;bottom:var(--sp-16);transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-8) var(--sp-16);
+  padding:var(--sp-8) var(--sp-12);border-radius:var(--radius-field);background:#161616;color:#eee;font:13px/18px system-ui,sans-serif;box-shadow:0 8px 30px #0004}
+.probe div{display:flex;align-items:center;gap:var(--sp-4)}
+.probe button{font:inherit;padding:4px 12px;border-radius:999px;border:1px solid #555;background:#222;color:#eee;cursor:pointer}
+.probe button[aria-pressed="true"]{background:#eee;color:#161616;border-color:#eee}
+.probe .load{color:#F5C842}
+
+/* ───────── перший екран: бейдж на шнурку ───────── */
+/* шапка: лого | меню | CV. Три колонки 1fr · auto · 1fr — меню рівно по центру сторінки, хоч лого й вужче за CV.
+   Шнурок бейджа висить із середини пігулки меню (--hang-y): пігулка лежить над полотном бейджа й ховає кінець шнурка */
+:root{--top-pad:var(--sp-24);--top-h:48px;--hang-y:calc(var(--top-pad) + var(--top-h) / 2)}
+.top{position:fixed;inset:0 0 auto;z-index:20;padding-top:var(--top-pad);pointer-events:none}   /* меню фіксоване, поверх аркуша */
+.top .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--sp-12)}
+.top__logo{pointer-events:auto;justify-self:start;display:flex;color:var(--text-strong)}
+.top__pill{pointer-events:auto;display:flex;align-items:center;justify-content:center;height:var(--top-h);border-radius:var(--radius-pill);background:var(--bg-card);box-shadow:var(--shadow-card);color:var(--text-strong);text-decoration:none;white-space:nowrap}
+.top__menu{gap:var(--sp-24);padding-inline:var(--sp-24)}
+.top__menu a{color:var(--text-muted);text-decoration:none}
+.top__menu a:hover{color:var(--text-strong)}
+.top__cv{justify-self:end;padding-inline:var(--sp-24);background:var(--text-strong);color:var(--bg-card)}
+.top__cv:hover{opacity:.85}
+@media (max-width:719px){   /* телефон: лого менше, CV — кружечок 48 */
+  .top .wrap{gap:var(--sp-8)}
+  .top__logo svg{width:32px;height:22px}
+  .top__menu{gap:var(--sp-12);padding-inline:var(--sp-16)}
+  .top__cv{width:var(--top-h);padding:0;font-size:0}.top__cv::after{content:'CV';font-size:var(--button-size)}
+}
+@media (max-width:399px){   /* вузький телефон: без «Відгуків», пігулки 44, щільніше */
+  :root{--top-h:44px}
+  .top .wrap{gap:var(--sp-8)}
+  .top__menu{gap:var(--sp-8);padding-inline:var(--sp-12)}
+  .top__menu a[href="#quotes"]{display:none}
+}
+.hero2{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:unsafe center;padding-top:var(--sp-80);text-align:center}
+.hero2__badge{height:420px;margin-top:calc(-1 * var(--sp-80))}  /* місце під бейдж; сам бейдж — у шарі .badge-layer */
+.badge-layer{position:absolute;z-index:6;top:0;left:0;width:100%;pointer-events:none}
+.badge-layer .lanyard-canvas{pointer-events:none}
+.badge-layer .lanyard{position:absolute;inset:0}
+.hero2__text{max-width:var(--wrap)}
+.hero2__text .hero__lead{margin-inline:auto}
+.hero2__text .hero__cta{justify-content:center;margin-top:var(--sp-40)}   /* підзаголовок → кнопки: 40 */
+.hero2 h1{color:var(--text-strong)}
+.hero2 h1 small{display:block;margin-bottom:var(--sp-12);font:var(--fw-regular) var(--h3-size)/var(--h3-lh) var(--font-text);color:var(--text-muted)}
+/* рукописна «секретна формула» ліворуч від бейджа (18.12, слова Стасі); не клікається — тому рукописна */
+.hero2__text{position:relative}
+.formula{position:absolute;z-index:3;top:calc(100% + var(--sp-160));right:50%;margin:0;max-width:260px;text-align:left;pointer-events:none;color:var(--decor-strong);font:400 20px/1.25 var(--font-note);transform:rotate(-4deg)}   /* 18.12 пізніше: рядки по лівому краю, на 160 нижче фрази, правий край блоку — по центру екрана */
+.formula b{display:block;margin-top:var(--sp-4);font-weight:400}
+@media (min-width:1024px){ .formula{max-width:none} .formula b{white-space:nowrap} }   /* 2 рядки: «Знаю секретну формулу:» + решта одним рядком (18.12) */
+@media (max-width:1023px){ .formula{position:static;margin:var(--sp-40) auto 0;text-align:center} }
+@media (min-width:900px){
+  .hero2__text h1{white-space:nowrap}
+}
+
+/* ───────── кейси ───────── */
+.cases-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-8) var(--sp-24)}
+[data-cases]:not([data-cases="sticky"]) #sticky-wrap,[data-cases]:not([data-cases="pocket"]) #pocket-wrap{display:none!important}
+/* кейси: sticky — зліва текст кейсу стоїть, справа гортаються обкладинки */
+.sticky{display:grid;grid-template-columns:1fr 1.1fr;gap:var(--sp-64)}
+.sticky__text{position:sticky;top:15vh;align-self:start;height:70vh;display:grid;align-content:center}
+.sticky__text article{display:none}
+.sticky__text article.on{display:block;animation:stin .35s var(--ease)}
+@keyframes stin{from{opacity:0;transform:translateY(8px)}}
+.sticky__text h3{margin-top:var(--sp-8);color:var(--text-strong)}
+.sticky__text .case__problem{margin-top:var(--stack-h3);color:var(--text-muted)}
+.dots{display:flex;gap:6px;margin-bottom:var(--sp-16)}
+.dots i{width:24px;height:4px;border-radius:var(--radius-pill);background:var(--border)}
+.dots i.on{background:var(--text-strong)}
+.sticky__covers{display:grid;gap:var(--sp-80);padding-block:10vh 20vh}
+.cov{display:flex;justify-content:center;align-items:center;gap:6%;aspect-ratio:4/5;border-radius:var(--radius-card);padding:8%}
+.cov .phone{width:42%}
+.cov .ph{width:42%;aspect-ratio:9/19}
+@media (max-width:899px){ .sticky{grid-template-columns:1fr;gap:0} .sticky__text{top:0;z-index:2;height:auto;padding-block:var(--sp-16);background:var(--bg-page)} .sticky__covers{padding-block:var(--sp-24)} }
+
+/* ───────── відгуки: картки зі спільного CSS, вигляд ще думаємо ───────── */
+.sec__head{text-align:center;margin-inline:auto}   /* заголовки секцій — по центру, як і весь сайт (18.12) */
+.quote,.quote blockquote{margin:0}
+
+/* ───────── відгуки: листи в конвертах (18.12; ідея «Words of Trust», реалізація своя; кольори конвертів тимчасові) ───────── */
+/* зигзаг, як у референсі: ліворуч → праворуч → ліворуч, кожен нижче — відкриваються по одному.
+   Лист має висоту під свій текст (--lift); місця для конвертів рахує скрипт, щоб довгі листи не наїжджали на сусідні конверти */
+.letters{--env-h:clamp(220px,20vw,280px);position:relative}
+.letters .env{position:absolute;left:0;width:min(540px,48%);cursor:pointer}   /* тап або клік на конверт → рекомендації в LinkedIn, нова вкладка (18.12, замість рукописної кнопки) */
+.letters .env:nth-child(even){left:auto;right:0}
+.env{--front:#A9C3D8;--back:#93B1C9;--flap:#9BB8CF;
+  position:relative;height:var(--env-h);transform:rotate(var(--r));margin:0;perspective:900px}
+
+.env__back{position:absolute;inset:0;background:var(--back);border-radius:var(--radius-chip);box-shadow:0 10px 28px #0000001f}
+/* клапан: трикутник згори; закритий — лежить поверх листа, відкритий — відкинутий угору, за листом */
+.env__flap{position:absolute;left:0;right:0;top:0;height:58%;background:var(--flap);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:var(--radius-chip) var(--radius-chip) 0 0;transform-origin:50% 0;
+  transform:rotateX(0deg);z-index:5;transition:transform .55s cubic-bezier(.4,0,.2,1) .25s,z-index 0s linear .5s}
+.env.open .env__flap{transform:rotateX(180deg);z-index:1;transition:transform .55s cubic-bezier(.4,0,.2,1),z-index 0s linear .28s}
+/* лист: у «щілині» конверта (overflow:hidden) — закритий схований під нею, відкритий виїжджає вгору */
+.env__slot{position:absolute;left:7%;right:7%;bottom:8%;height:calc(var(--lift,0px) + var(--env-h) * 0.92);overflow:hidden;z-index:2;pointer-events:none}
+.env__letter{position:absolute;inset:0;padding:var(--sp-20) var(--sp-20) 0;background:#FFFEFB;border-radius:0;
+  box-shadow:0 2px 10px #0000001a;transform:translateY(100%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.env.open .env__letter{transform:translateY(0);transition-delay:.45s}
+.env__letter blockquote{margin:0;color:var(--text);font-family:var(--letter-font)}   /* як лист: рукописний, темно-сірий (18.12) */
+:root{--letter-font:var(--font-note)}   /* листи — рукописним First Time Writing! (18.12) */
+.env__letter blockquote p{margin:0}.env__letter blockquote p+p{margin-top:var(--sp-8)}
+/* передня кишеня: «V» по боках і знизу, як на фото — лист видно в розрізі */
+.env__front{position:absolute;inset:0;z-index:3;background:var(--front);clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%);border-radius:var(--radius-chip)}   /* кути конверта — 8 з кита (18.12) */
+.env__front::after{content:'';position:absolute;inset:0;background:linear-gradient(160deg,#ffffff26,transparent 40%),linear-gradient(20deg,#0000000d,transparent 50%)}
+/* марка з фото (поки ініціали) + підпис */
+.env__meta{position:absolute;z-index:4;left:0;right:0;bottom:var(--sp-16);display:grid;justify-items:center;gap:var(--sp-8);text-align:center;color:#1d2b36}
+.env__stamp{width:56px;height:64px;display:grid;place-items:center;background:#fff;padding:5px;transform:rotate(-4deg);box-shadow:0 2px 6px #0002;
+  -webkit-mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/8px 8px;mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/8px 8px}
+.env__stamp i{width:100%;height:100%;display:grid;place-items:center;background:var(--bg-sunken);color:var(--text-muted);font:var(--fw-strong) 16px/1 var(--font-text);font-style:normal}
+.env__meta b{display:block;font-weight:var(--fw-strong)}
+.env__meta span{opacity:.75}
+/* кнопка «Читати в LinkedIn →» (референс: підкреслений текст капсом зі стрілкою); праворуч від останнього конверта */
+@media (max-width:719px){ .letters .env{width:100%;--r:0deg!important} }
+@media (prefers-reduced-motion:reduce){ .env *{transition:none!important} }
+/* ───────── про мене: заглушка дошки FigJam (тягни мишкою; на телефоні пальцем вбік) ───────── */
+.board{position:relative;height:clamp(360px,60vh,560px);overflow:hidden;border-radius:var(--radius-card);background:var(--canvas);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.board.is-drag{cursor:grabbing}
+.board__canvas{position:absolute;left:0;top:0;width:1800px;height:1100px;will-change:transform;
+  background-image:var(--canvas-dots);background-size:var(--canvas-step) var(--canvas-step);background-position:calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2)}   /* крапки як у хіро й контактах */
+.board__pol{position:absolute;width:220px;margin:0;padding:12px 12px 44px;background:var(--bg-card);box-shadow:0 6px 18px #0002;transform:rotate(var(--r))}
+.board__pol .ph{aspect-ratio:1/1;border-radius:0}
+.board__pol figcaption{position:absolute;left:12px;right:12px;bottom:14px;color:var(--text-muted)}
+/* як у її FigJam (18.12): фото пришпилені пінами-паличками з крапкою; підпис групи пігулкою; квадратні стікери з думкою й автором; стікери-реакції */
+.board__pin{position:absolute;left:50%;top:-40px;width:2px;height:48px;margin-left:-1px;background:var(--decor-strong);z-index:2}
+.board__pin::before{content:'';position:absolute;left:50%;top:-6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--decor-strong);box-shadow:0 0 0 3px var(--bg-card),0 2px 6px #0003}
+.board__label{position:absolute;padding:var(--sp-4) var(--sp-12);border-radius:var(--radius-chip);border:1.5px solid var(--decor-strong);background:var(--decor-soft);color:var(--text-strong);font-weight:var(--fw-strong);white-space:nowrap}
+/* кольори стікерів — ТИМЧАСОВІ, схожі на FigJam; справжні дасть палітра */
+.board__note{position:absolute;width:184px;min-height:184px;display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp-16);padding:var(--sp-16);background:var(--c);box-shadow:0 4px 14px #0000001f;transform:rotate(var(--r));color:#1d1d1b}
+.board__note small{color:#1d1d1b99}
+.board__react{position:absolute;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--bg-card);box-shadow:0 3px 10px #00000026;font-size:26px;line-height:1;transform:rotate(var(--r))}
+.board__react b{font:800 20px/1 var(--font-text);color:#7B4BFF}
+.board__hint{position:absolute;right:var(--sp-16);bottom:var(--sp-16);padding:var(--sp-4) var(--sp-12);border-radius:var(--radius-pill);background:var(--bg-card);color:var(--text-muted);box-shadow:var(--shadow-card);pointer-events:none}
+
+/* ───────── «шторка»: перший екран — тло, аркуш із тілом сайту наїжджає, контакти відкриваються з-під нього ───────── */
+.scene{position:relative}
+/* полотно FigJam: «стіл» під аркушем (тло хіро, контакти, кути аркуша) і дошка «Про мене» — однакові крапки (18.12).
+   Кольори тимчасові, схожі на Figma: полотно #F3F3F1, крапка #C9C9C4, Ø 1,5 px, крок 20 px — у кит підуть разом із палітрою */
+:root{--canvas:#F3F3F1;--canvas-dot:#C9C9C4;--canvas-step:20px;--canvas-dots:radial-gradient(circle,var(--canvas-dot) 0.75px,transparent 1.25px)}
+.canvas-dots{background-color:var(--canvas);background-image:var(--canvas-dots);background-size:var(--canvas-step) var(--canvas-step);background-position:calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2)}
+body{background:var(--canvas) var(--canvas-dots) calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2) / var(--canvas-step) var(--canvas-step)}
+.stage{position:sticky;top:0;z-index:1;min-height:var(--hero-h);padding-bottom:var(--sp-120)}   /* тло — .canvas-dots; липне, поки йде аркуш; у кінці їде вгору разом з ним */
+:root{--hero-h:100vh;--hero-h:100svh}   /* перший екран — на всю висоту (18.12) */
+/* кнопка «гортай»: рукописне слово + рисочка, по якій біжить штрих (між Framer ScrollIndicator і рукописною підказкою) */
+.scroll-cue{position:absolute;left:50%;bottom:var(--sp-24);display:grid;justify-items:center;gap:var(--sp-8);transform:translateX(-50%);color:var(--decor-strong);text-decoration:none}
+.scroll-cue__word{font:400 20px/1 var(--font-note);transform:rotate(-4deg)}
+.scroll-cue__line{position:relative;width:2px;height:var(--sp-48);border-radius:var(--radius-pill);background:color-mix(in srgb,currentColor 20%,transparent);overflow:hidden}
+.scroll-cue__line::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;transform:translateY(-100%);animation:cue 1.8s var(--ease) infinite}
+@keyframes cue{0%{transform:translateY(-100%)}55%{transform:translateY(0)}100%{transform:translateY(100%)}}
+.scroll-cue:hover .scroll-cue__word{text-decoration:underline;text-underline-offset:4px}
+@media (prefers-reduced-motion:reduce){ .scroll-cue__line::after{animation:none;transform:none} }
+.sheet{position:relative;z-index:2;background:var(--bg-page);border-radius:var(--radius-sheet);box-shadow:var(--shadow-card);padding-bottom:var(--space-section)}
+.sheet > .sec:first-child{padding-top:var(--sp-80)}   /* край аркуша → телефон першого кейсу; телефон росте вгору в запас кишені */
+.contact{position:fixed;inset:auto 0 0;z-index:0;display:flex;align-items:center;padding-block:0 var(--sp-40)}   /* тло — .canvas-dots; контакти: пів екрана, поки думаємо */
+.contact > .wrap{display:block;width:100%;text-align:center;border-top:0;padding-top:0}   /* без лінії від старого футера */
+/* ───────── футер: поштова скринька на шнурку (18.12). Картинки — textures/post box *.png → img/skrynka-*.png (1200×924, однаковий кадр) ───────── */
+.contact{display:block!important}
+.contact{padding-bottom:var(--sp-80)}   /* ЛИШЕ ДЛЯ ПРОБИ: щоб панель проби не ховала нижній рядок футера; на живому сайті прибрати */
+.foot{--mb-w:clamp(200px,22vw,300px);--cord:var(--sp-160);--pin-x:.6;--pin-y:.08;   /* кріплення шнурка — 60% ширини, 8% висоти скриньки (дах ближче до дверцят) */
+  position:relative;height:calc(var(--cord) + var(--mb-w) * 0.77 + var(--sp-40));max-width:var(--wrap);margin-inline:auto}
+.mb{position:absolute;top:0;left:calc(50% - var(--mb-w) * var(--pin-x));width:var(--mb-w)}   /* шнурок рівно по центру сторінки */
+.mb__swing{transform-origin:calc(var(--pin-x) * 100%) 0;animation:mb-swing 4.5s ease-in-out infinite}
+.mb:hover .mb__swing{animation-play-state:paused}
+@keyframes mb-swing{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.mb__cord{display:block;margin-left:calc(var(--pin-x) * 100% - 2px);width:4px;height:calc(var(--cord) + var(--mb-w) * 0.77 * var(--pin-y));border-radius:2px;
+  background:repeating-linear-gradient(160deg,var(--decor-strong) 0 4px,#F4EFE6 4px 8px);box-shadow:inset -1px 0 0 #0000002e,inset 1px 0 0 #ffffff59}   /* кручений шнурок: косі смужки + тінь збоку (колір тимчасовий) */
+.mb__box{position:relative;display:block;margin-top:calc(var(--mb-w) * -0.77 * var(--pin-y));aspect-ratio:1200/924}
+.mb__box img{position:absolute;inset:0;width:100%;height:100%;transition:opacity .15s ease;filter:drop-shadow(0 16px 20px #0000002e)}
+/* прапорець на фото червоний (відтінок 0°) → у колір шнурка бейджа (18.12: «єдиний червоний предмет на сайті»). А: синій #1E3BB3 = 228°, Б: олива #55620F = 69° */
+:root[data-style="a"] .mb__box img{filter:hue-rotate(228deg) drop-shadow(0 16px 20px #0000002e)}
+:root[data-style="b"] .mb__box img{filter:hue-rotate(69deg) drop-shadow(0 16px 20px #0000002e)}
+.mb__open{opacity:0}
+.mb__box:hover .mb__open,.mb__box:focus-visible .mb__open{opacity:1}
+.mb__box:hover .mb__closed,.mb__box:focus-visible .mb__closed{opacity:0}
+.mb__knot{position:absolute;left:calc(var(--pin-x) * 100% - 5px);top:calc(var(--pin-y) * 100% - 5px);width:10px;height:10px;border-radius:50%;background:#9AA0A6;box-shadow:inset -2px -2px 0 #0003,0 1px 2px #0003}   /* колечко, за яке чіпляється шнурок */
+/* фраза обабіч шнурка (як на скетчі 18.12): питання ліворуч, тихіше; відповідь праворуч, трохи нижче */
+.foot__q,.foot__a{position:absolute;margin:0;white-space:nowrap}
+.foot__q{right:calc(50% + var(--sp-24));top:var(--sp-24);color:var(--text-muted)}
+.foot__a{left:calc(50% + var(--sp-24));top:calc(var(--sp-24) + var(--sp-32));color:var(--text-strong)}
+/* нижній рядок: лого · рукописне «зроблено з любов'ю…» (не клікається — рукописне можна) · © 2026 */
+.foot__bar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-16);margin-top:var(--sp-40);padding-top:var(--sp-24);border-top:1px solid var(--border);color:var(--text-muted)}
+.contact > .foot__bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:var(--sp-24);border-top:1px solid var(--border)}   /* як у референсі (18.12): рисочка, під нею 1 рядок — лого ліворуч, фраза по центру, © праворуч. .contact > .wrap вище це перебивало */
+.foot__bar > :last-child{justify-self:end} .foot__bar > .foot__logo{justify-self:start}   /* лого клікається лише по самому знаку */
+.foot__logo{display:flex;color:var(--text-strong)}
+.foot__love{font:400 20px/1.1 var(--font-note);color:var(--decor-strong)}
+@media (max-width:719px){   /* телефон: фраза під скринькою, по центру (шнурок не перетинає текст) */
+  .foot{--cord:var(--sp-96)}
+  .foot{height:calc(var(--cord) + var(--mb-w) * 0.77 + var(--sp-24) + var(--sp-32) * 2 + var(--sp-24))}
+  .foot__q,.foot__a{left:0;right:0;text-align:center;white-space:normal}
+  .foot__q{top:calc(var(--cord) + var(--mb-w) * 0.77 + var(--sp-24))}
+  .foot__a{top:calc(var(--cord) + var(--mb-w) * 0.77 + var(--sp-24) + var(--sp-32))}
+  .foot__bar{flex-direction:column;gap:var(--sp-8)}
+  .contact > .foot__bar{grid-template-columns:1fr;justify-items:center;gap:var(--sp-8)} .foot__bar > :last-child,.foot__bar > .foot__logo{justify-self:center}   /* вузький екран: стовпчиком по центру */
+}
+.foot .contact__icon{position:absolute;top:calc(var(--cord) + var(--mb-w) * 0.38 - var(--sp-56) / 2)}
+.foot__li{right:calc(50% + var(--mb-w) * 0.6 + var(--sp-24))}
+.foot__tg{left:calc(50% + var(--mb-w) * 0.45 + var(--sp-24))}
+@media (prefers-reduced-motion:reduce){ .mb__swing{animation:none} }
+.contact__icons{display:flex;justify-content:center;gap:var(--sp-16)}
+.contact__icon{display:grid;place-items:center;width:var(--sp-56);height:var(--sp-56);border-radius:50%;background:var(--bg-card);box-shadow:var(--shadow-card);color:var(--text-strong);transition:transform .2s var(--ease)}
+.contact__icon:hover{transform:translateY(-2px) rotate(-6deg)}
+.contact__icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.contact p{margin-inline:auto}.contact .hero__cta{justify-content:center}   /* контакти теж по центру (18.12) */
+.reveal-space{pointer-events:none}   /* висоту ставить скрипт = висота контактів */
+@media (max-width:719px){ :root{--radius-sheet:var(--radius-card)} }   /* аркуш на телефоні = картка */
+/* ───────── пасхалка «мороз» (В2, 18.12): пішла в інше вікно чи вкладку → крига наростає 2,5 с; повернулась → 1,5 с і тане 1,2 с.
+   Крига — Canvas UI Frost (_lib/Frost.tsx); під нею скло 2 px на весь екран + сайт сіріє (backdrop-filter). На телефоні вимкнено.
+   Колір криги — підібрати під палітру ───────── */
+.frost{position:fixed;inset:0;z-index:150;display:none;transition:opacity 1.2s ease}
+.frost.on{display:block}
+.frost.thaw{opacity:0}
+.frost-a canvas{position:absolute;inset:0;width:100%;height:100%}
+.frost-a .src{display:none}
+.frost-b{z-index:149;opacity:0;--mx:-999px;--my:-999px;backdrop-filter:blur(2px) grayscale(1) contrast(.92) brightness(1.03);-webkit-backdrop-filter:blur(2px) grayscale(1) contrast(.92) brightness(1.03);
+  -webkit-mask:radial-gradient(circle at var(--mx) var(--my),transparent 70px,#000 140px);mask:radial-gradient(circle at var(--mx) var(--my),transparent 70px,#000 140px);
+  transition:opacity 2.5s ease}
+.frost-b.grow{opacity:1}
+.frost-b.thaw{opacity:0;transition-duration:1.2s}
+:root.frozen .pocket__front{-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}   /* без «скла на склі» */
+@media (prefers-reduced-motion:reduce){ .frost,.frost-b{transition:none} }
+/* курсор: маленьке прозоре коло; лише для мишки */
+.fixed{position:fixed}
+.dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--text-strong);background:transparent}
+.cursor-layer{position:fixed;inset:0;z-index:90;pointer-events:none}
+html.blob,html.blob *{cursor:none!important}
+html.blob .probe,html.blob .probe *{cursor:default!important}
+/* ── кейси: КИШЕНЯ (основний варіант, 17.12) — перенесено з _proba-kyshenya.html */
+/* ── кейс-кишеня. Вигляд — як у нашої папки (React Bits Folder, glass без «рідкого скла»).
+   Задня стінка низька: великий телефон стирчить над нею. Спереду — смуга матового пластику. */
+.pocket{--olive:var(--tint);position:relative;display:block;text-decoration:none;color:inherit;cursor:none}
+.pocket__box{--bh:clamp(360px,40vw,500px);position:relative;height:var(--bh);clip-path:inset(-400px -400px 0 -400px)}
+/* задня стінка: простий прямокутник із заокругленим верхом (без вкладки), донизу розчиняється */
+.pocket__back{position:absolute;left:0;right:0;bottom:0;top:8%;border-radius:var(--radius-card) var(--radius-card) 0 0;background:linear-gradient(180deg,var(--back-top),var(--back-bottom));-webkit-mask:linear-gradient(180deg,#000 72%,transparent);mask:linear-gradient(180deg,#000 72%,transparent)}
+/* телефон: у спокої маленький (17% ширини) і майже весь у кишені; на наведенні росте ×2,4 і вилазить над нею — як у відео */
+.pocket__phone{position:absolute;left:50%;top:calc(var(--bh) * -0.55);width:clamp(260px,32vw,400px);aspect-ratio:9/19;margin-left:calc(clamp(260px,32vw,400px) / -2);border-radius:44px;overflow:hidden;border:9px solid #1b1b1b;background:#1b1b1b;box-shadow:0 24px 50px #0003;z-index:2;
+  transform-origin:50% 0;transform:translateY(calc(var(--bh) * 0.61)) scale(.56);transition:transform .7s var(--ease)}
+.pocket__phone img{width:100%;height:100%;object-fit:cover;object-position:top}
+/* скрін уже з рамкою телефона (Lagom) — свою рамку не додаю, інакше подвійні бордери */
+.pocket__phone--bare{border:0;background:none;border-radius:0;overflow:visible;box-shadow:none;filter:drop-shadow(0 24px 40px rgb(0 0 0/.2))}
+.pocket__phone--bare img{object-fit:contain}
+.pocket__phone--ph{display:grid;place-items:center;background:var(--bg-sunken);color:var(--text-muted)}
+/* передня стінка: зверху матовий пластик папки, донизу розчиняється в тло сторінки — видно, що це лише шматок папки */
+.pocket__front{position:absolute;inset:auto 0 0;height:60%;border-radius:var(--radius-card) var(--radius-card) 0 0;z-index:4;
+  background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg-page) 55%,transparent) 45%,var(--bg-page) 88%),linear-gradient(160deg,rgb(255 255 255/.34) 0%,rgb(255 255 255/.08) 46%,rgb(255 255 255/.16) 100%),rgb(var(--olive)/.24);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.6);-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8)}
+/* мороз (пасхалка): поки сайт у кризі, кишеня без власного розмиття — щоб не було «скла на склі» */
+.pocket__title{margin-top:calc(-1 * var(--sp-48))!important;position:relative;z-index:6}   /* текст стоїть на розмитому низу папки */
+/* низ кишені завжди розчиняється в тло — навіть коли передня стінка опущена */
+.pocket__box::before{content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:42%;z-index:5;pointer-events:none;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg-page) 70%,transparent) 45%,var(--bg-page) 80%)}
+/* 3 · теги-наліпки: сховані за папкою, на наведенні вилітають по боках */
+.sticker{position:absolute;z-index:1;padding:var(--sp-8) var(--sp-16);border-radius:var(--radius-chip);background:color-mix(in srgb,var(--back-bottom) 88%,#000);color:var(--text-strong);   /* тег у тон папки, трохи темніший (замість зеленого) */
+  white-space:nowrap;box-shadow:0 6px 14px rgb(0 0 0/.12);
+  font:var(--fw-strong) var(--body-sm-size)/var(--body-sm-lh) var(--font-text);left:50%;top:60%;filter:blur(1.5px);transform:translate(var(--rx),calc(-130px + var(--ry,0px))) rotate(calc(var(--r) * .6));transition:transform .6s var(--ease),filter .4s}   /* у спокої трохи виглядають з-за передньої стінки */
+.pocket:hover .sticker,.pocket:focus-visible .sticker{filter:none;transform:translate(var(--x),var(--y)) rotate(var(--r))}
+.pocket:hover .pocket__phone,.pocket:focus-visible .pocket__phone{transform:none}
+.pocket__front{transition:transform .7s var(--ease)}
+.pocket:hover .pocket__front,.pocket:focus-visible .pocket__front{transform:translateY(55%)}   /* на наведенні передній край опускається — видно контент */
+.pocket__title{margin-top:var(--sp-32);max-width:28em;color:var(--text-strong)}
+.pocket__tags{margin-top:var(--sp-12);color:var(--text-muted)}
+.pocket__tags span + span::before{content:" · "}
+.sticker{display:none!important}   /* наліпки прибрали (17.12): теги рядком під назвою скануються краще; прикрасу придумаємо окремо */
+/* курсор над кишенею стає пігулкою */
+.pill{position:fixed;z-index:50;left:0;top:0;padding:var(--sp-8) var(--sp-16);border-radius:var(--radius-pill);background:var(--action-bg);color:var(--action-fg);pointer-events:none;white-space:nowrap;
+  transform:translate(-50%,-50%) scale(.4);opacity:0;transition:opacity .2s,transform .25s var(--ease)}
+.pill.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media (hover:none){ .sticker{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r))} .pocket{cursor:pointer} .pocket__phone{transform:translateY(calc(var(--bh) * 0.5)) scale(.7)} }
+@media (max-width:719px){ .sticker{display:none} }
+/* колір папки: світлий нейтральний, підтон за кейсом — Lagom беж, RockIn холодний сірий (рішення 17.12) */
+.pocket:nth-child(1){--back-top:#EDE8DF;--back-bottom:#E2DCCF;--tint:226 220 207}
+.pocket:nth-child(2){--back-top:#E9EAEC;--back-bottom:#DDDFE3;--tint:221 223 227}
+.pocket:nth-child(3){--back-top:#ECEAE4;--back-bottom:#E0DDD5;--tint:224 221 213}
+.pocket-list{display:grid;gap:calc(var(--sp-200) + var(--sp-120));padding-top:calc(var(--sp-200) + var(--sp-40))}
+.pill{z-index:210}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="top__logo" href="#top" aria-label="Стася Анточ, на початок"><svg viewBox="0 0 63 44" width="46" height="32" aria-hidden="true" fill="currentColor"><path d="M38 33.4L58 33.4001L62.2383 44.0001H33.7539L38 33.4Z"/><path d="M48 9.5L54.0602 24.07H41.9482L48 9.5Z"/><path d="M12.9893 29.1006C12.9893 30.0726 13.1866 30.897 13.582 31.5732C14.0216 32.2072 14.8133 32.6931 15.9561 33.0312C17.0989 33.3694 18.7914 33.5391 21.0332 33.5391C22.9031 33.5391 24.3908 33.4606 25.4971 33.3076L21 43.999C20.989 43.999 20.9778 44 20.9668 44C16.9669 44 13.3845 43.5353 10.2197 42.6055C7.09885 41.6333 4.61569 40.0687 2.76953 37.9131C0.967404 35.7152 0.0664062 32.7777 0.0664062 29.1006H12.9893Z"/><path d="M21.0332 0C25.0329 1.90045e-05 28.5932 0.485976 31.7139 1.45801C34.0488 2.14406 36.0122 3.16529 37.6055 4.51855L33.29 14.7783L29.2998 14.7529C29.2998 13.7809 28.7911 13.0607 28.3516 12.4268C27.956 11.7928 27.1867 11.3069 26.0439 10.9688C24.9011 10.6306 23.2086 10.4609 20.9668 10.4609C18.7691 10.4609 17.0764 10.567 15.8896 10.7783C14.7472 10.9896 13.9561 11.3697 13.5166 11.9189C13.121 12.4261 12.9229 13.1665 12.9229 14.1387C12.9229 14.8148 13.1211 15.3645 13.5166 15.7871C13.9123 16.1674 14.6816 16.4838 15.8242 16.7373C16.9671 16.9909 18.6596 17.2242 20.9014 17.4355L27.165 17.9424C28.8371 18.0837 30.3478 18.2921 31.6973 18.5664L27.915 27.5576C27.5355 27.3559 27.0228 27.1923 26.374 27.0723C25.2751 26.8187 23.5162 26.5863 21.0986 26.375L14.835 25.8037C10.8351 25.4656 7.75829 24.7685 5.60449 23.7119C3.45065 22.613 1.97773 21.2604 1.18652 19.6543C0.395376 18.0483 5.44206e-05 16.2308 0 14.2021C0 11.4971 0.505623 9.23545 1.5166 7.41797C2.57149 5.60058 4.04362 4.16311 5.93359 3.10645C7.8237 2.0075 10.0443 1.22568 12.5938 0.760742C15.1871 0.253582 18.0004 0 21.0332 0Z"/></svg></a>
+    <nav class="top__pill top__menu t-body-sm" aria-label="Розділи"><a href="#cases">Кейси</a><a href="#quotes">Відгуки</a><a href="#about">Про мене</a><a href="#contact">Контакти</a></nav>
+    <a class="top__pill top__cv t-button" href="https://drive.google.com/file/d/1jhpde5CxjsSr1uNfuR7XmSfMNM35WXPS/view?usp=drive_link">Завантажити CV</a>
+  </div>
+</header>
+<div class="scene">
+<div class="stage canvas-dots" id="top">   <!-- перший екран: стоїть на місці як тло, аркуш із тілом сайту наїжджає зверху -->
+<div class="badge-layer" id="badge"></div>   <!-- «потягни мене» тепер намальовано на бейджі (18.12) -->
+
+  <section class="wrap hero2">
+    <div class="hero2__badge" aria-hidden="true"></div>
+    <div class="hero2__text">
+      <h1 class="t-h1">Продуктова дизайнерка B2C&#8209;мобілки</h1>
+      <p class="hero__lead t-body">1,5 року: онбординги, пейволи, дизайн-системи</p>
+      <p class="formula" id="formula">Знаю секретну формулу:<br><b>класний продукт = бізнес-цілі + любов до людей</b></p>   <!-- рукописна; під фразою, лівіше центру (18.12) -->
+    </div>
+
+  </section>
+  <a class="scroll-cue" href="#cases" aria-label="Гортай до кейсів"><span class="scroll-cue__word">гортай</span><span class="scroll-cue__line"></span></a>
+</div>
+
+<main class="sheet">   <!-- аркуш: тіло сайту -->
+
+  <section class="sec" id="cases">
+    <div class="wrap">
+      <div class="sec__head"><h2 class="t-h2">Кейси</h2></div>
+      <div class="sec__body">
+        <div id="pocket-wrap" class="pocket-list"></div>
+        <div id="sticky-wrap"><div class="sticky"><div class="sticky__text" id="st-txt"></div><div class="sticky__covers" id="st-cov"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="quotes">
+    <div class="wrap">
+      <div class="sec__head"><h2 class="t-h2">Що кажуть колеги</h2></div>
+      <div class="sec__body letters" data-href="https://www.linkedin.com/in/stacy-antoch-ui-ux-designer/details/recommendations/?detailScreenTabIndex=0">   <!-- повні тексти — кейси/відгуки.md; розкладку рахує скрипт (lettersLayout) -->
+        <figure class="env" style="--r:-3deg" tabindex="0">
+          <div class="env__back"></div><div class="env__flap"></div>
+          <div class="env__slot"><div class="env__letter"><blockquote class="t-body-sm"><p>Стася є сильною продуктовою дизайнеркою з системним підходом до роботи. Під час співпраці в PlantIn вона відповідала за дизайн мобільного застосунку та розвиток його дизайн-системи, яку ми впроваджували спільно. Її макети завжди деталізовані й готові до імплементації: описані стани, граничні випадки та поведінка на різних екранах. Вона вміє знаходити баланс між якістю UX, технічними обмеженнями та термінами розробки.</p><p>Впевнено рекомендую Стасю як дизайнерку, яка підсилить будь-яку продуктову команду.</p></blockquote></div></div>
+          <div class="env__front"></div>
+          <figcaption class="env__meta t-caption"><span class="env__stamp"><i>С</i></span><span><b class="t-body-sm">Станіслав Радов</b><span>Flutter-розробник, PlantIn</span></span></figcaption>
+        </figure>
+        <figure class="env" style="--r:2deg" tabindex="0">
+          <div class="env__back"></div><div class="env__flap"></div>
+          <div class="env__slot"><div class="env__letter"><blockquote class="t-body-sm"><p>Працювати зі Стасею було справжнім задоволенням.</p><p>Вона креативна, уважна до деталей і завжди підходить до задач із глибоким аналізом. Стася чудово проводить дослідження, вміє знаходити інсайти та перетворювати їх на продумані продуктові рішення.</p><p>Особливо цінно, що їй цікаво працювати не лише над візуальною складовою, а й занурюватися в продукт, метрики та бізнес-контекст. Вона завжди думає про те, як її рішення вплинуть і на користувачів, і на бізнес-цілі.</p><p>Я впевнена, що Стася стане сильним доповненням до будь-якої продуктової команди, і щиро рекомендую її як відповідального, ініціативного та талановитого Product Designer.</p></blockquote></div></div>
+          <div class="env__front"></div>
+          <figcaption class="env__meta t-caption"><span class="env__stamp"><i>А</i></span><span><b class="t-body-sm">Анастасія Голобородько</b><span>Продуктова дизайнерка</span></span></figcaption>
+        </figure>
+        <figure class="env" style="--r:-2deg" tabindex="0">
+          <div class="env__back"></div><div class="env__flap"></div>
+          <div class="env__slot"><div class="env__letter"><blockquote class="t-body-sm"><p>Працював зі Стасею над мобільними застосунками як Flutter-розробник. Вона дуже уважна до деталей, макети продумані до дрібниць, включно з edge-кейсами, тож у розробці рідко виникали питання. Швидко працює, добре володіє Figma та дизайн-системами, тримає консистентність по всьому застосунку.</p><p>Зі Стасею легко і приємно в команді. Комунікабельна, відкрита до фідбеку, з чудовим почуттям гумору. Впевнено рекомендую її як UX/UI-дизайнерку!</p></blockquote></div></div>
+          <div class="env__front"></div>
+          <figcaption class="env__meta t-caption"><span class="env__stamp"><i>Б</i></span><span><b class="t-body-sm">Богдан Ілків</b><span>Senior/Lead Flutter-розробник</span></span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="sec__head"><h2 class="t-h2">Про мене</h2></div>
+      <div class="sec__body"><div class="board" id="board" aria-label="Дошка з фото, її можна тягати"><div class="board__canvas" id="board-canvas"></div><span class="board__hint t-caption">потягни дошку ✋</span></div></div>
+    </div>
+  </section>
+
+
+</main>
+</div>
+
+<div class="reveal-space" id="contact" aria-hidden="true"></div>   <!-- порожнє місце в кінці: аркуш їде вгору й відкриває контакти -->
+<footer class="contact canvas-dots" id="contact-box">
+  <h2 class="sr">Контакти</h2>
+  <div class="foot">
+    <p class="foot__q t-h3">Шукаєте продуктову дизайнерку?</p>
+    <p class="foot__a t-h3">Давайте поговоримо.</p>
+    <!-- скринька висить на шнурку з-під аркуша (дзеркально до бейджа); тап — лист на пошту; обабіч — LinkedIn і Telegram -->
+    <a class="contact__icon foot__li" href="https://www.linkedin.com/in/stacy-antoch-ui-ux-designer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></a>
+    <div class="mb"><div class="mb__swing">
+      <span class="mb__cord" aria-hidden="true"></span>
+      <a class="mb__box" href="mailto:stacyantoch@gmail.com" aria-label="Написати на пошту stacyantoch@gmail.com">
+        <img class="mb__closed" src="img/skrynka-zakryta.png" alt="">
+        <img class="mb__open" src="img/skrynka-vidkryta.png" alt="">
+        <span class="mb__knot" aria-hidden="true"></span>
+      </a>
+    </div></div>
+    <a class="contact__icon foot__tg" href="https://t.me/StacyAntoch" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.497.497 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg></a>
+  </div>
+  <div class="foot__bar wrap t-caption">
+    <a class="foot__logo" href="#top" aria-label="Стася Анточ, на початок"><svg viewBox="0 0 63 44" width="32" height="22" aria-hidden="true" fill="currentColor"><path d="M38 33.4L58 33.4001L62.2383 44.0001H33.7539L38 33.4Z"/><path d="M48 9.5L54.0602 24.07H41.9482L48 9.5Z"/><path d="M12.9893 29.1006C12.9893 30.0726 13.1866 30.897 13.582 31.5732C14.0216 32.2072 14.8133 32.6931 15.9561 33.0312C17.0989 33.3694 18.7914 33.5391 21.0332 33.5391C22.9031 33.5391 24.3908 33.4606 25.4971 33.3076L21 43.999C20.989 43.999 20.9778 44 20.9668 44C16.9669 44 13.3845 43.5353 10.2197 42.6055C7.09885 41.6333 4.61569 40.0687 2.76953 37.9131C0.967404 35.7152 0.0664062 32.7777 0.0664062 29.1006H12.9893Z"/><path d="M21.0332 0C25.0329 1.90045e-05 28.5932 0.485976 31.7139 1.45801C34.0488 2.14406 36.0122 3.16529 37.6055 4.51855L33.29 14.7783L29.2998 14.7529C29.2998 13.7809 28.7911 13.0607 28.3516 12.4268C27.956 11.7928 27.1867 11.3069 26.0439 10.9688C24.9011 10.6306 23.2086 10.4609 20.9668 10.4609C18.7691 10.4609 17.0764 10.567 15.8896 10.7783C14.7472 10.9896 13.9561 11.3697 13.5166 11.9189C13.121 12.4261 12.9229 13.1665 12.9229 14.1387C12.9229 14.8148 13.1211 15.3645 13.5166 15.7871C13.9123 16.1674 14.6816 16.4838 15.8242 16.7373C16.9671 16.9909 18.6596 17.2242 20.9014 17.4355L27.165 17.9424C28.8371 18.0837 30.3478 18.2921 31.6973 18.5664L27.915 27.5576C27.5355 27.3559 27.0228 27.1923 26.374 27.0723C25.2751 26.8187 23.5162 26.5863 21.0986 26.375L14.835 25.8037C10.8351 25.4656 7.75829 24.7685 5.60449 23.7119C3.45065 22.613 1.97773 21.2604 1.18652 19.6543C0.395376 18.0483 5.44206e-05 16.2308 0 14.2021C0 11.4971 0.505623 9.23545 1.5166 7.41797C2.57149 5.60058 4.04362 4.16311 5.93359 3.10645C7.8237 2.0075 10.0443 1.22568 12.5938 0.760742C15.1871 0.253582 18.0004 0 21.0332 0Z"/></svg></a>
+    <span class="foot__love">зроблено з любовʼю та літрами кави</span>
+    <span>© 2026</span>
+  </div>
+</footer>
+
+<div class="probe" role="group" aria-label="Панель проби">
+  <div>Стиль: <button data-set="style" data-val="a">А</button><button data-set="style" data-val="b">Б</button></div>
+  <div>Мороз: <button data-set="frost" data-val="on">так</button><button data-set="frost" data-val="off">ні</button></div>
+  <div>Кейси: <button data-set="cases" data-val="pocket">Кишеня</button><button data-set="cases" data-val="sticky">Sticky</button></div>
+  <span class="load" id="load">вантажу компоненти…</span>
+</div>
+
+<span class="pill t-button" id="pill">Читати кейс →</span>
+<script type="module" src="_proba-komponenty.js"></script>
+</body>
+</html>
