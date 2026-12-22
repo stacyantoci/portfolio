@@ -21,7 +21,7 @@
   --h2-size:25px;      --h2-lh:30px;
   --h3-size:20px;      --h3-lh:26px;
   --fact-size:25px;    --fact-lh:28px;
-  --body-size:16px;    --body-lh:24px;
+  --body-lg-size:16px;    --body-lg-lh:24px;
   --body-sm-size:16px; --body-sm-lh:24px;
   --caption-size:13px; --caption-lh:20px;
   --button-size:16px;  --button-lh:20px;
@@ -45,7 +45,7 @@
     --h2-size:39px;      --h2-lh:44px;
     --h3-size:25px;      --h3-lh:32px;
     --fact-size:39px;    --fact-lh:40px;
-    --body-size:20px;    --body-lh:28px;
+    --body-lg-size:20px;    --body-lg-lh:28px;
     --space-section:var(--sp-240);
     --space-block:var(--sp-64);
     --space-item:var(--sp-20);
@@ -114,7 +114,7 @@
 .t-h2     {font:var(--fw-strong) var(--h2-size)/var(--h2-lh) var(--font-text);letter-spacing:var(--ls-snug)}
 .t-h3     {font:var(--fw-strong) var(--h3-size)/var(--h3-lh) var(--font-text);letter-spacing:var(--ls-snug)}
 .t-fact   {font:var(--fw-strong) var(--fact-size)/var(--fact-lh) var(--font-text);letter-spacing:var(--ls-tight)}
-.t-body   {font:var(--fw-regular) var(--body-size)/var(--body-lh) var(--font-text)}
+.t-body-lg   {font:var(--fw-regular) var(--body-lg-size)/var(--body-lg-lh) var(--font-text)}
 .t-body-sm{font:var(--fw-regular) var(--body-sm-size)/var(--body-sm-lh) var(--font-text)}
 .t-caption{font:var(--fw-regular) var(--caption-size)/var(--caption-lh) var(--font-text)}
 .t-button {font:var(--fw-strong) var(--button-size)/var(--button-lh) var(--font-text)}

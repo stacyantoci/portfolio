@@ -19,25 +19,45 @@ async function loadComponent(path, patch = s => s) {
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const css = name => getComputedStyle(root).getPropertyValue(name).trim();
 
-// ── кейси (тексти з кейси/*.md, без вигадок)
+// ── мова (22.12): <html lang> ставить скрипт у сторінці; tr({uk, en}) повертає текст поточною мовою
+const lang = () => root.lang === 'en' ? 'en' : 'uk';
+const tr = o => (o && typeof o === 'object' && 'uk' in o) ? o[lang()] : o;
+const UI = {
+  readCase: { uk: 'Читати кейс →', en: 'Read case →' },
+  readLinkedIn: { uk: 'Читати в LinkedIn ↗', en: 'Read on LinkedIn ↗' },
+  soon: { uk: 'Скоро', en: 'Coming soon' },
+};
+
+// ── кейси (тексти погоджено 22.12, факти лише зі слів Стасі). Тизера-речення під назвою нема: вистачає назви й тегів
 const CASES = [
-  { kind: 'Lagom · навчальний проєкт · листопад 2026', title: 'Як довести trial start до 10%: ресерч, гіпотеза і пейвол для AI-трекера калорій',
+  { kind: 'Lagom · навчальний проєкт · листопад 2026',
+    title: { uk: 'Як довести trial start до 10%: ресерч, гіпотеза і пейвол для AI-трекера калорій', en: 'How to get trial start to 10%: research, a hypothesis and a paywall for an AI calorie tracker' },
+    mark: { uk: '10%', en: '10%' },   // 22.12, Стася: обводимо цифри, «це важливіше»
     problem: 'Трекери перетворюють їжу на цифри, норми й борги. Ще й виглядають однаково.', fact: '10%', factNote: 'ціль trial start, гіпотеза',
-    tags: ['Ресерч', 'Гіпотеза', 'Пейвол', 'Брендинг'], bg: '#E6DCCB', shots: ['img/lagom-welcome.png', 'img/lagom-home.png'], short: 'Lagom', pocketShot: 'img/lagom-home.png', framed: true },
-  { kind: 'RockIn · комерційний · травень 2026', title: 'Довший онбординг і нові пейволи: конверсія пейволу зросла на 38–44%',
+    tags: { uk: ['Навчальний проєкт', 'B2C', 'Брендинг', 'UI'], en: ['Case study', 'B2C', 'Branding', 'UI'] },
+    bg: '#E6DCCB', shots: ['img/lagom-welcome.png', 'img/lagom-home.png'], short: 'Lagom', pocketShot: 'img/lagom-home.png', framed: true },
+  // RockIn під NDA. 🟡 «проєкт» у «Комерційний проєкт» — Стася: «можливо»
+  { kind: 'RockIn · комерційний · травень 2026',
+    title: { uk: 'Довший онбординг і нові пейволи: конверсія пейволу зросла на 38–44%', en: 'Longer onboarding and new paywalls: paywall conversion grew by 38–44%' },
+    mark: { uk: '38–44%', en: '38–44%' },
     problem: 'Треба було одним рішенням підняти Trial Start і зібрати дані про аудиторію для маркетингу.', fact: '+44%', factNote: 'iOS · +38% Android',
-    tags: ['Онбординг', 'Пейволи', 'Метрики', 'iOS і Android'], bg: '#DCD6F0', shots: ['img/rockin-onboarding.png', null], short: 'RockIn' },
-  { kind: 'Кейс 3 · ще обираємо', title: 'Тут буде третій кейс', problem: 'Дизайн-система, Ukropter чи щось інше: вирішимо окремо.',
-    tags: [], soon: true, short: 'Кейс 3' }
+    tags: { uk: ['Комерційний проєкт', 'iOS і Android', 'Метрики', 'B2C'], en: ['Commercial project', 'iOS & Android', 'Metrics', 'B2C'] },
+    bg: '#DCD6F0', shots: ['img/rockin-onboarding.png', null], short: 'RockIn' },
+  // третій кейс (рішення 22.12): не ховаємо — картка з підписом «Скоро»; обкладинку Стася зробить
+  { kind: 'Кейс 3', title: UI.soon, problem: '', tags: { uk: [], en: [] }, soon: true, short: 'Кейс 3' },
+  // 22.12, Стася: 4-те місце в сітці 2×2 — теж «Скоро» (порожня клітинка — не те)
+  { kind: 'Кейс 4', title: UI.soon, problem: '', tags: { uk: [], en: [] }, soon: true, short: 'Кейс 4' }
 ];
 
-// ── лицьовий бік бейджа: малюю сама сторінка (4 поля; наліпку прибрано 18.12), потім замінимо картинкою з Figma
+// ── лицьовий бік бейджа: малюю сама сторінка (4 поля; наліпку прибрано 18.12). 21.12: Стася НЕ переробляє бейдж у Figma — лишається цей
 async function paintBadge(style) {
-  const B = style === 'a'
-    ? { card: '#EFE3BE', ink: '#171512', line: '#17151299', stickerBg: '#FFE97A', stickerInk: '#1E3BB3', note: 'First Time Writing', noteSize: 40 }
-    : { card: '#B9B35A', ink: '#1C1C14', line: '#1C1C1499', stickerBg: '#F5C842', stickerInk: '#1C1C14', note: 'First Time Writing', noteSize: 40 };   // рукописне — First Time Writing! (18.12)
-  await Promise.all([document.fonts.load(`400 40px "${B.note}"`), document.fonts.load(`700 32px "Fixel Text"`), document.fonts.load(`400 24px "Fixel Text"`), document.fonts.ready]);
-  const [photo, buddy] = await Promise.all([loadImg('img/portrait.jpg'), loadBuddy()]);
+  style = String(style).split('|')[0];   // подія може прийти як «стиль|обведення» — для бейджа важить лише стиль
+  const ink = css('--raw-ink-900');   // проба палітри (21.12): p1–p3 беруть кольори бейджа з CSS (--badge-card, --badge-strap)
+  // 22.12: старі набори А і Б прибрано — кольори бейджа завжди з палітри (CSS): картка — акцент 1, шнурок — #111
+  const B = { card: css('--badge-card'), ink, line: ink + '99', stickerBg: css('--raw-deco'), stickerInk: ink, noteSize: 46, strap: css('--badge-strap') };
+  B.note = '"Retrievse NC", "Note Fallback", cursive';   // рукописне — Retrievse NC (21.12); стрілки й ʼ — з 'Note Fallback', як у CSS
+  await Promise.all([document.fonts.load('400 40px "Retrievse NC"'), document.fonts.load('400 40px "Note Fallback"', '↓ʼ'), document.fonts.load(`700 32px "Fixel Text"`), document.fonts.load(`400 24px "Fixel Text"`), document.fonts.ready]);
+  const [photo, buddy] = await Promise.all([loadImg('img/me.png'), loadBuddy()]);
   const W = 1024, H = 728, mono = '"Fixel Text", system-ui, sans-serif';   // написи бейджа — Fixel (18.12, замість Courier)
 
   const front = document.createElement('canvas'); front.width = W; front.height = H;
@@ -47,32 +67,49 @@ async function paintBadge(style) {
   // фото
   const px = 70, py = 140, pw = 290, ph = 350;
   x.strokeStyle = B.ink; x.lineWidth = 2; x.strokeRect(px - 12, py - 12, pw + 24, ph + 24);
-  if (photo) { const s = Math.min(photo.width / pw, photo.height / ph); x.drawImage(photo, (photo.width - pw * s) / 2, (photo.height - ph * s) * .2, pw * s, ph * s, px, py, pw, ph); }
+  if (photo) { const s = Math.min(photo.width / pw, photo.height / ph); x.drawImage(photo, (photo.width - pw * s) * .3, (photo.height - ph * s) * .2,   /* 22.12: нове фото me.png — обличчя лівіше центру, кадр зсунуто ліворуч (.3 замість .5) */ pw * s, ph * s, px, py, pw, ph); }
   // заголовок
-  x.fillStyle = B.ink; x.font = `bold 62px ${mono}`; x.fillText('ПОСВІДЧЕННЯ', 400, 150);
-  // поля
-  const fields = [['Ім\'я', 'СТАСЯ АНТОЧ'], ['Посада', 'ПРОДУКТОВА ДИЗАЙНЕРКА'], ['', 'B2C · МОБІЛКА'], ['Статус', 'ВІДКРИТА ДО РОБОТИ']];
+  // «ПОСВІДЧЕННЯ» — Fixel Text Bold (21.12: Display пробували, Стася: «дисплеєм я б не робила»)
+  const en = lang() === 'en';   // 22.12: бейдж теж двомовний (🟡 бейдж ще опрацюємо окремо)
+  x.fillStyle = B.ink; x.font = `bold 62px ${mono}`; x.fillText(en ? 'ID CARD' : 'ПОСВІДЧЕННЯ', 400, 150);
+  // Бейдж — декоративний, його розміри поза шкалою кита (21.12). Картка 1024 px показується шириною 402 (× 0,39).
+  // Значення — 500, капсом (21.12): 400 «сіріло» — штрих ≈ 1 px розмивається при зменшенні; 700 — «забагато болда». Variable Fixel на ширині Text (75% = condensed)
+  const vw = 500;
+  await document.fonts.load(`${vw} 32px "Fixel V"`, 'СТАСЯ АНТОЧ');
+  // поля (22.12): посаду прибрано — вона вже в дисплеї хіро. Статус: пошук із січня–лютого 2027. Пасхалку «Попередній відділ: бухгалтерія» не ставимо
+  const fields = en
+    ? [['Name', 'STACY ANTOCH'], ['Specialization', 'B2C · MOBILE'], ['Status', 'OPEN TO WORK']]
+    : [['Ім\'я', 'СТАСЯ АНТОЧ'], ['Спеціалізація', 'B2C · МОБІЛКА'], ['Статус', 'ВІДКРИТА ДО РОБОТИ']];
+  // Підписи — 28 px ≈ 11 px на екрані (21.12, Стася: 9 не читається, 13 — замала різниця зі значеннями 13).
+  // 22.12: полів 3 замість 4 → рядок 100 (було 88): 190 + 3 × 100 = 490 = низ фото, блок рівний з фото
+  const L = { size: 28, rowH: 100, lbl: 36, val: 80, dot: 70 };
   let y = 190; x.lineWidth = 2;
   fields.forEach(([label, value], i) => {
-    const rowH = label ? 82 : 52;
-    if (label) { x.strokeRect(400, y, 560, rowH + (fields[i + 1] && !fields[i + 1][0] ? 52 : 0)); x.font = `24px ${mono}`; x.fillText(label, 418, y + 30); }
-    x.font = `bold 32px ${mono}`;
-    if (i === 3) { x.fillStyle = '#2E9B63'; x.beginPath(); x.arc(428, y + 62, 9, 0, 7); x.fill(); x.fillStyle = B.ink; x.fillText(value, 448, y + 72); }
-    else x.fillText(value, 418, y + (label ? 68 : 36));
+    const rowH = label ? L.rowH : 52;
+    if (label) { x.strokeRect(400, y, 560, rowH + (fields[i + 1] && !fields[i + 1][0] ? 52 : 0)); x.font = `${L.size}px ${mono}`; x.fillText(label, 418, y + L.lbl); }
+    x.font = `${vw} 32px "Fixel V", ${mono}`; x.fontStretch = 'condensed';   // значення — капсом, без жирного (21.12, Стася: «забагато болда»)
+    if (i === fields.length - 1) { x.fillStyle = '#2E9B63'; x.beginPath(); x.arc(428, y + L.dot, 9, 0, 7); x.fill(); x.fillStyle = B.ink; x.fillText(value, 448, y + L.val); }
+    else x.fillText(value, 418, y + (label ? L.val : 36));
     y += rowH;
   });
   // наліпку «дозволено: меми в презентаціях» прибрано (18.12, Стася)
   // «потягни мене ↓» — тепер на самому бейджі, у порожньому низу картки (18.12: «зараз не зрозуміло, до чого він»).
-  // 51 px на картці 1024 = 20 px на екрані (картка показується шириною 402 px: 51 × 402 / 1024 ≈ 20) — рукописне 20 з кита
-  x.save(); x.translate(W - 110, H - 110); x.rotate(-0.07); x.font = `400 51px "${B.note}"`; x.textAlign = "right"; x.fillStyle = B.stickerInk; x.fillText("потягни мене ↓", 0, 0); x.restore();
+  // 41 px на картці 1024 = 16 px на екрані (картка показується шириною 402 px: 41 × 402 / 1024 ≈ 16) — рукописне 16 (21.12, було 20)
+  x.save(); x.translate(W - 110, H - 110); x.rotate(-0.07); x.font = `400 46px ${B.note}`; x.textAlign = "right"; const pull = en ? 'pull me ↓' : 'потягни мене ↓'; x.fillStyle = x.strokeStyle = css('--text-muted'); x.lineWidth = 1.4; x.lineJoin = 'round';   /* 22.12: рукописне 18 на екрані (46 × 402 / 1024). Стася: сірий без штриха — «блідо», темний зі штрихом — «кричить» → середина: сірий #5E5E5E + штрих 1,4 */ x.strokeText(pull, 0, 0); x.fillText(pull, 0, 0);
+  // ПРОБА 21.12 «Обведення»: рожева хвиля під «потягни мене» (як Стася підкреслила на скріні); на полотні — без анімації
+  if (root.dataset.marks && root.dataset.marks !== 'off') {
+    const w = x.measureText(pull).width; x.strokeStyle = css('--mark-color'); x.lineWidth = 7; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(-w, 16); x.bezierCurveTo(-w * .82, 6, -w * .66, 24, -w * .49, 14); x.bezierCurveTo(-w * .33, 6, -w * .18, 22, -w * .02, 10); x.stroke();
+  }
+  x.restore();
 
   // зворот: міні-Стася
   const back = document.createElement('canvas'); back.width = W; back.height = H;
   const b = back.getContext('2d'); b.fillStyle = B.card; b.fillRect(0, 0, W, H);
   b.setLineDash([18, 12]); b.lineWidth = 3; b.strokeStyle = B.line; b.beginPath(); b.roundRect(30, 30, W - 60, H - 60, 40); b.stroke(); b.setLineDash([]);
   if (buddy) { b.imageSmoothingEnabled = false; const s = 420 / buddy.height; b.drawImage(buddy, (W - buddy.width * s) / 2, 150, buddy.width * s, 420); }
-  b.fillStyle = B.ink; b.font = `400 ${B.noteSize}px "${B.note}"`; b.textAlign = 'center'; b.fillText('о, ти мене перевернула', W / 2, 640);
-  return { front: front.toDataURL('image/png'), back: back.toDataURL('image/png'), strap: style === 'a' ? '#1E3BB3' : '#55620F' };
+  b.fillStyle = b.strokeStyle = css('--text-muted'); b.lineWidth = 1.4; b.lineJoin = 'round'; b.font = `400 ${B.noteSize}px ${B.note}`;   /* зворот — теж 18, темним і з тим самим штрихом */ b.textAlign = 'center'; { const t = en ? 'oh, you flipped me' : 'о, ти мене перевернула'; b.strokeText(t, W / 2, 640); b.fillText(t, W / 2, 640); }
+  return { front: front.toDataURL('image/png'), back: back.toDataURL('image/png'), strap: B.strap, card: B.card };
 }
 
 // піксельний персонаж: прибираю чорне тло, обрізаю
@@ -124,8 +161,8 @@ function badgeLayer() {
   addEventListener('pointercancel', () => { dragging = false; const c = gl(); if (c) c.style.pointerEvents = 'none'; }, { passive: true });
 }
 
-// ── курсор: маленьке прозоре коло (Magic UI Pointer). Над картинками з лупою коло ховається, і з'являється лупа.
-const LENS_AREA = '.focus-lens, [data-lens], .pocket__box, .letters .env';   // тут коло ховається (лупа або пігулка «Читати кейс»)
+// ── зони, де курсор ховається (там лупа або пігулка «Читати кейс»)
+const LENS_AREA = '.focus-lens, [data-lens], .pocket__box, .g-card';   // 22.12: конверти → картки гірлянди   // тут коло ховається (лупа або пігулка «Читати кейс»)
 
 // ── розмір шару й картки: шар від верху сторінки до кінця першого екрана + запас 240 px
 const CARD_TOP_MIN = 168;   // щонайменше: шапка (низ 72) → бейдж: 96
@@ -146,84 +183,69 @@ function badgeFrame() {
 }
 
 async function main() {
-  const [{ default: Lanyard }, { Iphone16Pro }, { Pointer }] = await Promise.all([
+  const [{ default: Lanyard }] = await Promise.all([   // 22.12: мокап iPhone (Lightswind) був лише для «Sticky» — прибрано
     loadComponent('_lib/Lanyard.jsx', s => s.replace('alpha: true,', 'alpha: true, preserveDrawingBuffer: true,')
       // ЗМІНА: фото на бейджі блимало (тіло картки проступало крізь лице): камера ближня межа 0.1 → 1, лице над тілом 0.0006 → 0.002
       .replace('new THREE.PerspectiveCamera(FOV, 1, 0.1, 200)', 'new THREE.PerspectiveCamera(FOV, 1, 1, 200)')
       .replaceAll('THICKNESS / 2 + BEVEL + 0.0006', 'THICKNESS / 2 + BEVEL + 0.002')
-      .replace('const anchorY = viewHeight / 2 + 0.2;', 'const anchorY = viewHeight / 2 - (globalThis.LANYARD_TOP_PX || 0) / view.height * viewHeight;')),   // ЗМІНА: шнурок кріпиться не над полотном, а на висоті пігулки меню
-    loadComponent('_lib/iphone16-pro.tsx'),
-    loadComponent('_lib/pointer.tsx', s => s.replace('containerRef.current?.parentElement', 'document.body').replace(/import\s*\{\s*cn\s*\}\s*from\s*["']@\/lib\/utils["']/, 'const cn = (...a) => a.filter(Boolean).join(" ")'))
+      .replace('const anchorY = viewHeight / 2 + 0.2;', 'const anchorY = viewHeight / 2 - (globalThis.LANYARD_TOP_PX || 0) / view.height * viewHeight;'))   // ЗМІНА: шнурок кріпиться не над полотном, а на висоті пігулки меню
   ]);
 
-  const phone = (src, key) => src
-    ? h('div', { className: 'phone', key }, h(Iphone16Pro, { src, finish: 'natural', showStatusBar: false, showHomeIndicator: false }))   // мокап Lightswind iPhone 16 Pro
-    : h('div', { className: 'phone ph t-caption', key, style: { aspectRatio: '433/882', position: 'static' } }, 'тут новий пейвол');
 
   function App() {
     const [style, setStyle] = useState(root.dataset.style);
     const [badge, setBadge] = useState(null);
     const [frame, setFrame] = useState(badgeFrame);
     useEffect(() => { const on = e => setStyle(e.detail); addEventListener('style', on); return () => removeEventListener('style', on); }, []);
+    useEffect(() => { const on = e => setStyle(s => String(s).split('|')[0] + '|' + e.detail); addEventListener('lang', on); return () => removeEventListener('lang', on); }, []);   // 22.12: інша мова → бейдж перемальовується
     useEffect(() => { let t; const on = () => { clearTimeout(t); t = setTimeout(() => setFrame(badgeFrame()), 150); }; addEventListener('resize', on); return () => removeEventListener('resize', on); }, []);
     useEffect(() => { paintBadge(style).then(setBadge); }, [style]);
-    return badge && h(Lanyard, { frontImage: badge.front, backImage: badge.back, cardColor: style === 'a' ? '#EFE3BE' : '#B9B35A',
+    return badge && h(Lanyard, { key: badge.strap, frontImage: badge.front, backImage: badge.back, cardColor: badge.card,
       orientation: 'landscape', finish: 'matte', strapColor: badge.strap, metal: 'silver', size: frame.size, strapLength: frame.strapLength, breeze: 0.3, cornerRadius: 0.35 });
   }
   createRoot($('#badge').appendChild(document.createElement('div'))).render(h(App));
   $('#badge').lastChild.style.cssText = 'position:absolute;inset:0';
   badgeLayer();
 
-  if (matchMedia('(pointer: fine)').matches) {   // на телефоні курсора нема
-    root.classList.add('blob');
-    function Cursor() {
-      const [over, setOver] = useState(false);
-      useEffect(() => { const on = e => setOver(!!e.target.closest?.(LENS_AREA)); addEventListener('pointerover', on); return () => removeEventListener('pointerover', on); }, []);
-      return h(Pointer, { style: { x: '-50%', y: '-50%', zIndex: 200 }, animate: { scale: over ? 3 : 1, opacity: over ? 0 : 1 }, transition: { duration: .2 } }, h('div', { className: 'dot' }));
-    }
-    const layer = document.body.appendChild(document.createElement('div')); layer.className = 'cursor-layer';
-    createRoot(layer).render(h(Cursor));
-  }
+  // 22.12: старий кружечок (Magic UI Pointer) прибрано — Стасі не подобався; курсори тепер з Cursor Lab (унизу файлу)
+  if (matchMedia('(pointer: fine)').matches) root.classList.add('blob');   // на телефоні курсора нема
 
   // ── кейси: КИШЕНЯ — основний варіант (17.12). Папка — рамка й фон; на наведенні телефон виростає, теги вилітають
-  const SPOTS = [['-520px', '-215px', '20deg'], ['-595px', '-140px', '-5deg'], ['505px', '-185px', '-14deg'], ['540px', '-100px', '11deg'], ['-565px', '-68px', '6deg']];
-  $('#pocket-wrap').innerHTML = CASES.map((c, i) => {
-    const shot = c.pocketShot || (c.shots && c.shots[0]);
-    const tags = c.soon ? ['ще обираємо'] : [c.kind.split(' · ')[1][0].toUpperCase() + c.kind.split(' · ')[1].slice(1), ...c.tags];
-    return `<a class="pocket" href="#case-${i + 1}">
-      <div class="pocket__box">
-        ${tags.slice(0, 5).map((t, j) => `<span class="sticker" style="--x:calc(-50% + ${SPOTS[j][0]});--rx:calc(-50% + ${parseInt(SPOTS[j][0]) * 0.62}px);--ry:${[-6, -22, -14, 4, 10][j]}px;--y:${SPOTS[j][1]};--r:${SPOTS[j][2]}">${t}</span>`).join('')}
-        <div class="pocket__back"></div>
-        ${shot ? `<div class="pocket__phone${c.framed ? ' pocket__phone--bare' : ''}"><img src="${shot}" alt=""></div>` : '<div class="pocket__phone pocket__phone--ph t-caption">тут скрін</div>'}
-        <div class="pocket__front"></div>
-      </div>
-      <h3 class="pocket__title t-h2">${c.title}</h3>
-      <p class="pocket__tags t-body-sm">${tags.map(t => `<span>${t}</span>`).join('')}</p>
-    </a>`;
-  }).join('');
+  // 22.12: заглушку «Скоро буде» на 4-му місці прибрано — тепер «Скоро» — це сама картка третього кейсу (клас pocket--extra лишився в CSS)
+  // ПРОБА 21.12 «обведення»: рожеві лінії «від руки» навколо ключового слова назви (як у Fixel: векторна лінія, малюється, коли доїжджає до екрана).
+  // Обводка поки схематична, акценти Стася ще вирішує. Кожна позначка має овал і риску; яку показати — вирішує перемикач «Обведення»
+  const markSvg = '<svg class="m-oval" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M80 5C62 0 22 1 9 11C-3 21 9 35 45 37C80 39 99 31 97 19C95 8 72 2 38 6"/></svg>'
+    + '<svg class="m-under" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2 8C18 4 34 10 51 6C67 3 82 9 98 4"/></svg>';
+  const mark = c => { const title = tr(c.title), m = tr(c.mark); return m ? title.replace(m, `<span class="mark mark--oval">${m}${markSvg}</span>`) : title; };   // 21.12: у кейсах поки всюди овал
+  const markIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('drawn'); markIO.unobserve(e.target); } }), { rootMargin: '0px 0px -30% 0px' });
   const pill = $('#pill');
-  document.querySelectorAll('.pocket__box').forEach(b => {
-    b.addEventListener("pointerenter", () => { pill.textContent = "Читати кейс →"; });   // та сама пігулка і на листах, там інший текст
-    b.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; pill.classList.add('on'); });
-    b.addEventListener('pointerleave', () => pill.classList.remove('on'));
-  });
+  const renderPockets = () => {
+    $('#pocket-wrap').innerHTML = CASES.map((c, i) => {
+      const shot = c.pocketShot || (c.shots && c.shots[0]);
+      const tags = tr(c.tags);
+      return `<a class="pocket" href="${c.soon ? '#cases' : `#case-${i + 1}`}">
+        <div class="pocket__box"${c.soon ? ` data-pill="${tr(UI.soon)}"` : ''}>
+          <div class="pocket__back"></div>
+          ${shot ? `<div class="pocket__phone${c.framed ? ' pocket__phone--bare' : ''}"><img src="${shot}" alt=""></div>` : `<div class="pocket__phone pocket__phone--ph t-caption"></div>`}
+          <div class="pocket__front"></div>
+        </div>
+        <h3 class="pocket__title t-h3">${mark(c)}</h3>
+        ${tags.length ? `<p class="pocket__tags t-body-sm">${tags.map(t => `<span>${t}</span>`).join('')}</p>` : ''}
+      </a>`;
+    }).join('');
+    // обведення малюється, коли кишеня доїжджає до 70% висоти екрана (один раз); після зміни мови — одразу, якщо кишеня вже вище цієї лінії
+    document.querySelectorAll('.pocket .mark').forEach(m => m.getBoundingClientRect().top < innerHeight * .7 ? m.classList.add('drawn') : markIO.observe(m));
+    document.querySelectorAll('.pocket__box').forEach(b => {
+      b.addEventListener("pointerenter", () => { pill.textContent = b.dataset.pill || tr(UI.readCase); });   // та сама пігулка і на листах, там інший текст
+      b.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; pill.classList.add('on'); });
+      b.addEventListener('pointerleave', () => pill.classList.remove('on'));
+    });
+  };
+  renderPockets(); window.tieShort?.($('#pocket-wrap'));   // 22.12: короткі слова не висять у кінці рядка
+  // на хіро (формула) тло стоїть на місці, до 70% екрана не доїде — малюю через 1 с після відкриття
+  setTimeout(() => document.querySelectorAll('.formula .mark').forEach(m => m.classList.add('drawn')), 1000);
 
-  // ── кейси: sticky (запасний, 17.12). Текст зліва стоїть, перемикається, коли справа доходить нова обкладинка
-  $('#st-txt').innerHTML = CASES.map((c, i) => `<article data-i="${i}">
-    <div class="dots">${CASES.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
-    <p class="t-caption muted">${c.kind}</p>
-    <h3 class="t-h3">${c.title}</h3>
-    <p class="case__problem t-body-sm">${c.problem}</p>
-    ${c.fact ? `<p class="case__fact"><span class="t-fact">${c.fact}</span><small>${c.factNote}</small></p>` : ''}
-    ${c.tags.length ? `<div class="tags t-caption">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
-    ${c.soon ? '' : `<a class="case__more t-button" href="#case-${i + 1}">Читати кейс →</a>`}</article>`).join('');
-  createRoot($('#st-cov')).render(h(React.Fragment, null, CASES.map((c, i) => h('div', { className: 'cov', 'data-i': i, 'data-lens': '', key: i, style: { background: c.bg || 'var(--bg-sunken)' } },
-    c.soon ? h('div', { className: 'ph t-caption', style: { width: '60%', aspectRatio: '4/3' } }, 'тут буде обкладинка') : c.shots.map(phone)))));
-  const stArts = [...$('#st-txt').children], stShow = i => stArts.forEach(a => a.classList.toggle('on', +a.dataset.i === i));
-  stShow(0);
-  const stIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) stShow(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' });
-  const stWatch = () => { const els = $('#st-cov').querySelectorAll('.cov'); if (els.length) els.forEach(el => stIO.observe(el)); else setTimeout(stWatch, 100); };   // чекаю, поки React намалює обкладинки
-  stWatch();
+  addEventListener("lang", renderPockets);   // 22.12: запасний варіант кейсів «Sticky» прибрано (Стася) — лише кишені 2×2
 
   $('#load').textContent = '';
 }
@@ -231,27 +253,21 @@ async function main() {
 // ── про мене: заглушка дошки FigJam. Розкладку потім заберемо з Figma (x, y, нахил)
 (function board() {
   const box = $('#board'), cv = $('#board-canvas'); if (!box) return;
+  // 22.12: окремого тексту «Про мене» нема — факти йдуть підписами до фото (рішення Стасі). 🟡 чернетки підписів: напрямок ок, Стася ще підкрутить.
+  // Стікери з думками прибрано: їхні тексти не з цього списку. Підпис у кілька рядків → нижній ряд фото опущено на 60–90 px
   const PHOTOS = [   // x, y — від лівого верхнього кута дошки 1800×1100; r — нахил
-    { x: 790, y: 380, r: -3, t: 'кава, Тбілісі' },
-    { x: 480, y: 300, r: 4, t: 'за Дюною' },
-    { x: 1100, y: 330, r: 2, t: 'сноуборд' },
-    { x: 620, y: 650, r: -5, t: 'дитячий малюнок' },
-    { x: 960, y: 690, r: 5, t: 'робочий стіл' },
-    { x: 1350, y: 620, r: -2, t: 'тут фото' },
-    { x: 230, y: 560, r: 3, t: 'тут фото' },
+    { x: 480, y: 300, r: 4, ph: { uk: 'музика', en: 'music' }, t: { uk: 'Чим ближче дедлайн, тим важчий рок', en: 'The closer the deadline, the heavier the rock' } },
+    { x: 790, y: 380, r: -3, ph: { uk: 'кава, Тбілісі', en: 'coffee, Tbilisi' }, t: { uk: 'Я наполовину складаюсь з кави', en: 'I’m half made of coffee' } },
+    { x: 1100, y: 330, r: 2, ph: { uk: 'сноуборд', en: 'snowboard' }, t: { uk: 'Коли чогось боюсь, роблю це наляканою', en: 'When I’m scared of something, I do it scared' } },
+    { x: 620, y: 720, r: -5, ph: { uk: 'Гоґвортс', en: 'Hogwarts' }, t: { uk: 'Маю в щоденнику зауваження, що читала Гаррі Поттера на уроках', en: 'I have a note in my school diary for reading Harry Potter in class' } },
+    { x: 960, y: 770, r: 5, ph: { uk: 'Дюна', en: 'Dune' }, t: { uk: '«Непереможна імператриця Дюни» © чоловік', en: '“The invincible Empress of Dune” © my husband' } },
   ];
-  // стікери: лише справжнє з «про мене.md»; тексти — чернетка, перепише Стася. Кольори тимчасові (FigJam-подібні)
-  const NOTES = [
-    { x: 40, y: 260, r: -3, c: '#FFE58A', t: 'Граю в Дюну заради процесу. З ШІ — десь 50/50' },
-    { x: 300, y: 840, r: 3, c: '#CDBDFF', t: 'Найсмачніша кава — з вершками, вдома з мамою' },
-    { x: 1250, y: 880, r: -2, c: '#BFE8C6', t: 'Linkin Park досі в плейлисті' },
-  ];
-  const REACTS = [{ x: 760, y: 340, r: -8, e: '👍' }, { x: 1070, y: 650, r: 6, e: '❤️' }, { x: 585, y: 600, r: -4, e: '<b>+1</b>' }, { x: 1330, y: 575, r: 10, e: '⭐' }];
-  cv.innerHTML =
-    `<span class="board__label t-body-sm" style="left:480px;top:200px">Поза роботою</span>` +
-    PHOTOS.map(p => `<figure class="board__pol" style="left:${p.x}px;top:${p.y}px;--r:${p.r}deg"><span class="board__pin"></span><div class="ph t-caption">тут фото</div><figcaption class="t-caption">${p.t}</figcaption></figure>`).join('') +
-    NOTES.map(n => `<div class="board__note t-body-sm" style="left:${n.x}px;top:${n.y}px;--r:${n.r}deg;--c:${n.c}"><span>${n.t}</span><small class="t-caption">Stacy Antoci</small></div>`).join('') +
-    REACTS.map(s => `<span class="board__react" style="left:${s.x}px;top:${s.y}px;--r:${s.r}deg" aria-hidden="true">${s.e}</span>`).join('');
+  const REACTS = [{ x: 760, y: 340, r: -8, e: '👍' }, { x: 1150, y: 730, r: 6, e: '❤️' }, { x: 585, y: 670, r: -4, e: '<b>+1</b>' }, { x: 1300, y: 300, r: 10, e: '⭐' }];
+  const render = () => { cv.innerHTML =
+    `<span class="board__label t-body-sm" style="left:480px;top:200px">${tr({ uk: 'Поза роботою', en: 'Off work' })}</span>` +
+    PHOTOS.map(p => `<figure class="board__pol" style="left:${p.x}px;top:${p.y}px;--r:${p.r}deg"><span class="board__pin"></span><div class="ph t-caption">${tr({ uk: 'тут фото', en: 'photo' })}: ${tr(p.ph)}</div><figcaption class="t-caption">${tr(p.t)}</figcaption></figure>`).join('') +
+    REACTS.map(s => `<span class="board__react" style="left:${s.x}px;top:${s.y}px;--r:${s.r}deg" aria-hidden="true">${s.e}</span>`).join(''); };
+  render(); window.tieShort?.(cv); addEventListener('lang', render);
   let x = 0, y = 0, vx = 0, vy = 0, drag = null, raf = 0;
   const W = 1800, H = 1100;
   const clamp = () => { x = Math.min(0, Math.max(box.clientWidth - W, x)); y = Math.min(0, Math.max(box.clientHeight - H, y)); };
@@ -270,35 +286,75 @@ async function main() {
   center();
 })();
 
-// ── відгуки-листи: розкладка зигзагом + відкриття під час гортання (А з проби _proba-lysty)
-// кожен лист піднімається на висоту свого тексту (--lift); конверт стоїть так, щоб його лист не зачепив конверт над ним
-// на тому самому боці, і щонайменше на 40 нижче низу попереднього (відкриваються по одному)
-(function letters() {
-  const box = $('.letters'); if (!box) return;
-  const envs = [...box.querySelectorAll(".env")], GAP = 40;   // 40 — з кита
-  const layout = () => {
-    const one = innerWidth < 720, tops = [], bottoms = [];
-    envs.forEach((e, i) => {
-      const h = e.offsetHeight, lift = e.querySelector('blockquote').offsetHeight + 20 + 28;   // текст + відступ зверху + запас над конвертом
-      e.style.setProperty('--lift', lift + 'px');
-      let top = ((one ? bottoms[i - 1] : bottoms[i - 2]) ?? 0) + GAP + lift;
-      if (i > 0) top = Math.max(top, bottoms[i - 1] + GAP);
-      tops[i] = top; bottoms[i] = top + h; e.style.top = top + 'px';
-    });
-    box.style.height = Math.max(...bottoms) + "px";
+// ── відгуки: ГІРЛЯНДА (рішення 22.12, замість конвертів). Мотузка — ланцюжок точок (Verlet, як у CodePen): кожна точка «летить» далі з тією ж швидкістю,
+// гравітація тягне вниз, сусідні точки тримаються на однаковій відстані з запасом 3,5 % — тому мотузка провисає. Точки, на яких висять картки, важчі.
+// Мишка зачіпає мотузку м'яко (Стася: перша версія «занадто різко»). Вужче 1024 px: та сама гірлянда гортається вбік
+(function garland() {
+  const box = $('#garland'); if (!box) return;
+  const cards = [...box.querySelectorAll('.g-card')], pill = $('#pill'), G = .35, K = .975;
+  const HEART = '<svg viewBox="0 0 30 28"><path d="M15 27C5 19 1 14 1 8.5 1 4.4 4.2 1 8 1c3 0 5.4 1.8 7 4.5C16.6 2.8 19 1 22 1c3.8 0 7 3.4 7 7.5C29 14 25 19 15 27z" fill="var(--a1)" stroke="var(--a1-strong)" stroke-width="1.5"/></svg>';
+  box.querySelectorAll('.g-pin').forEach(p => p.innerHTML = HEART);   // сердечко на прищепці, як у пробі
+  const bow = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s} 1)" fill="none" stroke="var(--string)" stroke-width="1.5" stroke-linecap="round"><path d="M0 0 C-10 -12 -22 -4 -12 2 C-6 5 -2 2 0 0"/><path d="M0 0 C-4 10 -10 20 -14 26"/><path d="M0 0 C-1 12 -2 20 -6 30"/></g>`;
+  let ropes = [];
+  // 22.12, Стася: на вузьких екранах — та сама одна гірлянда, що «охайно гортається» вбік (не 3 ряди). Стрічка (track) ширша за екран:
+  // поля 40 · картка · 40 · картка · 40 · картка · 40; під час гортання прив'язується до центру картки (scroll-snap)
+  const track = box.querySelector('.garland__track'), svg = track.querySelector('.garland__rope'), GAP = 40;
+  const build = () => {
+    const narrow = innerWidth < 1024, wrapW = box.clientWidth;
+    const cw = narrow ? Math.min(300, Math.round(innerWidth * .78)) : Math.min(300, Math.round(wrapW * .27));
+    box.style.setProperty('--card-w', cw + 'px');
+    const W = narrow ? GAP * 4 + cw * 3 : wrapW;
+    track.style.width = narrow ? W + 'px' : '';
+    track.style.height = Math.max(...cards.map(c => c.offsetHeight)) + 240 + 'px';   // висота — під найвищу картку + провис мотузки
+    const FR = narrow ? cards.map((_, i) => (GAP + cw / 2 + i * (cw + GAP)) / W) : [.17, .5, .83];   // широкий екран: підвіс на 17 · 50 · 83 %
+    track.querySelectorAll('.g-snap').forEach(s => s.remove());
+    if (narrow) FR.forEach(v => { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = v * W + 'px'; track.appendChild(s); });
+    const N = 41, ax = W * .02, bx = W * .98, ay = 36;
+    const at = FR.map(v => Math.round((N - 1) * v));
+    const pts = Array.from({ length: N }, (_, i) => { const x = ax + (bx - ax) * i / (N - 1); return { x, y: ay, px: x, py: ay, pin: i === 0 || i === N - 1 }; });
+    svg.querySelector('.bows').innerHTML = bow(ax, ay, 1) + bow(bx, ay, -1);
+    ropes = [{ host: track, path: svg.querySelector('.rope'), own: cards, at, pts, N, seg: (bx - ax) / (N - 1) * 1.035, mouse: null }];
   };
-  layout(); addEventListener('resize', layout); document.fonts?.ready.then(layout); document.fonts?.addEventListener('loadingdone', layout);   // шрифт листа довантажився — висоти інші
-  // відкривається, коли верх конверта доїжджає до 55% висоти екрана; гортаєш назад — закривається
-  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) x.target.classList.add('open'); else if (x.boundingClientRect.top > 0) x.target.classList.remove('open'); }), { rootMargin: '0px 0px -45% 0px' });
-  envs.forEach(e => io.observe(e));
-  // клік / тап / Enter на конверті → рекомендації в LinkedIn (нова вкладка); на наведенні курсор стає пігулкою «Читати в LinkedIn ↗», як «Читати кейс» на кишенях (18.12)
-  const url = box.dataset.href, pill = $("#pill");
-  envs.forEach(e => {
-    e.addEventListener("click", () => window.open(url, "_blank", "noopener"));
-    e.addEventListener("keydown", k => { if (k.key === "Enter") window.open(url, "_blank", "noopener"); });
-    e.addEventListener("pointerenter", () => { pill.textContent = "Читати в LinkedIn ↗"; });
-    e.addEventListener("pointermove", p => { if (p.pointerType === "touch") return; pill.style.left = p.clientX + "px"; pill.style.top = p.clientY + "px"; pill.classList.add("on"); });
-    e.addEventListener("pointerleave", () => pill.classList.remove("on"));
+  box.addEventListener('pointermove', e => !reduce && ropes.forEach(r => {   // «менше руху» в системі — мишка мотузку не чіпає
+    const b = r.host.getBoundingClientRect(), m = { x: e.clientX - b.left, y: e.clientY - b.top };
+    if (r.mouse) { const dx = Math.max(-6, Math.min(6, m.x - r.mouse.x)), dy = Math.max(-6, Math.min(6, m.y - r.mouse.y));
+      r.pts.forEach(p => { if (p.pin) return; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < 60) { const f = (1 - d / 60) * .14; p.px -= dx * f; p.py -= dy * f; } }); }
+    r.mouse = m;
+  }), { passive: true });
+  box.addEventListener('pointerleave', () => ropes.forEach(r => r.mouse = null));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = () => {
+    ropes.forEach(r => {
+      const { pts, N, at, seg } = r;
+      pts.forEach((p, i) => { if (p.pin) return; const vx = (p.x - p.px) * K, vy = (p.y - p.py) * K; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * (at.includes(i) ? 4 : 1); });
+      for (let it = 0; it < 14; it++) for (let i = 0; i < N - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, diff = (d - seg) / d * .5;
+        if (!a.pin) { a.x += dx * diff; a.y += dy * diff; } if (!b.pin) { b.x -= dx * diff; b.y -= dy * diff; }
+      }
+      let d = `M${pts[0].x} ${pts[0].y}`; for (let i = 1; i < N - 1; i++) d += ` Q${pts[i].x} ${pts[i].y} ${(pts[i].x + pts[i + 1].x) / 2} ${(pts[i].y + pts[i + 1].y) / 2}`;
+      r.path.setAttribute('d', d + ` L${pts[N - 1].x} ${pts[N - 1].y}`);
+      r.own.forEach((c, j) => { const k = at[j], p = pts[k], a = pts[k - 1], b = pts[k + 1];
+        const tilt = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * .22, swing = Math.max(-8, Math.min(8, (p.x - p.px) * -3));
+        c.style.transform = `translate(${p.x}px,${p.y + 16}px) rotate(${tilt + swing}deg)`; });
+    });
+    requestAnimationFrame(step);
+  };
+  // лапки на фоні (22.12): стоять нерухомо — місце беру один раз, коли мотузка заспокоїлась (≈2 с після збирання)
+  const Q1 = track.querySelector('.g-q1'), Q3 = track.querySelector('.g-q3'); let qt;
+  const placeQuotes = () => { if (!Q1) return; if (!cards[2].style.transform) { qt = setTimeout(placeQuotes, 500); return; }   // листки ще не повісились — чекаю
+    const T = track.getBoundingClientRect(), a = cards[0].getBoundingClientRect(), c = cards[2].getBoundingClientRect();   // обрис листка з нахилом
+    Q1.style.transform = `translate(${Math.round(a.left - T.left - 52)}px,${Math.round(a.top - T.top - 49)}px)`;   // глиф виступає з-за верхнього лівого кута першого
+    Q3.style.transform = `translate(${Math.round(c.right - T.left + 78 - Q3.offsetWidth)}px,${Math.round(c.bottom - T.top + 121 - Q3.offsetHeight)}px)`;   // з-за нижнього правого кута третього
+    Q1.classList.add('on'); Q3.classList.add('on'); };
+  const rebuild = () => { build(); [Q1, Q3].forEach(q => q?.classList.remove('on')); clearTimeout(qt); qt = setTimeout(placeQuotes, reduce ? 50 : 2000); };
+  new IntersectionObserver(es => { if (es[0].isIntersecting) { clearTimeout(qt); qt = setTimeout(placeQuotes, 300); } }).observe(box);   // гірлянда зʼявилась на екрані — уточнюю місце
+  rebuild(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(rebuild, 150); }); addEventListener('lang', () => setTimeout(rebuild, 50));
+  requestAnimationFrame(step);
+  // підказка біля курсора, як на кишенях: «Читати в LinkedIn ↗»
+  cards.forEach(c => {
+    c.addEventListener('pointerenter', () => { pill.textContent = tr(UI.readLinkedIn); });
+    c.addEventListener('pointermove', p => { if (p.pointerType === 'touch') return; pill.style.left = p.clientX + 'px'; pill.style.top = p.clientY + 'px'; pill.classList.add('on'); });
+    c.addEventListener('pointerleave', () => pill.classList.remove('on'));
   });
 })();
 
@@ -343,12 +399,60 @@ async function main() {
 })();
 
 // ── панель проби
-const sync = () => document.querySelectorAll('.probe button').forEach(b => b.setAttribute('aria-pressed', root.dataset[b.dataset.set] === b.dataset.val));
+const sync = () => document.querySelectorAll('.probe button[data-set]').forEach(b => b.setAttribute('aria-pressed', root.dataset[b.dataset.set] === b.dataset.val));
+// 22.12: панель за замовчуванням згорнута; розгорнута — якщо так лишила минулого разу
+try { if (localStorage.getItem('probe-open')) { const p = document.querySelector('.probe'), t = p.querySelector('.probe__toggle'); p.classList.remove('min'); t.setAttribute('aria-expanded', 'true'); t.textContent = 'проба ▾'; } } catch {}
 document.querySelector('.probe').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('probe__toggle')) { const p = b.parentElement, min = !p.classList.toggle('min'); b.setAttribute('aria-expanded', min); b.textContent = min ? 'проба ▾' : 'проба ▴'; try { localStorage.setItem('probe-open', min ? '1' : ''); } catch {} return; }   // 22.12: згорнути / розгорнути панель
   root.dataset[b.dataset.set] = b.dataset.val; sync();
-  if (b.dataset.set === 'style') dispatchEvent(new CustomEvent('style', { detail: b.dataset.val }));
+  if (b.dataset.set === 'style' || b.dataset.set === 'marks') dispatchEvent(new CustomEvent('style', { detail: root.dataset.style + '|' + root.dataset.marks }));   // бейдж перемальовується й від «Обведення» (риска під «потягни мене»)
   dispatchEvent(new Event('resize'));
 });
 sync();
 main().catch(err => { $('#load').textContent = 'помилка: ' + err.message; console.error(err); });
+
+// ── КУРСОРИ (рішення 22.12): Sticker Arrow — з Cursor Lab (github.com/oleksand4rux-del/cursor-lab).
+// MIT License, Copyright (c) 2026 Oleksandr Yeromin. Перенесено з їхніх звичайних JS-фрагментів, параметри — їхні типові.
+// Кольори змінено під світле тло (у бібліотеці білі, на темному). На живому сайті — покласти текст ліцензії MIT поруч із кодом.
+// Над кишенями й листами курсор ховається, як і зараз (там пігулка). Лише мишка
+(function cursors() {
+  if (!matchMedia('(pointer: fine)').matches) return;
+  const INK = '17,17,17', lerp = (a, b, n) => a + (b - a) * n;
+  let mx = -100, my = -100, over = false, hot = false, cur = null, raf = 0;
+  const trail = [];
+  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; trail.push({ x: mx, y: my, t: performance.now() }); if (trail.length > 6) trail.shift(); }, { passive: true });
+  addEventListener('pointerover', e => { over = !!e.target.closest?.(LENS_AREA); hot = !!e.target.closest?.('a, button, [tabindex]'); });
+  addEventListener('pointerdown', e => cur?.down?.(e));
+  const el = (css, html = '') => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;will-change:transform;z-index:205;' + css; d.innerHTML = html; document.body.appendChild(d); return d; };
+
+  // курсор-картинка: правило cursor:url() для всієї сторінки. Над кишенями й листами: hover — інша картинка (стрілка лишається, поруч наліпка-підпис);
+  // без hover — курсор ховається (там пігулка), як і решта
+  const drawn = (inner, hx, hy, hover = null) => {
+    const url = s => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${s}</svg>`).replace(/'/g, '%27')}") ${hx} ${hy}, auto`;
+    const st = document.createElement('style');
+    st.textContent = `html.blob,html.blob *{cursor:${url(inner)}!important} html.blob :is(${LENS_AREA}),html.blob :is(${LENS_AREA}) *{cursor:${hover ? url(hover) : 'none'}!important}`;
+    document.head.appendChild(st);
+    return { tick() {}, destroy() { st.remove(); } };
+  };
+  const KINDS = {
+    // 22.12: обрано Sticker Arrow (Figma, Love Arrow, Dot & Ring, Liquid Glass, сніжинку прибрано). Вкладка «Design» Cursor Lab, MIT: картинка-курсор SVG 32×32, її малює система.
+    // На кейсах і листах стрілка лишається, контур стає кольором дії (з палітри), поруч — біла наліпка-підпис
+    sticker() {
+      const P = '<path d="M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z"/>', g = (fill, stroke, w, x = '') => `<g fill="${fill}" stroke="${stroke}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${x}>${P}</g>`;
+      // 22.12, Стася: контур і тінь — наш нейтральний #111 (в оригіналі коричневий #2b1d10); на кейсах і листах контур стає кольором дії, як і наліпка-підпис
+      const art = ink => g('rgba(17,17,17,.24)', 'rgba(17,17,17,.24)', 5.4, ' transform="translate(.7 1.4)"') + g('#ffffff', '#ffffff', 5.4) + g('#ffffff', ink, 1.7);
+      return drawn(art('#111111'), 7, 5, art(css('--raw-accent')));
+    },
+  };
+  function set(kind) {
+    cancelAnimationFrame(raf); cur?.destroy(); cur = null;
+    if (!KINDS[kind]) return;
+    cur = KINDS[kind]();
+    const loop = t => { cur.tick(t); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+  }
+  new MutationObserver(() => set(root.dataset.cursor)).observe(root, { attributes: true, attributeFilter: ['data-cursor'] });
+  addEventListener('style', () => requestAnimationFrame(() => set(root.dataset.cursor)));   // 22.12: інша палітра — курсор бере нові кольори
+  set(root.dataset.cursor);
+})();
+
