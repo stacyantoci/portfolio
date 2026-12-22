@@ -5,6 +5,8 @@
 export const languages = { en: 'EN', uk: 'UA' } as const;
 export type Lang = keyof typeof languages;
 export const defaultLang: Lang = 'en';
+/** Home sections that the header menu links to. */
+export type Section = 'cases' | 'about' | 'contact';
 
 export const ui = {
   en: {
@@ -14,6 +16,11 @@ export const ui = {
     'nav.about': 'About',
     'nav.contact': 'Contact',
     'nav.cv': 'CV',
+    'nav.home': 'Stacy Antoci, home page',
+    'nav.sections': 'Sections',
+    'nav.menu': 'Menu',
+    'nav.otherLang': 'Українською',
+    'nav.switchLang': 'Українська версія',
     'hero.title': 'I’m Stacy Antoci, a product designer. I find where a product loses people and fix it together with the team.',
     'hero.text': 'Subscription mobile apps: onboarding, analytics, flow audits, design systems.',
     'hero.cta': 'View cases',
@@ -42,6 +49,7 @@ export const ui = {
     '404.text': 'This page doesn’t exist. The link may be out of date.',
     '404.cta': 'Go to the home page',
     'footer.rights': 'All rights reserved.',
+    'footer.contacts': 'Contacts',
   },
   uk: {
     'meta.title': 'Stacy Antoci — продуктова дизайнерка',
@@ -50,6 +58,11 @@ export const ui = {
     'nav.about': 'Про мене',
     'nav.contact': 'Контакти',
     'nav.cv': 'CV',
+    'nav.home': 'Стася Анточ, на головну',
+    'nav.sections': 'Розділи',
+    'nav.menu': 'Меню',
+    'nav.otherLang': 'English',
+    'nav.switchLang': 'English version',
     'hero.title': 'Я Стася Анточ, продуктова дизайнерка. Шукаю, де продукт втрачає людей, і виправляю це разом із командою.',
     'hero.text': 'Мобільні застосунки з підпискою: онбординг, аналітика, аудит флоу, дизайн-системи.',
     'hero.cta': 'Дивитися кейси',
@@ -78,6 +91,7 @@ export const ui = {
     '404.text': 'Такої сторінки нема. Можливо, посилання застаріло.',
     '404.cta': 'На головну',
     'footer.rights': 'Усі права захищені.',
+    'footer.contacts': 'Контакти',
   },
 } as const;
 
@@ -90,8 +104,8 @@ export function useTranslations(lang: Lang) {
 /** Contacts — fill in real links. */
 export const contacts = {
   email: 'hello@example.com',
-  linkedin: 'https://www.linkedin.com/',
-  telegram: '',
-  cv: '',
+  linkedin: 'https://www.linkedin.com/in/stacy-antoch-ui-ux-designer',
+  telegram: 'https://t.me/StacyAntoch',
+  cv: 'https://drive.google.com/file/d/1jhpde5CxjsSr1uNfuR7XmSfMNM35WXPS/view?usp=drive_link',
 };
 

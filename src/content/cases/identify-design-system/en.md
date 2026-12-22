@@ -1,5 +1,6 @@
 ---
 title: A design system that let developers build faster than I could design
+mark: "faster"
 summary: Instead of forcing a shared multi-brand system, I built a standalone Material 3–based design system with engineering, cleaned up production components and plugged AI into the workflow.
 caseNumber: "001-B"
 order: 2

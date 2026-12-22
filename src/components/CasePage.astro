@@ -1,4 +1,11 @@
 ---
+/**
+ * Case page (kit 22.12). Structure: back · tags · title · summary · project details · cover · metrics ·
+ * contents on the side · chapters · next case.
+ * Title: the `mark` words get the orange hand-drawn oval (as in case names on the home proba).
+ * Chapter labels (## …): the same orange wave as under names in testimonials.
+ * Actions follow the kit: next case — blue sticker (main), links — white sticker (second), back — text (third).
+ */
 import { Image } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -26,29 +33,37 @@ const metaRows = [
   [t('case.team'), data.meta.team],
   [t('case.platform'), data.meta.platform],
 ].filter(([, v]) => v);
+
+// title split around the circled words
+const at = data.mark ? data.title.indexOf(data.mark) : -1;
+const title = at < 0
+  ? { before: data.title, mark: '', after: '' }
+  : { before: data.title.slice(0, at), mark: data.mark!, after: data.title.slice(at + data.mark!.length) };
 ---
-<BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft}>
+<BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft} current="cases">
   {data.draft && (
-    <div class="draft-banner" role="note">{lang === 'uk' ? 'Чернетка — цього кейсу немає на головній, його видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
+    <div class="draft-banner t-caption" role="note">{lang === 'uk' ? 'Чернетка — цього кейсу немає на головній, його видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
   )}
   <article class="case">
-    <header class="container case__hero">
-      <a class="back" href={casesUrl}>← {t('case.back')}</a>
+    <header class="wrap case__hero">
+      <a class="back t-body-sm" href={casesUrl}>← {t('case.back')}</a>
       <div class="case__intro">
         <div class="case__headline">
           {data.tags.length > 0 && <div class="tags">{data.tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
-          <h1>{data.title}</h1>
-          <p class="case__summary">{data.summary}</p>
+          <h1 class="t-h1">{title.before}{title.mark && (
+            <span class="mark mark--oval">{title.mark}<svg class="m-oval" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M80 5C62 0 22 1 9 11C-3 21 9 35 45 37C80 39 99 31 97 19C95 8 72 2 38 6"/></svg></span>
+          )}{title.after}</h1>
+          <p class="case__summary t-body-lg">{data.summary}</p>
         </div>
-        <aside class="dossier" aria-label="Project details">
+        <aside class="dossier" aria-label={lang === 'uk' ? 'Про проєкт' : 'Project details'}>
           <dl class="dossier__grid">
             {metaRows.map(([k, v]) => (
-              <div class="dossier__cell"><dt>{k}</dt><dd>{v}</dd></div>
+              <div class="dossier__cell"><dt class="t-caption">{k}</dt><dd class="t-body-sm">{v}</dd></div>
             ))}
           </dl>
           {data.deliverables.length > 0 && (
             <div class="dossier__deliverables">
-              <p class="dossier__label">{t('case.deliverables')}</p>
+              <p class="t-caption dossier__label">{t('case.deliverables')}</p>
               <div class="tags">{data.deliverables.map((d) => <Tag>{d}</Tag>)}</div>
             </div>
           )}
@@ -56,24 +71,24 @@ const metaRows = [
       </div>
     </header>
 
-    <div class="container">
+    <div class="wrap">
       {data.cover
         ? <Image class="case__cover" src={data.cover} alt="" widths={[800, 1200, 1600]} sizes="(max-width: 1120px) 100vw, 1120px" />
         : <div class="case__cover case__cover--placeholder" aria-hidden="true" />}
 
       {data.metrics.length > 0 && (
         <ul class="metrics">
-          {data.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+          {data.metrics.map((m) => <li><strong class="t-fact">{m.value}</strong><span class="t-body-sm">{m.label}</span></li>)}
         </ul>
       )}
     </div>
 
-    <div class="container case__layout">
+    <div class="wrap case__layout">
       {chapters.length > 0 && (
         <nav class="toc" aria-label={t('case.contents')}>
-          <p class="toc__title">{t('case.contents')}</p>
+          <p class="toc__title t-caption">{t('case.contents')}</p>
           <ol>
-            {chapters.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}
+            {chapters.map((h) => <li><a class="t-body-sm" href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}
           </ol>
         </nav>
       )}
@@ -82,20 +97,29 @@ const metaRows = [
       </div>
     </div>
 
-    <footer class="container case__footer">
-      <a class="back" href={casesUrl}>← {t('case.back')}</a>
-      <div class="case__links">
-        {data.links.map((l) => <Button href={l.url} variant="secondary">{l.label} ↗</Button>)}
-        {next && next.id !== entry.id && (
-          <Button href={url(lang, `cases/${slugFromId(next.id)}`)}>{t('case.next')} →</Button>
-        )}
+    <footer class="wrap">
+      <div class="case__footer">
+        <a class="back t-body-sm" href={casesUrl}>← {t('case.back')}</a>
+        <div class="case__links">
+          {data.links.map((l) => <Button href={l.url} variant="secondary">{l.label} ↗</Button>)}
+          {next && next.id !== entry.id && (
+            <Button href={url(lang, `cases/${slugFromId(next.id)}`)}>{t('case.next')} →</Button>
+          )}
+        </div>
       </div>
     </footer>
   </article>
 </BaseLayout>
 
 <script>
-  // Highlight the current chapter in the table of contents.
+  // The oval draws itself once the title is on screen.
+  const marks = document.querySelectorAll('.case .mark');
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -30% 0px' });
+  marks.forEach((m) => io.observe(m));
+
+  // Contents: the current chapter gets the same thin outline as the current section in the menu.
   const links = new Map(
     [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc!, a]),
   );
@@ -107,94 +131,94 @@ const metaRows = [
         links.get(e.target.id)?.setAttribute('aria-current', 'true');
       }
     },
-    { rootMargin: '-64px 0px -60% 0px' },
+    { rootMargin: '-96px 0px -60% 0px' },
   );
   links.forEach((_, id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
 </script>
 
 <style>
-  .draft-banner {
-    padding: var(--space-2) var(--gutter); text-align: center;
-    background: var(--color-accent); color: var(--color-on-accent);
-    font-size: var(--text-sm); font-weight: var(--weight-medium);
-  }
-  .case__hero { display: grid; gap: var(--space-8); padding-block: var(--space-12) var(--space-8); }
-  .back { font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none; }
-  .back:hover { color: var(--color-accent); }
-  .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  /* header height: 24 above + L 48; sticky things sit 24 below it */
+  .case { --below-top: calc(var(--sp-24) * 2 + var(--top-h)); }
 
-  .case__intro { display: grid; gap: var(--space-8); align-items: end; }
-  @media (min-width: 900px) { .case__intro { grid-template-columns: 1.6fr 1fr; gap: var(--space-12); } }
-  .case__headline { display: grid; gap: var(--space-4); }
-  .case__headline h1 { font-size: var(--text-2xl); }
-  @media (min-width: 768px) { .case__headline h1 { font-size: calc(var(--text-2xl) * 1.3); } }
-  .case__summary { font-size: var(--text-lg); color: var(--color-text-muted); max-width: 55ch; }
+  .draft-banner { padding: var(--sp-8) var(--gutter); text-align: center; background: var(--action-bg); color: var(--action-fg); }
 
-  .dossier {
-    display: grid; gap: var(--space-4); padding: var(--space-4);
-    background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-  }
-  .dossier__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
-  .dossier__cell { padding: var(--space-3); background: var(--color-bg); border-radius: var(--radius-md); }
-  .dossier dt, .dossier__label { font-size: var(--text-xs); color: var(--color-text-muted); }
-  .dossier dd { margin: 0; font-weight: var(--weight-medium); font-size: var(--text-sm); }
-  .dossier__deliverables { display: grid; gap: var(--space-2); }
+  .case__hero { display: grid; gap: var(--sp-32); padding-block: var(--space-block) var(--sp-40); }
+  /* back — third-level action: plain text */
+  .back { justify-self: start; color: var(--text-muted); text-decoration: none; }
+  .back:hover { color: var(--text-strong); }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--sp-8); }
 
-  .case__cover { width: 100%; height: auto; border-radius: var(--radius-lg); }
-  .case__cover--placeholder { aspect-ratio: 16 / 9; background: linear-gradient(135deg, var(--color-border), var(--color-bg)); }
+  .case__intro { display: grid; gap: var(--sp-40); align-items: end; }
+  @media (min-width: 900px) { .case__intro { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: var(--sp-48); } }
+  .case__headline { display: grid; gap: var(--stack-h1); }
+  .case__headline h1 { margin-top: var(--sp-8); }
+  .case__summary { color: var(--text-muted); max-width: var(--measure); }
 
-  .metrics {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    list-style: none; padding: 0; margin-top: var(--space-6);
-    border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden;
-  }
-  .metrics li { display: grid; gap: var(--space-1); padding: var(--space-6); border-right: 1px solid var(--color-border); }
-  .metrics li:last-child { border-right: 0; }
-  .metrics strong { font-family: var(--font-display); font-size: var(--text-xl); color: var(--color-accent); font-weight: var(--weight-medium); }
-  .metrics span { font-size: var(--text-sm); color: var(--color-text-muted); }
+  /* project details — a white card; padding = radius */
+  .dossier { display: grid; gap: var(--sp-24); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .dossier__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16) var(--sp-24); }
+  .dossier dt, .dossier__label { color: var(--text-muted); }
+  .dossier dd { margin: var(--sp-4) 0 0; color: var(--text-strong); }
+  .dossier__deliverables { display: grid; gap: var(--sp-8); padding-top: var(--sp-24); border-top: 1px solid var(--border); }
 
-  .case__layout { display: grid; gap: var(--space-12); padding-block: var(--space-16); }
-  @media (min-width: 1024px) { .case__layout { grid-template-columns: 200px minmax(0, 1fr); } }
+  .case__cover { width: 100%; height: auto; border-radius: var(--radius-card); }
+  .case__cover--placeholder { aspect-ratio: 16 / 9; background: var(--bg-sunken); }
 
+  /* metrics: numbers in the fact style, white cards */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-item); list-style: none; padding: 0; margin-top: var(--space-item); }
+  .metrics li { display: grid; align-content: start; gap: var(--sp-8); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .metrics strong { color: var(--text-strong); }
+  .metrics span { color: var(--text-muted); }
+
+  .case__layout { display: grid; gap: var(--sp-48); padding-block: var(--space-section-tint); }
+  @media (min-width: 1024px) { .case__layout { grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-64); } }
+
+  /* contents on the side (desktop) */
   .toc { display: none; }
   @media (min-width: 1024px) {
-    .toc { display: block; position: sticky; top: calc(64px + var(--space-8)); align-self: start; }
+    .toc { display: block; position: sticky; top: var(--below-top); align-self: start; }
   }
-  .toc__title { font-size: var(--text-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: var(--space-3); }
-  .toc ol { list-style: none; padding: 0; display: grid; gap: var(--space-1); }
+  .toc__title { margin-bottom: var(--sp-12); padding-inline: var(--sp-16); color: var(--text-muted); }
+  .toc ol { display: grid; gap: var(--sp-4); list-style: none; padding: 0; }
   .toc a {
-    display: block; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full);
-    font-size: var(--text-sm); color: var(--color-text-muted); text-decoration: none;
-    transition: background-color var(--duration-fast), color var(--duration-fast);
+    display: block; padding: var(--sp-8) var(--sp-16); border-radius: var(--radius-pill);
+    color: var(--text-muted); text-decoration: none; transition: color var(--dur-fast), box-shadow var(--dur-fast);
   }
-  .toc a:hover { color: var(--color-text); }
-  .toc a[aria-current] { background: var(--color-surface); color: var(--color-accent); }
+  .toc a:hover { color: var(--text-strong); }
+  .toc a[aria-current] { color: var(--text-strong); box-shadow: inset 0 0 0 1.5px var(--text-strong); }
 
   .case__footer {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4);
-    padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
-    max-width: calc(var(--container-max) - 2 * var(--gutter));
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-16);
+    padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card);
   }
-  .case__links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .case__links { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
 
-  /* ---------- Markdown content ---------- */
-  .prose { display: grid; gap: var(--space-6); max-width: 760px; }
+  /* ---------- markdown content ---------- */
+  .prose { display: grid; gap: var(--sp-24); max-width: 760px; }
+  .prose :global(p), .prose :global(li) {
+    font: var(--fw-regular) var(--body-lg-size)/var(--body-lg-lh) var(--font-sans); color: var(--text);
+  }
+  .prose :global(strong) { font-weight: var(--fw-strong); color: var(--text-strong); }
+
+  /* chapter label (## Задача …): h2 with the orange wave under it */
   .prose :global(h2) {
-    margin-top: var(--space-16); scroll-margin-top: calc(64px + var(--space-6));
-    font-family: var(--font-body); font-size: var(--text-xs); font-weight: var(--weight-bold);
-    letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-accent);
+    position: relative; width: fit-content;
+    margin-top: var(--space-section-tint); scroll-margin-top: var(--below-top);
+  }
+  .prose :global(h2)::after {
+    content: ''; position: absolute; left: -3%; right: -3%; top: calc(100% - 2px); height: .36em;
+    background: var(--mark-color); -webkit-mask: var(--wave-mask); mask: var(--wave-mask);
   }
   .prose :global(h2:first-child) { margin-top: 0; }
-  .prose :global(h2 + h3) { margin-top: calc(-1 * var(--space-3)); font-size: var(--text-2xl); }
-  .prose :global(h3) { font-size: var(--text-lg); margin-top: var(--space-4); }
-  .prose :global(p), .prose :global(li) { color: var(--color-text-muted); }
-  .prose :global(strong) { color: var(--color-text); }
-  .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
-  .prose :global(ul), .prose :global(ol) { display: grid; gap: var(--space-2); padding-left: var(--space-6); }
-  .prose :global(blockquote) {
-    padding: var(--space-6); background: var(--color-surface);
-    border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius-md);
-  }
-  .prose :global(blockquote p) { color: var(--color-text); font-size: var(--text-lg); }
-  .prose :global(hr) { border: 0; border-top: 1px solid var(--color-border); margin-block: var(--space-8); }
+  /* headline-conclusion right under the label; the wave needs ≈ .36em, so the gap stays 24 */
+  .prose :global(h3) { margin-top: var(--sp-16); scroll-margin-top: var(--below-top); }
+  .prose :global(h2 + h3) { margin-top: 0; }
+
+  .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius-card); }
+  .prose :global(ul), .prose :global(ol) { display: grid; gap: var(--sp-8); padding-left: var(--sp-24); }
+  .prose :global(a) { color: var(--text-link); }
+  .prose :global(blockquote) { padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .prose :global(blockquote p) { color: var(--text-strong); }
+  .prose :global(hr) { border: 0; border-top: 1px solid var(--border); margin-block: var(--sp-32); }
+  .prose :global(code) { font-family: var(--font-mono); font-size: .9em; }
 </style>

@@ -1,4 +1,11 @@
 ---
+/**
+ * Button in the kit's action hierarchy (22.12): OUTLINE + HARD SHADOW = CLICKABLE.
+ * primary   — main action: blue sticker, white outline (one per screen)
+ * secondary — second action: white sticker, #111 outline, blue outline on hover
+ * ghost     — third action: plain text
+ * Sizes: md — body S (40) inside L (48, with the white rim); lg — body L (48).
+ */
 interface Props {
   variant?: 'primary' | 'secondary' | 'ghost';
   size?: 'md' | 'lg';
@@ -10,7 +17,7 @@ const { variant = 'primary', size = 'md', href, type = 'button' } = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
 <Tag
-  class:list={['btn', `btn--${variant}`, `btn--${size}`]}
+  class:list={['btn', 't-button', `btn--${size}`, variant === 'ghost' ? 'btn--ghost' : ['stk', `stk--${variant}`]]}
   href={href}
   type={href ? undefined : type}
 >
@@ -22,29 +29,20 @@ const Tag = href ? 'a' : 'button';
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-full);
-    font: inherit;
-    font-weight: var(--weight-medium);
+    gap: var(--sp-8);
+    margin: var(--sp-4);              /* room for the white rim (a shadow, takes no space) */
+    padding: 0 var(--sp-20);
+    border: 0;
+    border-radius: var(--radius-pill);
     text-decoration: none;
+    white-space: nowrap;
     cursor: pointer;
-    transition:
-      background-color var(--duration-fast) var(--ease-out),
-      color var(--duration-fast) var(--ease-out),
-      transform var(--duration-fast) var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
   }
   .btn:active { transform: translateY(1px); }
+  .btn--md { height: var(--ctl-s); }
+  .btn--lg { height: var(--ctl-l); padding-inline: var(--sp-24); }
 
-  .btn--md { padding: var(--space-2) var(--space-6); font-size: var(--text-sm); }
-  .btn--lg { padding: var(--space-3) var(--space-8); font-size: var(--text-base); }
-
-  .btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
-  .btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
-
-  .btn--secondary { border-color: var(--color-text); color: var(--color-text); background: transparent; }
-  .btn--secondary:hover { background: var(--color-text); color: var(--color-bg); }
-
-  .btn--ghost { background: transparent; color: var(--color-text); }
-  .btn--ghost:hover { color: var(--color-accent); }
+  .btn--ghost { margin: 0; padding-inline: var(--sp-8); background: none; color: var(--text-muted); }
+  .btn--ghost:hover { color: var(--text-strong); }
 </style>

@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { languages, type Lang, useTranslations } from '../i18n/ui';
+import { languages, type Lang, useTranslations, type Section } from '../i18n/ui';
 import { switchLangUrl } from '../i18n/utils';
 
 interface Props {
@@ -13,9 +13,11 @@ interface Props {
   bare?: boolean;
   /** Keep the page out of search engines (drafts) */
   noindex?: boolean;
+  /** Menu section to outline in the header (case pages: 'cases'); home tracks it by scroll */
+  current?: Section;
 }
 
-const { lang = 'en', bare = false } = Astro.props;
+const { lang = 'en', bare = false, current } = Astro.props;
 /** Built as the branch preview (see .github/workflows/deploy.yml): never indexed, marked with a badge. */
 const isPreview = process.env.PREVIEW === '1';
 const noindex = Astro.props.noindex || isPreview;
@@ -40,16 +42,10 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Inter:wght@400;500;700&display=swap"
-    />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    {!bare && <Header lang={lang} />}
+    {!bare && <Header lang={lang} current={current} />}
     <main id="main">
       <slot />
     </main>

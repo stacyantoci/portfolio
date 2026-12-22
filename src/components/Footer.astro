@@ -1,23 +1,73 @@
 ---
+/**
+ * Footer, simple for now (kit 22.12): LinkedIn · CV · Telegram as white stickers,
+ * then one line — logo · handwritten "Created with ~~Claude~~ love and lots of coffee" · © year.
+ * "love" is written above the crossed-out word, like a correction by hand, in the accent line colour.
+ * The mailbox from the home proba is not here yet.
+ */
 import { type Lang, useTranslations, contacts } from '../i18n/ui';
+import { url } from '../i18n/utils';
 interface Props { lang: Lang }
-const t = useTranslations(Astro.props.lang);
+const { lang } = Astro.props;
+const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
-<footer class="footer">
-  <div class="container footer__inner">
-    <p>© {year} Stacy Antoci. {t('footer.rights')}</p>
-    <ul class="footer__links">
-      {contacts.email && <li><a href={`mailto:${contacts.email}`}>Email</a></li>}
-      {contacts.linkedin && <li><a href={contacts.linkedin}>LinkedIn</a></li>}
-      {contacts.telegram && <li><a href={contacts.telegram}>Telegram</a></li>}
+<footer class="foot">
+  <div class="wrap">
+    <ul class="foot__icons" aria-label={t('footer.contacts')}>
+      {contacts.linkedin && (
+        <li><a class="foot__icon stk stk--secondary" href={contacts.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a></li>
+      )}
+      {contacts.cv && (
+        <li><a class="foot__icon foot__cv stk stk--secondary t-button" href={contacts.cv} target="_blank" rel="noopener" aria-label="CV">CV</a></li>
+      )}
+      {contacts.telegram && (
+        <li><a class="foot__icon stk stk--secondary" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Telegram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.497.497 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>
+        </a></li>
+      )}
     </ul>
+
+    <div class="foot__bar t-caption">
+      <a class="foot__logo" href={url(lang)} aria-label={t('nav.home')}>
+        <svg viewBox="0 0 63 44" width="32" height="22" aria-hidden="true" fill="currentColor"><path d="M38 33.4L58 33.4001L62.2383 44.0001H33.7539L38 33.4Z"/><path d="M48 9.5L54.0602 24.07H41.9482L48 9.5Z"/><path d="M12.9893 29.1006C12.9893 30.0726 13.1866 30.897 13.582 31.5732C14.0216 32.2072 14.8133 32.6931 15.9561 33.0312C17.0989 33.3694 18.7914 33.5391 21.0332 33.5391C22.9031 33.5391 24.3908 33.4606 25.4971 33.3076L21 43.999C20.989 43.999 20.9778 44 20.9668 44C16.9669 44 13.3845 43.5353 10.2197 42.6055C7.09885 41.6333 4.61569 40.0687 2.76953 37.9131C0.967404 35.7152 0.0664062 32.7777 0.0664062 29.1006H12.9893Z"/><path d="M21.0332 0C25.0329 1.90045e-05 28.5932 0.485976 31.7139 1.45801C34.0488 2.14406 36.0122 3.16529 37.6055 4.51855L33.29 14.7783L29.2998 14.7529C29.2998 13.7809 28.7911 13.0607 28.3516 12.4268C27.956 11.7928 27.1867 11.3069 26.0439 10.9688C24.9011 10.6306 23.2086 10.4609 20.9668 10.4609C18.7691 10.4609 17.0764 10.567 15.8896 10.7783C14.7472 10.9896 13.9561 11.3697 13.5166 11.9189C13.121 12.4261 12.9229 13.1665 12.9229 14.1387C12.9229 14.8148 13.1211 15.3645 13.5166 15.7871C13.9123 16.1674 14.6816 16.4838 15.8242 16.7373C16.9671 16.9909 18.6596 17.2242 20.9014 17.4355L27.165 17.9424C28.8371 18.0837 30.3478 18.2921 31.6973 18.5664L27.915 27.5576C27.5355 27.3559 27.0228 27.1923 26.374 27.0723C25.2751 26.8187 23.5162 26.5863 21.0986 26.375L14.835 25.8037C10.8351 25.4656 7.75829 24.7685 5.60449 23.7119C3.45065 22.613 1.97773 21.2604 1.18652 19.6543C0.395376 18.0483 5.44206e-05 16.2308 0 14.2021C0 11.4971 0.505623 9.23545 1.5166 7.41797C2.57149 5.60058 4.04362 4.16311 5.93359 3.10645C7.8237 2.0075 10.0443 1.22568 12.5938 0.760742C15.1871 0.253582 18.0004 0 21.0332 0Z"/></svg>
+      </a>
+      <!-- English in both versions; only "Claude" is crossed out -->
+      <p class="foot__love" lang="en">Created with <span class="foot__fix"><s>Claude</s><ins>love</ins></span> and lots of coffee</p>
+      <span>© {year}</span>
+    </div>
   </div>
 </footer>
 
 <style>
-  .footer { border-top: 1px solid var(--color-border); padding-block: var(--space-8); margin-top: var(--space-24); }
-  .footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); font-size: var(--text-sm); color: var(--color-text-muted); }
-  .footer__links { display: flex; gap: var(--space-6); list-style: none; padding: 0; }
-  .footer__links a { color: inherit; }
+  .foot { margin-top: var(--space-section); padding-bottom: var(--sp-40); }
+  .foot__icons { display: flex; justify-content: center; gap: var(--sp-16); list-style: none; padding: 0; }
+  /* sticker: body S (40) inside L (48) — the white rim is a shadow, so 4 px of margin around it */
+  .foot__icon {
+    display: grid; place-items: center; width: var(--ctl-s); height: var(--ctl-s); margin: var(--sp-4);
+    border-radius: 50%; text-decoration: none; transition: transform .2s var(--ease);
+  }
+  .foot__icon:hover { transform: translateY(-2px) rotate(-6deg); }
+  .foot__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .foot__icon { transition: none; } .foot__icon:hover { transform: none; } }
+
+  /* one line: logo left · phrase centre · © right */
+  .foot__bar {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--sp-16);
+    margin-top: var(--sp-40); padding-top: var(--sp-24); border-top: 1px solid var(--border); color: var(--text-muted);
+  }
+  .foot__bar > :last-child { justify-self: end; }
+  .foot__logo { justify-self: start; display: flex; color: var(--text-strong); }
+  .foot__love { font: var(--fw-regular) var(--note-size)/var(--note-lh) var(--font-note); color: var(--text-muted); }
+  .foot__love s { text-decoration-thickness: 1.5px; }
+  .foot__fix { position: relative; display: inline-block; }
+  .foot__fix ins { position: absolute; left: 50%; bottom: 72%; transform: translateX(-50%) rotate(-6deg); text-decoration: none; color: var(--mark-color); white-space: nowrap; }
+
+  @media (max-width: 719px) {
+    .foot__bar { grid-template-columns: 1fr; justify-items: center; gap: var(--sp-8); }
+    .foot__bar > :last-child, .foot__logo { justify-self: center; }
+    .foot__love { padding-top: var(--sp-12); text-align: center; }   /* room for "love" above the line */
+  }
 </style>

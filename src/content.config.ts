@@ -12,6 +12,7 @@ const cases = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),            // headline-conclusion, e.g. "Turning X into Y"
+      mark: z.string().optional(),  // words of the title to circle with the hand-drawn oval (must appear in title exactly)
       summary: z.string(),          // 1–2 sentences under the headline
       caseNumber: z.string(),       // "001" — internal order label, shown only on /drafts/
       order: z.number().default(99),// position on the home page (1 = first)
