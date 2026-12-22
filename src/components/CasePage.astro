@@ -117,7 +117,10 @@ const title = at < 0
   const io = new IntersectionObserver((es) => es.forEach((e) => {
     if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
   }), { rootMargin: '0px 0px -30% 0px' });
-  marks.forEach((m) => io.observe(m));
+  // already above 70% of the screen on load → draw now (as on the proba), otherwise when it scrolls in
+  // (two frames later, so the line is seen drawing rather than appearing at once)
+  const draw = (m: Element) => requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add('drawn')));
+  marks.forEach((m) => (m.getBoundingClientRect().top < innerHeight * 0.7 ? draw(m) : io.observe(m)));
 
   // Contents: the current chapter gets the same thin outline as the current section in the menu.
   const links = new Map(
