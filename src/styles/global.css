@@ -70,7 +70,7 @@ a:hover { color: var(--text-strong); }
 /* ───────── HAND-DRAWN MARKS (21–22.12): orange line "by hand" — oval around the key words, wave under them.
    Not clickable, so a handwritten shape is fine. The line draws itself when it reaches the screen. ───────── */
 .mark { position: relative; white-space: nowrap; }
-.mark svg { position: absolute; pointer-events: none; overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
+.mark svg { position: absolute; pointer-events: none; overflow: visible; max-width: none; fill: none; stroke: var(--mark-color); stroke-width: 3px; stroke-linecap: round; stroke-linejoin: round; }
 .mark--oval { margin: 0 .3em; }   /* neighbouring words step away from the oval */
 .mark .m-oval { left: -.5em; top: -.42em; width: calc(100% + 1em); height: calc(100% + .84em); }   /* margin in em, so a short "10%" still breathes */
 .mark path { stroke-dasharray: 2000; stroke-dashoffset: 2000; transition: stroke-dashoffset .9s cubic-bezier(.65, 0, .35, 1) .15s; }
