@@ -101,7 +101,8 @@
    «овал + риска» — як Стася обвела на скріні; «лише риска» — тихіше. Лінія не клікається, тож рукописна форма тут доречна */
 .mark{position:relative;white-space:nowrap}
 .mark svg{display:none;position:absolute;pointer-events:none;overflow:visible;fill:none;stroke:var(--mark-color);stroke-width:3px;stroke-linecap:round;stroke-linejoin:round}
-.mark .m-oval{left:-9%;top:-26%;width:118%;height:150%}
+.mark--oval{margin:0 .3em}   /* сусідні слова відступають від овалу */
+.mark .m-oval{left:-.5em;top:-.42em;width:calc(100% + 1em);height:calc(100% + .84em)}   /* 22.12, Стася: навколо цифр «надто щільно» — запас в em (не у %), тож і коротке «10%» має повітря: ≈ 15 px з боків, 11 px згори й знизу при 31 px */
 .mark .m-under{left:-3%;top:calc(100% - .05em);width:106%;height:.36em}
 .formula .mark .m-under{top:calc(100% + .1em)}   /* у рукописному рядку хвиля нижче: інакше в середині лягає на літери */
 :root[data-marks="mix"] .mark--oval .m-oval,:root[data-marks="mix"] .mark--under .m-under,:root[data-marks="under"] .mark .m-under{display:block}

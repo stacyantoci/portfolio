@@ -32,14 +32,14 @@ const UI = {
 const CASES = [
   { kind: 'Lagom · навчальний проєкт · листопад 2026',
     title: { uk: 'Як довести trial start до 10%: ресерч, гіпотеза і пейвол для AI-трекера калорій', en: 'How to get trial start to 10%: research, a hypothesis and a paywall for an AI calorie tracker' },
-    mark: { uk: '10%', en: '10%' },   // 22.12, Стася: обводимо цифри, «це важливіше»
+    mark: { uk: 'до 10%', en: 'to 10%' },   // 22.12, Стася: обводимо цифри, «це важливіше» → «відсотки та прийменник поруч»
     problem: 'Трекери перетворюють їжу на цифри, норми й борги. Ще й виглядають однаково.', fact: '10%', factNote: 'ціль trial start, гіпотеза',
     tags: { uk: ['Навчальний проєкт', 'B2C', 'Брендинг', 'UI'], en: ['Case study', 'B2C', 'Branding', 'UI'] },
     bg: '#E6DCCB', shots: ['img/lagom-welcome.png', 'img/lagom-home.png'], short: 'Lagom', pocketShot: 'img/lagom-home.png', framed: true },
   // RockIn під NDA. 🟡 «проєкт» у «Комерційний проєкт» — Стася: «можливо»
   { kind: 'RockIn · комерційний · травень 2026',
     title: { uk: 'Довший онбординг і нові пейволи: конверсія пейволу зросла на 38–44%', en: 'Longer onboarding and new paywalls: paywall conversion grew by 38–44%' },
-    mark: { uk: '38–44%', en: '38–44%' },
+    mark: { uk: 'на 38–44%', en: 'by 38–44%' },
     problem: 'Треба було одним рішенням підняти Trial Start і зібрати дані про аудиторію для маркетингу.', fact: '+44%', factNote: 'iOS · +38% Android',
     tags: { uk: ['Комерційний проєкт', 'iOS і Android', 'Метрики', 'B2C'], en: ['Commercial project', 'iOS & Android', 'Metrics', 'B2C'] },
     bg: '#DCD6F0', shots: ['img/rockin-onboarding.png', null], short: 'RockIn' },
