@@ -1,0 +1,146 @@
+---
+/**
+ * Home · Cases: pockets 2 × 2 (decisions 17–22.12). A pocket = back wall tinted with a drop of the site palette
+ * (diagonal: accent-1 lines / action blue / blue / accent-1 lines, 50 %), one big thin Fixel pictogram on the wall,
+ * a phone that grows out of the pocket on hover, a frosted front wall that slides down.
+ * The hand-drawn oval circles the number in the title. The cursor gets a sticker label ("Read case →").
+ * A pocket links to its case page once it has one (slug in src/data/home.ts); until then it says "Coming soon".
+ */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { url, isPublished } from '../../i18n/utils';
+import { tie } from '../../i18n/tie';
+import { pockets } from '../../data/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const oval = '<svg class="m-oval" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M80 5C62 0 22 1 9 11C-3 21 9 35 45 37C80 39 99 31 97 19C95 8 72 2 38 6"/></svg>';
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+const items = await Promise.all(pockets.map(async (p) => {
+  const entry = p.slug ? await getEntry('cases', `${p.slug}/${lang}`) : undefined;
+  const href = entry && isPublished(entry) ? url(lang, `cases/${p.slug}`) : undefined;
+  const title = tie(esc(p.title[lang])), m = p.mark ? tie(esc(p.mark[lang])) : '';
+  return {
+    ...p, href,
+    titleHtml: m && title.includes(m) ? title.replace(m, `<span class="mark mark--oval">${m}${oval}</span>`) : title,
+    tags: p.tags[lang],
+  };
+}));
+---
+<section class="sec" id="cases">
+  <div class="wrap">
+    <div class="sec__head"><h2 class="t-h2">{t('cases.title')}</h2></div>
+    <div class="sec__body">
+      <div class="pockets">
+        {items.map((p) => {
+          const Tag = p.href ? 'a' : 'div';
+          return (
+            <Tag class="pocket" href={p.href}>
+              <div class="pocket__box" data-pill={p.href ? t('cases.read') : t('cases.soon')}>
+                <div class="pocket__back"></div>
+                {p.shot
+                  ? <div class:list={['pocket__phone', { 'pocket__phone--bare': p.framed }]}><Image src={p.shot} alt="" widths={[320, 640]} sizes="320px" loading="lazy" /></div>
+                  : <div class="pocket__phone pocket__phone--ph"></div>}
+                <div class="pocket__front"></div>
+              </div>
+              <h3 class="pocket__title t-h3" set:html={p.titleHtml} />
+              {p.tags.length > 0 && <p class="pocket__tags t-body-sm">{p.tags.map((tag) => <span>{tag}</span>)}</p>}
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // the oval draws itself once its pocket reaches 70 % of the screen height (once)
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -30% 0px' });
+  document.querySelectorAll('.pocket .mark').forEach((m) => io.observe(m));
+</script>
+
+<style>
+  .pockets { display: grid; gap: calc(var(--sp-200) + var(--sp-120)); padding-top: calc(var(--sp-200) + var(--sp-40)); }
+  .pocket { position: relative; display: block; text-decoration: none; color: inherit; }
+  .pocket:hover { color: inherit; }
+  .pocket__box { --bh: clamp(360px, 40vw, 500px); position: relative; height: var(--bh); clip-path: inset(-400px -400px 0 -400px); }
+
+  /* tint (22.12): neutral grey paper + a drop of the site colours, diagonal; 50 % of the earlier strength = 7 % top · 11.5 % bottom */
+  .pocket { --pt: var(--a1-strong); --back-top: color-mix(in srgb, var(--raw-paper-3), var(--pt) 7%); --back-bottom: color-mix(in srgb, var(--raw-paper-3), var(--pt) 11.5%); }
+  .pocket:nth-child(2), .pocket:nth-child(3) { --pt: var(--action-bg); }
+
+  /* back wall: rounded top, fades out downwards */
+  .pocket__back {
+    position: absolute; left: 0; right: 0; bottom: 0; top: 8%; overflow: hidden;
+    border-radius: var(--radius-card) var(--radius-card) 0 0; background: linear-gradient(180deg, var(--back-top), var(--back-bottom));
+    -webkit-mask: linear-gradient(180deg, #000 72%, transparent); mask: linear-gradient(180deg, #000 72%, transparent);
+  }
+  /* one big pictogram (Fixel ss14, weight 100), bigger than the wall and cut by it; page colour; odd ones left, even ones right */
+  .pocket__back::before {
+    position: absolute; left: 24%; top: 42%; transform: translate(-50%, -50%) rotate(-8deg);
+    font: 100 calc(var(--bh) * 1.15)/1 var(--font-display); font-feature-settings: "ss14"; white-space: nowrap; pointer-events: none;
+    color: var(--bg-page);
+  }
+  .pocket:nth-child(even) .pocket__back::before { left: 76%; }
+  .pocket:nth-child(1) .pocket__back::before { content: "R"; }
+  .pocket:nth-child(2) .pocket__back::before { content: "K"; }
+  .pocket:nth-child(3) .pocket__back::before { content: "P"; }
+  .pocket:nth-child(4) .pocket__back::before { content: "Q"; }
+
+  /* phone: small and almost all in the pocket at rest; on hover it grows and climbs out */
+  .pocket__phone {
+    --pw: clamp(260px, 32vw, 400px);
+    position: absolute; left: 50%; top: calc(var(--bh) * -0.55); z-index: 2; width: var(--pw); aspect-ratio: 9 / 19; margin-left: calc(var(--pw) / -2);
+    border-radius: 44px; overflow: hidden; border: 9px solid var(--phone-frame); background: var(--phone-frame); box-shadow: var(--shadow-lg);
+    transform-origin: 50% 0; transform: translateY(calc(var(--bh) * 0.61)) scale(.56); transition: transform .7s var(--ease);
+  }
+  .pocket__phone :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* the screenshot already has a phone frame (Lagom) — no frame of our own */
+  .pocket__phone--bare { border: 0; background: none; border-radius: 0; overflow: visible; box-shadow: none; filter: drop-shadow(var(--shadow-lg)); }
+  .pocket__phone--bare :global(img) { object-fit: contain; }
+  .pocket__phone--ph { background: var(--bg-sunken); }
+
+  /* front wall: frosted plastic at the top, melting into the page downwards */
+  .pocket__front {
+    position: absolute; inset: auto 0 0; height: 60%; z-index: 4; border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background:
+      linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg-page) 55%, transparent) 45%, var(--bg-page) 88%),
+      linear-gradient(160deg, rgb(255 255 255 / .34) 0%, rgb(255 255 255 / .08) 46%, rgb(255 255 255 / .16) 100%),
+      color-mix(in srgb, var(--back-bottom) 24%, transparent);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .6);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8); backdrop-filter: blur(12px) saturate(1.8);
+    transition: transform .7s var(--ease);
+  }
+  /* the bottom of the pocket always melts into the page, even with the front wall down */
+  .pocket__box::before {
+    content: ""; position: absolute; left: -2px; right: -2px; bottom: 0; height: 42%; z-index: 5; pointer-events: none;
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg-page) 70%, transparent) 45%, var(--bg-page) 80%);
+  }
+  .pocket:hover .pocket__phone, .pocket:focus-visible .pocket__phone { transform: none; }
+  .pocket:hover .pocket__front, .pocket:focus-visible .pocket__front { transform: translateY(55%); }
+
+  .pocket__title { position: relative; z-index: 6; margin-top: calc(-1 * var(--sp-48)); max-width: 28em; color: var(--text-strong); }
+  .pocket__tags { margin-top: var(--sp-12); color: var(--text-muted); }
+  .pocket__tags span + span::before { content: " · "; }
+
+  /* hover one pocket — it keeps its colour, the others go grey (mouse and keyboard only) */
+  @media (hover: hover) {
+    .pocket__box { transition: filter .4s var(--ease); }
+    .pockets:has(.pocket:is(:hover, :focus-visible)) .pocket:not(:hover, :focus-visible) .pocket__box { filter: grayscale(1); }
+  }
+  @media (hover: none) { .pocket__phone { transform: translateY(calc(var(--bh) * 0.5)) scale(.7); } }
+
+  /* 2 × 2 from 900: lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
+  @media (min-width: 900px) {
+    .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-40); row-gap: calc(var(--sp-200) + var(--sp-40)); padding-top: calc(var(--sp-120) + var(--sp-24)); }
+    .pocket__box { --bh: clamp(280px, 22vw, 340px); }
+    .pocket__phone { --pw: calc(var(--bh) * .8); border-radius: 32px; border-width: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pocket__phone, .pocket__front { transition: none; } }
+</style>

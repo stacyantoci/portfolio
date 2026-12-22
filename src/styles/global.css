@@ -85,3 +85,11 @@ a:hover { color: var(--text-strong); }
   content: ''; position: absolute; left: -3%; right: -3%; top: calc(100% - 2px); height: .36em;
   background: var(--mark-color); -webkit-mask: var(--wave-mask); mask: var(--wave-mask);
 }
+
+/* the "desk": FigJam-like dotted canvas (home first screen, footer, the "About" board) */
+.canvas-dots {
+  background-color: var(--canvas);
+  background-image: var(--canvas-dots);
+  background-size: var(--canvas-step) var(--canvas-step);
+  background-position: calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2);
+}

@@ -21,7 +21,7 @@ Personal portfolio of Stacy (Стася) Antoci, product designer. Live: https:/
 - No detective / "investigation" theme (dropped 2026-12-05): plain product-design wording everywhere — cases, not case files; no eyebrows above section titles.
 - NDA: the Identify App cases use an anonymised product name; do not mention the real company. Testimonials use first names and roles only unless she says otherwise.
 - The repository is public: anything committed is visible to everyone, drafts included.
-- Interface strings (both languages) and contacts: `src/i18n/ui.ts`. Testimonials: `src/data/testimonials.ts`.
+- Interface strings (both languages) and contacts: `src/i18n/ui.ts`. Testimonials: `src/data/testimonials.ts`. Home pockets, badge and "About" board: `src/data/home.ts`.
 
 ## Design
 - Visual style is a placeholder until she provides palette and fonts from Figma. Tokens live in `src/styles/tokens.css`; components use semantic tokens only.

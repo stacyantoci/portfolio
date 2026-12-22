@@ -6,7 +6,6 @@
  * Level 1 · RAW    — palette, fonts, spacing scale. Changed here and nowhere else.
  * Level 2 · ROLES  — what components use: text styles, spacing roles, colour roles, shadows, control sizes.
  *                    Phone by default, tablet from 720, desktop from 1140.
- * Level 3 · LEGACY — old token names still used by the home page (rebuilt later); each points at a kit role.
  */
 
 /* =====================================================================
@@ -27,7 +26,13 @@
   --a1-strong: #EE7A33;         /* accent 1 lines: ovals, waves */
   --a2: #D3E0FB;                /* accent 2 — plates */
   --raw-deco-strong: #111111;
-  --canvas: #F2F0EB; --canvas-dot: #CFCBC2;
+  --canvas: #F2F0EB; --canvas-dot: #CFCBC2;   /* the "desk": FigJam-like dotted canvas under the sheet */
+
+  /* materials (home objects, not palette roles): cords, phone frame, metal ring, wooden clothespins */
+  --raw-string: #8C8880;
+  --raw-phone-frame: #1B1B1B;
+  --raw-metal: #9AA0A6;
+  --raw-wood-1: #E7C9A2; --raw-wood-2: #F3DCBD; --raw-wood-3: #B9935F; --raw-wood-4: #E2C197;
 
   /* fonts and weights (18.12, headings and handwriting 21.12) */
   --font-sans: 'Fixel Text', system-ui, -apple-system, 'Segoe UI', sans-serif;   /* text, h3, everything clickable */
@@ -106,6 +111,17 @@
   --mark-color: var(--a1-strong);
   --state-success: var(--raw-green);
 
+  /* home objects (22.12) */
+  --string: var(--raw-string);            /* all cords: badge strap rope, garland */
+  --phone-frame: var(--raw-phone-frame);
+  --metal: var(--raw-metal);
+  --wood-1: var(--raw-wood-1); --wood-2: var(--raw-wood-2); --wood-3: var(--raw-wood-3); --wood-4: var(--raw-wood-4);
+  --badge-card: var(--a1);                /* the badge is an accent-1 object */
+  --badge-strap: var(--a1-deep);          /* fabric strap, peach in tone with the badge */
+  --flag-hue: 220deg;                     /* mailbox flag: red in the photo → action blue */
+  --canvas-step: 20px;
+  --canvas-dots: radial-gradient(circle, var(--canvas-dot) 0.75px, transparent 1.25px);
+
   /* shadows (22.12, one family: #111, blur = 3 × offset) */
   --shadow-sm: 0 2px 6px rgb(17 17 17 / .14);
   --shadow-md: 0 6px 18px rgb(17 17 17 / .14);
@@ -157,47 +173,3 @@
   :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
 }
 
-/* =====================================================================
-   LEVEL 3 · LEGACY NAMES — the home page still uses these; each maps to a kit role.
-   Remove when the home page is rebuilt.
-   ===================================================================== */
-:root {
-  --color-bg: var(--bg-page);
-  --color-surface: var(--bg-card);
-  --color-text: var(--text-strong);
-  --color-text-muted: var(--text-muted);
-  --color-border: var(--border);
-  --color-accent: var(--action-bg);
-  --color-accent-hover: var(--action-bg-hover);
-  --color-on-accent: var(--action-fg);
-
-  --font-body: var(--font-sans);
-
-  --text-xs: var(--caption-size);
-  --text-sm: var(--body-sm-size);
-  --text-base: var(--body-sm-size);
-  --text-lg: var(--body-lg-size);
-  --text-xl: var(--h3-size);
-  --text-2xl: var(--h2-size);
-  --text-3xl: var(--h1-size);
-
-  --leading-tight: 1.1;
-  --leading-normal: 1.5;   /* 24 / 16 = body-sm */
-  --weight-regular: var(--fw-regular);
-  --weight-medium: var(--fw-strong);   /* kit has no 500: weights 400 and 700 (18.12) */
-  --weight-bold: var(--fw-strong);
-
-  --space-1: var(--sp-4);  --space-2: var(--sp-8);  --space-3: var(--sp-12);
-  --space-4: var(--sp-16); --space-6: var(--sp-24); --space-8: var(--sp-32);
-  --space-12: var(--sp-48); --space-16: var(--sp-64); --space-24: var(--sp-96);
-
-  --radius-sm: var(--radius-chip);
-  --radius-md: var(--radius-field);
-  --radius-lg: var(--radius-card);
-  --radius-full: var(--radius-pill);
-
-  --container-max: var(--wrap);
-  --ease-out: var(--ease);
-  --duration-fast: var(--dur-fast);
-  --duration-base: var(--dur-base);
-}
