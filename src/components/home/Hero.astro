@@ -3,7 +3,8 @@
  * Home · first screen (proba 18–22.12). Stands still as a backdrop while the sheet with the site slides over it.
  * Badge on a strap hanging from the menu pill (three.js, src/scripts/badge.js) ·
  * "Продуктова дизайнерка" (display; letters get thinner under the mouse) · lead ·
- * handwritten "secret formula" ↙ and "to cases" ↘ in the bottom corners of the grid (from 1024).
+ * handwritten "secret formula" ↙ and "to cases" ↘ in the bottom corners of the grid (from 720).
+ * The whole screen fits the window height: sizes in tokens.css (--g), badge and gaps in badge.js.
  */
 import { getImage } from 'astro:assets';
 import { type Lang, useTranslations } from '../../i18n/ui';
@@ -78,16 +79,17 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   .hero__lead { margin: var(--stack-h1) auto 0; max-width: var(--measure); color: var(--text-muted); text-wrap: balance; }
   .hero__title :global(.w) { display: inline-block; white-space: nowrap; }
   .hero__title :global(.w span) { display: inline-block; transition: font-weight .25s; }
-  @media (min-width: 900px) { .hero__title { white-space: nowrap; } }
-  /* the title is never wider than the grid (logo → CV, up to 1120; 100vw − 96 − 16 for the Windows scrollbar).
-     Size = grid width / phrase width per 1 px of size: UA 12.3 → 91 px; EN 8.32 → stays 95 */
+  @media (min-width: 720px) { .hero__title { white-space: nowrap; } }
+  /* the title is never wider than the grid (logo → CV; 100vw − 96 − 16 for the Windows scrollbar).
+     Size = grid width / phrase width per 1 px of size: UA 12.3, EN 8.32 */
   .hero { --h-ratio: 12.3; }
   :global(:root:lang(en)) .hero { --h-ratio: 8.32; }
+  @media (min-width: 720px) and (max-width: 1139px) { .hero__title { font-size: min(var(--display-size), calc((100vw - 64px) / var(--h-ratio))); } }
   @media (min-width: 1140px) {
     .hero__title { width: max-content; margin-left: 50%; transform: translateX(-50%); font-size: min(var(--display-size), calc(min(var(--wrap), 100vw - 112px) / var(--h-ratio))); }
   }
 
-  /* handwritten formula: secondary text (grey), 18/26 like all handwriting, a slightly thicker stroke (Retrievse is thin) */
+  /* handwritten formula: secondary text (grey), --note-size like all handwriting, a slightly thicker stroke (Retrievse is thin) */
   .formula {
     position: absolute; z-index: 3; top: calc(100% + var(--sp-160)); right: 50%; margin: 0; max-width: 260px;
     text-align: left; pointer-events: none; color: var(--text-muted);
@@ -96,8 +98,8 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   }
   .formula b { display: block; margin-top: var(--sp-4); font-weight: var(--fw-regular); }
   .formula .mark :global(.m-under), .formula .m-under { display: block; left: -3%; top: calc(100% + .1em); width: 106%; height: .36em; }
-  @media (min-width: 1024px) { .formula { max-width: none; } .formula b { white-space: nowrap; } }
-  @media (max-width: 1023px) { .formula { position: static; margin: var(--sp-40) auto 0; text-align: center; } }
+  @media (min-width: 720px) { .formula { max-width: none; } .formula b { white-space: nowrap; } }
+  @media (max-width: 719px) { .formula { position: static; margin: var(--sp-24) auto 0; text-align: center; } }
   @media (max-width: 719px) { .formula .mark { display: inline-block; white-space: normal; max-width: 100%; } }
 
   /* "to cases" (was "scroll", 23.12): handwritten word + a little line a stroke runs down */
@@ -110,12 +112,22 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   .scroll-cue:hover .scroll-cue__word { text-decoration: underline; text-underline-offset: 4px; }
   @media (prefers-reduced-motion: reduce) { .scroll-cue__line::after { animation: none; transform: none; } }
 
-  /* from 1024: formula ↙ (from the left edge of the logo) and "to cases" ↘ (to the right edge of CV), bottoms 24 from the screen edge;
+  /* from 720: formula ↙ (from the left edge of the logo) and "to cases" ↘ (to the right edge of CV), bottoms 24 from the screen edge;
      the four corners hold the frame, the centre (badge + title) stays free */
-  @media (min-width: 1024px) {
+  @media (min-width: 720px) {
     .stage { --hero-edge: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
     .hero, .hero__text { position: static; }
     .formula { top: auto; bottom: var(--sp-24); right: auto; left: var(--hero-edge); transform-origin: 0 100%; }
     .scroll-cue { left: auto; right: var(--hero-edge); transform: none; }
+  }
+  /* phone: tighter bottom; on a short one "to cases" gives its place to the badge */
+  @media (max-width: 719px) {
+    .stage { padding-bottom: var(--sp-96); }
+    .scroll-cue { bottom: var(--sp-16); }
+    .scroll-cue__line { height: var(--sp-24); }
+  }
+  @media (max-width: 719px) and (max-height: 699px) {
+    .stage { padding-bottom: var(--sp-24); }
+    .scroll-cue { display: none; }
   }
 </style>

@@ -144,9 +144,9 @@ const items = await Promise.all(pockets.map(async (p) => {
   /* touch: the phone never climbs, so no reserve for it between the pockets — closer than the next section */
   @media (hover: none) and (max-width: 899px) { .pockets { row-gap: calc(var(--sp-160) - var(--wall)); padding-top: calc(var(--sp-96) - var(--space-block) - var(--wall)); } }
 
-  /* 2 × 2 from 900: exactly 240 down to the wall, from the heading and from the row above (23.12); lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
+  /* 2 × 2 from 900: exactly --space-section (200 laptop, 240 large) down to the wall, from the heading and from the row above (23.12). On hover the phone climbs .55 × --bh above the box, so do not make the gap smaller; lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
   @media (min-width: 900px) {
-    .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-40); --bh: clamp(280px, 22vw, 340px); row-gap: calc(var(--sp-240) - var(--wall)); padding-top: calc(var(--sp-240) - var(--space-block) - var(--wall)); }
+    .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-40); --bh: min(clamp(280px, 22vw, 340px), calc(280px + 60 * var(--g))); row-gap: calc(var(--space-section) - var(--wall)); padding-top: calc(var(--space-section) - var(--space-block) - var(--wall)); }
     .pocket__phone { --pw: calc(var(--bh) * .8); border-radius: 32px; border-width: 7px; }
   }
   @media (prefers-reduced-motion: reduce) { .pocket__phone, .pocket__front { transition: none; } }

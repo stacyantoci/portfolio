@@ -73,23 +73,47 @@ async function paintBadge(layer) {
   return { front: front.toDataURL('image/png'), back: back.toDataURL('image/png'), strap: css('--badge-strap'), card };
 }
 
-// Layer size: from the top of the hero to the end of the first screen + 240 reserve, so the card is never cut by a straight line.
-// The phrase (title + lead) sits in the middle of the screen; the badge hangs above it, 96 px gap.
-const CARD_TOP_MIN = 168;   // header bottom 72 → badge: 96
+// First screen fits the window (23.12): badge, strap and gap grow with its height, then the layer gets its size.
+// The layer goes from the top of the hero to the end of the first screen + 240 reserve, so the card is never cut by a straight line.
+const mix = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k));
+
+// height of the window with the phone address bar shown (100svh): does not jump while scrolling
+function screenHeight() {
+  let probe = document.getElementById('svh');
+  if (!probe) {
+    probe = document.createElement('i'); probe.id = 'svh';
+    probe.style.cssText = 'position:fixed;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.append(probe);
+  }
+  return probe.offsetHeight;
+}
+
 function badgeFrame(layer, spacer, text) {
-  const Y0 = layer.offsetTop;
+  const Y0 = layer.offsetTop, stage = layer.closest('.stage');
   const m = document.querySelector('.top__menu').getBoundingClientRect();
   // The strap hangs from the middle of the menu pill. The header is fixed and the first screen starts at the top of the page, so the menu
   // position in the window is enough. Never subtract the current top of .stage: near the footer it has scrolled away (up to -562 px),
   // and a resize or zoom there put the anchor below the card: no strap, the card shakes (23.12)
   const anchorTopPx = Math.round(m.top + m.height / 2) - Y0;
-  const card = Math.min(286, (innerWidth - 48) / 1.406);
-  const screenH = innerHeight, textH = text.offsetHeight;
-  const CARD_TOP = Math.max(CARD_TOP_MIN, Math.round(screenH / 2 - textH / 2 - 96 - card));
-  spacer.style.height = CARD_TOP + card + 96 + 'px';
-  const H = Math.max(Math.round(screenH) - Y0, CARD_TOP + card + 96 + textH + 240 - Y0);
+  const screenH = screenHeight(), textH = text.offsetHeight, wide = innerWidth >= 720;
+  // under the text: from 720 the row with the formula and "to cases" (136), on a phone the bottom padding of .stage
+  const free = screenH - textH - (wide ? 136 : parseFloat(getComputedStyle(stage).paddingBottom));
+  let top, gap, card;   // top of the card · card → title · card height
+  if (wide) {   // laptop (up to 780 high) → large (from 900)
+    const k = (screenH - 780) / 120;
+    top = Math.round(mix(104, 168, k)); gap = Math.round(mix(40, 96, k));
+    card = Math.max(120, Math.min(Math.round(mix(195, 286, (screenH - 685) / 215)), free - top - gap));
+    if (k >= 1) top = Math.max(168, Math.round(screenH / 2 - textH / 2 - gap - card));   // tall screen: the phrase sits in the middle
+  } else {
+    const full = Math.min(286, (innerWidth - 48) / 1.406, Math.round(screenH * .337)), k = (free - full - 128) / 136;
+    top = Math.round(mix(104, 168, k)); gap = Math.round(mix(24, 96, k));
+    card = k > 0 ? full : Math.min(full, Math.max(120, free - 128));
+  }
+  spacer.style.height = top + card + gap + 'px';
+  stage.style.top = Math.min(0, screenH - stage.offsetHeight) + 'px';   // still taller than the window (tiny phones): scrolls to its own end before the sheet covers it
+  const H = Math.max(screenH - Y0, top + card + gap + textH + 240 - Y0);
   layer.style.height = H + 'px';
-  return { size: card / H, strapLength: Math.min(1, Math.max(0, ((CARD_TOP - Y0) / H - 0.12) / 0.3)), anchorTopPx };
+  return { size: card / H, strapLength: Math.min(1, Math.max(0, ((top - Y0) / H - 0.12) / 0.3)), anchorTopPx };
 }
 
 // The layer spans the full width so the card is never cut, but text and buttons under it stay clickable:
