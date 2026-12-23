@@ -32,6 +32,7 @@ export const pockets: Pocket[] = [
     tags: { uk: ['Навчальний проєкт', 'B2C', 'Брендинг', 'UI'], en: ['Case study', 'B2C', 'Branding', 'UI'] },
     shot: lagomHome,
     framed: true,
+    slug: 'lagom',
   },
   {
     title: {

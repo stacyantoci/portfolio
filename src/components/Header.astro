@@ -55,6 +55,15 @@ const items: [Section, string][] = [
     const fixed = top.dataset.current;
     let cur: HTMLAnchorElement | null = fixed ? links.find((a) => a.dataset.sec === fixed) ?? null : null;
     let raf = 0;
+    // The pill itself on whole pixels too (words have fractional widths, and it is centred), so the gap around the outline is exactly 4 on every side.
+    const snap = () => {
+      links.forEach((a) => { a.style.width = ''; }); menu.style.translate = '';
+      if (matchMedia('(max-width: 719px)').matches) return;
+      const ws = links.map((a) => Math.ceil(a.getBoundingClientRect().width));
+      links.forEach((a, i) => { a.style.width = `${ws[i]}px`; });
+      const left = menu.getBoundingClientRect().left;
+      menu.style.translate = `${Math.round(left) - left}px`;
+    };
     const place = () => {
       links.forEach((a) => a.classList.toggle('on', a === cur));
       ind.classList.toggle('on', !!cur);
@@ -76,10 +85,11 @@ const items: [Section, string][] = [
       if (!cur && next) { ind.style.transition = 'opacity .3s'; cur = next; place(); ind.getBoundingClientRect(); ind.style.transition = ''; }
       else { cur = next; place(); }
     };
+    snap();
     if (fixed) { ind.style.transition = 'none'; place(); ind.getBoundingClientRect(); ind.style.transition = ''; }
     else { addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true }); check(); }
-    addEventListener('resize', place);
-    document.fonts?.ready.then(place);
+    addEventListener('resize', () => { snap(); place(); });
+    document.fonts?.ready.then(() => { snap(); place(); });
 
     // Burger (phone): opens / closes the menu; closes after a tap on a section, a tap outside and Esc.
     const btn = top.querySelector<HTMLButtonElement>('.top__burger')!;

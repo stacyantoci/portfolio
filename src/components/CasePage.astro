@@ -32,6 +32,7 @@ const metaRows = [
   [t('case.timeline'), data.meta.timeline],
   [t('case.team'), data.meta.team],
   [t('case.platform'), data.meta.platform],
+  [t('case.tools'), data.meta.tools],
 ].filter(([, v]) => v);
 
 // title split around the circled words
@@ -42,7 +43,7 @@ const title = at < 0
 ---
 <BaseLayout lang={lang} title={`${data.title} — Stacy Antoci`} description={data.summary} noindex={data.draft} current="cases">
   {data.draft && (
-    <div class="draft-banner t-caption" role="note">{lang === 'uk' ? 'Чернетка — цього кейсу немає на головній, його видно лише за прямим посиланням' : 'Draft — not listed on the home page, visible by direct link only'}</div>
+    <div class="draft-banner t-caption" role="note">{lang === 'uk' ? 'Чернетка: на живому сайті цей кейс не відкривається з головної' : 'Draft: on the live site this case does not open from the home page'}</div>
   )}
   <article class="case">
     <header class="wrap case__hero">
@@ -222,6 +223,8 @@ const title = at < 0
   .prose :global(a) { color: var(--text-link); }
   .prose :global(blockquote) { padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
   .prose :global(blockquote p) { color: var(--text-strong); }
+  /* a place kept for a picture: says what will be here */
+  .prose :global(.todo-shot) { display: grid; place-content: center; aspect-ratio: 16 / 9; padding: var(--sp-24); text-align: center; background: var(--bg-sunken); border-radius: var(--radius-card); color: var(--text-muted); }
   .prose :global(hr) { border: 0; border-top: 1px solid var(--border); margin-block: var(--sp-32); }
   .prose :global(code) { font-family: var(--font-mono); font-size: .9em; }
 </style>

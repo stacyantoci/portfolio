@@ -22,7 +22,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const items = await Promise.all(pockets.map(async (p) => {
   const entry = p.slug ? await getEntry('cases', `${p.slug}/${lang}`) : undefined;
-  const href = entry && isPublished(entry) ? url(lang, `cases/${p.slug}`) : undefined;
+  // on the branch preview drafts open too, so a case can be read before it goes live; on the live site they stay "Coming soon"
+  const open = entry && (isPublished(entry) || process.env.PREVIEW === '1');
+  const href = open ? url(lang, `cases/${p.slug}`) : undefined;
   const title = tie(esc(p.title[lang])), m = p.mark ? tie(esc(p.mark[lang])) : '';
   return {
     ...p, href,
@@ -136,7 +138,7 @@ const items = await Promise.all(pockets.map(async (p) => {
   }
   @media (hover: none) { .pocket__phone { transform: translateY(calc(var(--bh) * 0.5)) scale(.7); } }
   /* touch: the phone never climbs, so no reserve for it between the pockets — closer than the next section */
-  @media (hover: none) and (max-width: 899px) { .pockets { row-gap: var(--sp-160); } }
+  @media (hover: none) and (max-width: 899px) { .pockets { row-gap: var(--sp-160); padding-top: var(--sp-24); } }
 
   /* 2 × 2 from 900: lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
   @media (min-width: 900px) {

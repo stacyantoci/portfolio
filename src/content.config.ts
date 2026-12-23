@@ -24,6 +24,7 @@ const cases = defineCollection({
         timeline: z.string(),
         team: z.string().optional(),
         platform: z.string().optional(),
+        tools: z.string().optional(),
       }),
       deliverables: z.array(z.string()).default([]),
       metrics: z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]),
