@@ -1,5 +1,6 @@
 ---
 title: Clearing a year of visual debt without losing what users recognised
+mark: "a year"
 summary: The home screen had grown cluttered from a year of urgent additions. I pushed back on a radical redesign and instead rebuilt its hierarchy, contrast and calm.
 caseNumber: "001-C"
 order: 3

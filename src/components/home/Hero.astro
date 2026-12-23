@@ -1,0 +1,121 @@
+---
+/**
+ * Home · first screen (proba 18–22.12). Stands still as a backdrop while the sheet with the site slides over it.
+ * Badge on a strap hanging from the menu pill (three.js, src/scripts/badge.js) ·
+ * "Продуктова дизайнерка" (display; letters get thinner under the mouse) · lead ·
+ * handwritten "secret formula" ↙ and "to cases" ↘ in the bottom corners of the grid (from 1024).
+ */
+import { getImage } from 'astro:assets';
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { tie } from '../../i18n/tie';
+import { badge } from '../../data/home';
+import me from '../../assets/home/me.png';
+import mini from '../../assets/home/mini-stasia.webp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const photo = await getImage({ src: me, width: 640, format: 'webp' });
+---
+<div class="stage canvas-dots" id="top">
+  <div class="badge-layer" id="badge" aria-hidden="true"
+    data-text={JSON.stringify(badge[lang])} data-photo={photo.src} data-buddy={mini.src}></div>
+  <section class="wrap hero">
+    <div class="hero__badge" aria-hidden="true"></div>
+    <div class="hero__text">
+      <h1 class="t-display hero__title" id="hero"><span class="hero__line">{t('hero.title1')}</span> <span class="hero__line">{t('hero.title2')}</span></h1>
+      <p class="hero__lead t-body-lg">{tie(t('hero.lead1'))} {tie(t('hero.lead2'))}</p>
+      <p class="formula">{tie(t('hero.formula1'))}<br /><b>{tie(t('hero.formula2'))} <span class="mark mark--under">{tie(t('hero.formula3'))}<svg class="m-under" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2 8C18 4 34 10 51 6C67 3 82 9 98 4" /></svg></span></b></p>
+    </div>
+  </section>
+  <a class="scroll-cue" href="#cases" aria-label={t('hero.scrollLabel')}><span class="scroll-cue__word">{t('hero.scroll')}</span><span class="scroll-cue__line"></span></a>
+</div>
+
+<script>
+  import { initBadge } from '../../scripts/badge.js';
+
+  const h = document.getElementById('hero')!;
+  const lead = document.querySelector<HTMLElement>('.hero__lead')!;
+
+  // the lead is as wide as the title (not narrower than 680: a 2-line title would make a 4-line lead)
+  const fit = () => { lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(h.getBoundingClientRect().width)) + 'px'; };
+  addEventListener('resize', fit); fit();
+
+  // the formula draws its wave 1 s after opening (the hero stands still, so it never "arrives" on screen)
+  setTimeout(() => document.querySelectorAll('.formula .mark').forEach((m) => m.classList.add('drawn')), 1000);
+
+  // "under the cursor" (21.12): every letter within 160 px gets thinner, 800 → 100. Mouse only
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    h.querySelectorAll('.hero__line').forEach((l) => {
+      l.innerHTML = l.textContent!.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`).join(' ');
+    });
+    const L = [...h.querySelectorAll<HTMLElement>('.w span')];
+    const BASE = 800, TO = 100, RAD = 160;
+    let raf = 0;
+    addEventListener('mousemove', (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => L.forEach((s) => {
+        const r = s.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        const k = Math.max(0, 1 - d / RAD);
+        s.style.fontWeight = k ? String(Math.round(BASE + (TO - BASE) * k)) : '';
+      }));
+    });
+  }
+
+  document.fonts?.ready.then(() => { fit(); initBadge(); });
+</script>
+
+<style>
+  /* the backdrop sticks while the sheet slides over it; at the end it leaves together with the sheet */
+  .stage { position: sticky; top: 0; z-index: 1; min-height: 100vh; min-height: 100svh; padding-bottom: var(--sp-120); }
+  .badge-layer { position: absolute; z-index: 6; top: 0; left: 0; width: 100%; pointer-events: none; }
+  .badge-layer :global(.lanyard) { position: absolute; inset: 0; overflow: hidden; }
+  .badge-layer :global(.lanyard-canvas) { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
+
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: unsafe center; padding-top: var(--sp-80); text-align: center; }
+  .hero__badge { height: 420px; margin-top: calc(-1 * var(--sp-80)); }   /* room for the badge; the badge itself is in .badge-layer */
+  .hero__text { position: relative; max-width: var(--wrap); }
+  .hero__lead { margin: var(--stack-h1) auto 0; max-width: var(--measure); color: var(--text-muted); text-wrap: balance; }
+  .hero__title :global(.w) { display: inline-block; white-space: nowrap; }
+  .hero__title :global(.w span) { display: inline-block; transition: font-weight .25s; }
+  @media (min-width: 900px) { .hero__title { white-space: nowrap; } }
+  /* the title is never wider than the grid (logo → CV, up to 1120; 100vw − 96 − 16 for the Windows scrollbar).
+     Size = grid width / phrase width per 1 px of size: UA 12.3 → 91 px; EN 8.32 → stays 95 */
+  .hero { --h-ratio: 12.3; }
+  :global(:root:lang(en)) .hero { --h-ratio: 8.32; }
+  @media (min-width: 1140px) {
+    .hero__title { width: max-content; margin-left: 50%; transform: translateX(-50%); font-size: min(var(--display-size), calc(min(var(--wrap), 100vw - 112px) / var(--h-ratio))); }
+  }
+
+  /* handwritten formula: secondary text (grey), 18/26 like all handwriting, a slightly thicker stroke (Retrievse is thin) */
+  .formula {
+    position: absolute; z-index: 3; top: calc(100% + var(--sp-160)); right: 50%; margin: 0; max-width: 260px;
+    text-align: left; pointer-events: none; color: var(--text-muted);
+    font: var(--fw-regular) var(--note-size)/var(--note-lh) var(--font-note); -webkit-text-stroke: .35px currentColor;
+    transform: rotate(-4deg);
+  }
+  .formula b { display: block; margin-top: var(--sp-4); font-weight: var(--fw-regular); }
+  .formula .mark :global(.m-under), .formula .m-under { display: block; left: -3%; top: calc(100% + .1em); width: 106%; height: .36em; }
+  @media (min-width: 1024px) { .formula { max-width: none; } .formula b { white-space: nowrap; } }
+  @media (max-width: 1023px) { .formula { position: static; margin: var(--sp-40) auto 0; text-align: center; } }
+  @media (max-width: 719px) { .formula .mark { display: inline-block; white-space: normal; max-width: 100%; } }
+
+  /* "to cases" (was "scroll", 23.12): handwritten word + a little line a stroke runs down */
+  .scroll-cue { position: absolute; left: 50%; bottom: var(--sp-24); display: grid; justify-items: center; gap: var(--sp-8); transform: translateX(-50%); color: var(--text-muted); text-decoration: none; }
+  .scroll-cue:hover { color: var(--text-muted); }
+  .scroll-cue__word { font: var(--fw-regular) var(--note-size)/var(--note-lh) var(--font-note); transform: rotate(-4deg); }
+  .scroll-cue__line { position: relative; width: 2px; height: var(--sp-48); border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+  .scroll-cue__line::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; transform: translateY(-100%); animation: cue 1.8s var(--ease) infinite; }
+  @keyframes cue { 0% { transform: translateY(-100%); } 55% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+  .scroll-cue:hover .scroll-cue__word { text-decoration: underline; text-underline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .scroll-cue__line::after { animation: none; transform: none; } }
+
+  /* from 1024: formula ↙ (from the left edge of the logo) and "to cases" ↘ (to the right edge of CV), bottoms 24 from the screen edge;
+     the four corners hold the frame, the centre (badge + title) stays free */
+  @media (min-width: 1024px) {
+    .stage { --hero-edge: max(var(--gutter), calc((100% - var(--wrap)) / 2)); }
+    .hero, .hero__text { position: static; }
+    .formula { top: auto; bottom: var(--sp-24); right: auto; left: var(--hero-edge); transform-origin: 0 100%; }
+    .scroll-cue { left: auto; right: var(--hero-edge); transform: none; }
+  }
+</style>

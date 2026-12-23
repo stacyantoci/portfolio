@@ -1,5 +1,6 @@
 ---
 title: Fixing a leaky funnel by putting the core feature first
+mark: "first"
 summary: Low retention and high post-trial churn in an ML mineral identification app. I traced it to onboarding friction and a scan-limit bug that punished users for errors.
 caseNumber: "001-A"
 order: 1

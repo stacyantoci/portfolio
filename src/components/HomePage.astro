@@ -1,21 +1,79 @@
 ---
+/**
+ * Home page (proba base/_proba-komponenty.html, chosen variants 22.12).
+ * Layout: the first screen stands still as a backdrop; the sheet with the site body slides over it;
+ * at the end the sheet leaves and uncovers the footer with the mailbox (BaseLayout home mode).
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from './sections/Hero.astro';
-import Cases from './sections/Cases.astro';
-import Testimonials from './sections/Testimonials.astro';
-import Break from './sections/Break.astro';
-import About from './sections/About.astro';
-import Contact from './sections/Contact.astro';
+import Hero from './home/Hero.astro';
+import Cases from './home/Cases.astro';
+import Testimonials from './home/Testimonials.astro';
+import About from './home/About.astro';
 import type { Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 ---
-<BaseLayout lang={lang}>
-  <Hero lang={lang} />
+<BaseLayout lang={lang} home>
+  <Hero lang={lang} slot="stage" />
   <Cases lang={lang} />
   <Testimonials lang={lang} />
-  <Break lang={lang} />
   <About lang={lang} />
-  <Contact lang={lang} />
+  <span class="pill t-button" id="pill" aria-hidden="true" slot="overlay"></span>
 </BaseLayout>
+
+<script>
+  // Sticker label next to the cursor over pockets and garland cards ("Read case →", "Read on LinkedIn ↗"). Mouse only.
+  const pill = document.getElementById('pill')!;
+  document.querySelectorAll<HTMLElement>('[data-pill]').forEach((el) => {
+    el.addEventListener('pointerenter', () => { pill.textContent = el.dataset.pill!; });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      pill.style.left = e.clientX + 'px'; pill.style.top = e.clientY + 'px'; pill.classList.add('on');
+    });
+    el.addEventListener('pointerleave', () => pill.classList.remove('on'));
+  });
+
+  // the logo (header and footer) on the home page: smooth scroll to the very top instead of reloading
+  document.querySelectorAll<HTMLAnchorElement>('.top__logo, .foot__logo').forEach((a) => a.addEventListener('click', (e) => {
+    if (a.pathname !== location.pathname) return;
+    e.preventDefault(); history.replaceState(null, '', location.pathname);
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+</script>
+
+<style>
+  /* sections of the sheet: headings centred, like the whole site */
+  :global(.is-home .sec) { padding-top: var(--space-section); scroll-margin-top: var(--sp-80); }
+  :global(.is-home .sec__head) { max-width: var(--measure); margin-inline: auto; text-align: center; }
+  :global(.is-home .sec__body) { margin-top: var(--space-block); }
+  /* edges of the sheet, the same at the top (→ "Cases") and at the bottom (board →): never less than the gaps inside a section (heading → pockets 240).
+     240 from 900 px, 160 below (small screens will be tuned later, 23.12) */
+  :global(.is-home .sheet) { --sheet-edge: var(--sp-160); padding-bottom: var(--sheet-edge); }
+  :global(.is-home .sheet > .sec:first-child) { padding-top: var(--sheet-edge); }
+  @media (min-width: 900px) { :global(.is-home .sheet) { --sheet-edge: var(--sp-240); } }
+
+  /* the sticker label: white, action-blue outline 2 px, white rim and hard shadow, slightly tilted, just below the arrow's tail */
+  .pill {
+    --stk-line: var(--action-bg); --stk-w: 2px;
+    --stk: 0 0 0 var(--stk-w) var(--stk-line), 0 0 0 4px #fff, 1px 2.5px 0 4px rgb(17 17 17 / .24);
+    position: fixed; z-index: 210; left: 0; top: 0; display: flex; align-items: center; height: var(--ctl-s); padding: 0 var(--sp-20);
+    border-radius: var(--radius-pill); background: var(--bg-card); color: var(--text-strong); box-shadow: var(--stk);
+    pointer-events: none; white-space: nowrap; opacity: 0;
+    transform-origin: 0 0; transform: translate(20px, 24px) rotate(-3deg) scale(.6); transition: opacity .2s, transform .25s var(--ease);
+  }
+  .pill.on { opacity: 1; transform: translate(20px, 24px) rotate(-3deg) scale(1); }
+  @media (hover: none) { .pill { display: none; } }
+
+  /* Cursor "Sticker Arrow" — from Cursor Lab (github.com/oleksand4rux-del/cursor-lab), MIT License, Copyright (c) 2026 Oleksandr Yeromin.
+     Colours changed for a light page: #111 outline and shadow; over pockets and cards the outline is the action blue (#2F5BEA = --raw-accent).
+     Drawn by the system as a 32 × 32 SVG; mouse only. */
+  @media (pointer: fine) {
+    :global(.is-home), :global(.is-home *) {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='rgba(17,17,17,.24)' stroke='rgba(17,17,17,.24)' stroke-width='5.4' stroke-linejoin='round' stroke-linecap='round' transform='translate(.7 1.4)'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='%23fff' stroke-width='5.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='%23111' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3C/svg%3E") 7 5, auto !important;
+    }
+    :global(.is-home [data-pill]), :global(.is-home [data-pill] *) {
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='rgba(17,17,17,.24)' stroke='rgba(17,17,17,.24)' stroke-width='5.4' stroke-linejoin='round' stroke-linecap='round' transform='translate(.7 1.4)'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='%23fff' stroke-width='5.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3Cg fill='%23fff' stroke='%232F5BEA' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7.5 5.5 L24.5 14 L16.8 16.6 L13.4 24.2 Z'/%3E%3C/g%3E%3C/svg%3E") 7 5, auto !important;
+    }
+  }
+</style>

@@ -1,107 +1,175 @@
 /*
  * Design tokens — the single source of truth for the visual language.
- * Mirror of Figma variables: change a value here and it updates everywhere.
- * Values are a neutral starting point; replace them with your own palette and type.
+ * Values come from the kit probas (base/_proba-kit.html + base/_proba-komponenty.html, decisions 18–22.12).
+ * Do not invent values here: change them in the kit first.
+ *
+ * Level 1 · RAW    — palette, fonts, spacing scale. Changed here and nowhere else.
+ * Level 2 · ROLES  — what components use: text styles, spacing roles, colour roles, shadows, control sizes.
+ *                    Phone by default, tablet from 720, desktop from 1140.
  */
 
+/* =====================================================================
+   LEVEL 1 · RAW
+   ===================================================================== */
 :root {
-  /* ---------- Color: primitives ---------- */
-  --sand-50: #faf7f2;
-  --sand-100: #f4efe6;
-  --sand-200: #e6ddcf;
-  --sand-500: #9a8f80;
-  --ink-700: #3a3747;
-  --ink-800: #2a2836;
-  --ink-900: #1f1d2b;
-  --accent-400: #ff8a65;
-  --accent-500: #f26b43;
-  --accent-600: #d9532b;
+  /* palette (22.12): orange · dark blue */
+  --raw-paper-1: #FBFAF7; --raw-paper-2: #F2F0EB; --raw-paper-3: #E6E2DA; --raw-white: #FFFFFF;
+  --raw-ink-900: #111111; --raw-ink-700: #2B2B2B; --raw-ink-500: #5E5E5E; --raw-ink-300: #A6A6A6;
+  --raw-line: #E3E0D9;
+  --raw-green: #2E9B63;
+  --raw-accent: #2F5BEA;        /* action colour: white text 5.5:1 */
+  --raw-accent-hover: #2549D6;
+  --raw-accent-ink: #FFFFFF;
+  --a1: #FDD2B3;                /* accent 1 — objects */
+  --a1-mid: #FBC49F;
+  --a1-deep: #F8B48A;
+  --a1-strong: #EE7A33;         /* accent 1 lines: ovals, waves */
+  --a2: #D3E0FB;                /* accent 2 — plates */
+  --raw-deco-strong: #111111;
+  --canvas: #F2F0EB; --canvas-dot: #CFCBC2;   /* the "desk": FigJam-like dotted canvas under the sheet */
 
-  /* ---------- Color: semantic (use these in components) ---------- */
-  --color-bg: var(--sand-50);
-  --color-surface: #ffffff;
-  --color-text: var(--ink-900);
-  --color-text-muted: #6b6578;
-  --color-border: var(--sand-200);
-  --color-accent: var(--accent-600);
-  --color-accent-hover: var(--accent-500);
-  --color-on-accent: #ffffff;
+  /* materials (home objects, not palette roles): cords, phone frame, metal ring, wooden clothespins */
+  --raw-string: #8C8880;
+  --raw-phone-frame: #1B1B1B;
+  --raw-metal: #9AA0A6;
+  --raw-wood-1: #E7C9A2; --raw-wood-2: #F3DCBD; --raw-wood-3: #B9935F; --raw-wood-4: #E2C197;
 
-  /* ---------- Typography ---------- */
-  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* fonts and weights (18.12, headings and handwriting 21.12) */
+  --font-sans: 'Fixel Text', system-ui, -apple-system, 'Segoe UI', sans-serif;   /* text, h3, everything clickable */
+  --font-display: 'Fixel V', 'Fixel Text', sans-serif;                           /* display, h1, h2 */
+  --font-note: 'Retrievse NC', 'Note Fallback', 'Segoe Print', cursive;          /* handwriting: only what is not clickable */
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --fw-regular: 400;
+  --fw-strong: 700;
+  --fw-display: 800;            /* Display ExtraBold */
+  --wd-display: 100%;
+  --ff-display: "ss01", "ss02", "ss07", "ss10", "ss11";   /* curved AMNVWY · curved XKЯЖ · g · e/е · l */
 
-  --text-xs: 0.75rem;   /* 12 */
-  --text-sm: 0.875rem;  /* 14 */
-  --text-base: 1rem;    /* 16 */
-  --text-lg: 1.25rem;   /* 20 */
-  --text-xl: 1.75rem;   /* 28 */
-  --text-2xl: 2.5rem;   /* 40 */
-  --text-3xl: clamp(2.75rem, 6vw, 4.5rem); /* 44 → 72, fluid */
+  /* tracking */
+  --ls-tight: -0.02em;
+  --ls-snug: -0.01em;
+  --ls-normal: 0;
 
-  --leading-tight: 1.1;
-  --leading-normal: 1.6;
-  --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-bold: 700;
+  /* spacing scale, px — no other numbers in spacing */
+  --sp-4: 4px;   --sp-8: 8px;   --sp-12: 12px; --sp-16: 16px;
+  --sp-20: 20px; --sp-24: 24px; --sp-32: 32px; --sp-40: 40px;
+  --sp-48: 48px; --sp-56: 56px; --sp-64: 64px; --sp-80: 80px;
+  --sp-96: 96px; --sp-120: 120px; --sp-160: 160px; --sp-200: 200px; --sp-240: 240px;
 
-  /* ---------- Spacing (4px grid) ---------- */
-  --space-1: 0.25rem;  /* 4 */
-  --space-2: 0.5rem;   /* 8 */
-  --space-3: 0.75rem;  /* 12 */
-  --space-4: 1rem;     /* 16 */
-  --space-6: 1.5rem;   /* 24 */
-  --space-8: 2rem;     /* 32 */
-  --space-12: 3rem;    /* 48 */
-  --space-16: 4rem;    /* 64 */
-  --space-24: 6rem;    /* 96 */
+  /* radii: padding inside a card = its radius */
+  --radius-sheet: 40px; --radius-card: 24px; --radius-field: 16px; --radius-chip: 8px; --radius-pill: 999px;
 
-  /* ---------- Radius ---------- */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-full: 999px;
-
-  /* ---------- Shadow ---------- */
-  --shadow-sm: 0 1px 2px rgb(31 29 43 / 0.06);
-  --shadow-md: 0 8px 24px rgb(31 29 43 / 0.08);
-
-  /* ---------- Layout & motion ---------- */
-  --container-max: 1120px;
-  --gutter: var(--space-4);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 150ms;
-  --duration-base: 250ms;
+  --wrap: 1120px;
+  --measure: 34em;
 }
 
-@media (min-width: 768px) {
-  :root { --gutter: var(--space-8); }
-}
+/* =====================================================================
+   LEVEL 2 · ROLES
+   ===================================================================== */
+:root {
+  /* text: size / line / weight / tracking (step 1.25) */
+  --display-size: 31px; --display-lh: 36px; --display-w: var(--fw-display); --display-ls: var(--ls-tight);
+  --h1-size: 25px;      --h1-lh: 30px;      --h1-w: var(--fw-display);      --h1-ls: var(--ls-tight);
+  --h2-size: 25px;      --h2-lh: 30px;      --h2-w: var(--fw-display);      --h2-ls: var(--ls-snug);
+  --h3-size: 20px;      --h3-lh: 26px;      --h3-w: var(--fw-strong);       --h3-ls: var(--ls-snug);
+  --fact-size: 25px;    --fact-lh: 28px;    --fact-w: var(--fw-strong);     --fact-ls: var(--ls-tight);
+  --body-lg-size: 16px; --body-lg-lh: 24px;
+  --body-sm-size: 16px; --body-sm-lh: 24px;
+  --caption-size: 13px; --caption-lh: 20px;
+  --button-size: 16px;  --button-lh: 20px;
+  --note-size: 18px;    --note-lh: 26px;    /* handwriting: 18/26 everywhere, grey (22.12) */
 
-/* Dark theme: only semantic tokens change */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --color-bg: var(--ink-900);
-    --color-surface: var(--ink-800);
-    --color-text: var(--sand-100);
-    --color-text-muted: var(--sand-500);
-    --color-border: var(--ink-700);
-    --color-accent: var(--accent-400);
-    --color-accent-hover: var(--accent-500);
-    --color-on-accent: var(--ink-900);
+  /* spacing roles */
+  --space-section: var(--sp-120);
+  --space-section-tint: var(--sp-80);
+  --space-block: var(--sp-40);       /* section heading → content */
+  --space-item: var(--sp-16);        /* between cards */
+  --space-inside: var(--radius-card);/* text from card edge = radius */
+  --gutter: var(--sp-16);
+  --stack-h1: var(--sp-16);
+  --stack-h2: var(--sp-12);
+  --stack-h3: var(--sp-8);
+
+  /* colour roles */
+  --text-strong: var(--raw-ink-900);
+  --text: var(--raw-ink-700);
+  --text-muted: var(--raw-ink-500);
+  --text-faint: var(--raw-ink-300);
+  --text-link: var(--raw-deco-strong);
+  --bg-page: var(--raw-paper-1);
+  --bg-card: var(--raw-white);
+  --bg-subtle: var(--raw-paper-2);
+  --bg-sunken: var(--raw-paper-3);
+  --border: var(--raw-line);
+  --focus-ring: var(--raw-deco-strong);
+  --action-bg: var(--raw-accent);
+  --action-bg-hover: var(--raw-accent-hover);
+  --action-fg: var(--raw-accent-ink);
+  --decor: var(--a1);
+  --decor-strong: var(--raw-deco-strong);
+  --decor-soft: var(--a2);
+  --mark-color: var(--a1-strong);
+  --state-success: var(--raw-green);
+
+  /* home objects (22.12) */
+  --string: var(--raw-string);            /* all cords: badge strap rope, garland */
+  --phone-frame: var(--raw-phone-frame);
+  --metal: var(--raw-metal);
+  --wood-1: var(--raw-wood-1); --wood-2: var(--raw-wood-2); --wood-3: var(--raw-wood-3); --wood-4: var(--raw-wood-4);
+  --badge-card: var(--a1);                /* the badge is an accent-1 object */
+  --badge-strap: var(--a1-deep);          /* fabric strap, peach in tone with the badge */
+  --flag-hue: 220deg;                     /* mailbox flag: red in the photo → action blue */
+  --canvas-step: 20px;
+  --canvas-dots: radial-gradient(circle, var(--canvas-dot) 0.75px, transparent 1.25px);
+
+  /* shadows (22.12, one family: #111, blur = 3 × offset) */
+  --shadow-sm: 0 2px 6px rgb(17 17 17 / .14);
+  --shadow-md: 0 6px 18px rgb(17 17 17 / .14);
+  --shadow-lg: 0 16px 48px rgb(17 17 17 / .18);
+  --shadow-hard: 1px 2.5px 0 rgb(17 17 17 / .24);   /* sticker shadow without outline (menu) */
+
+  /* stickers: OUTLINE + HARD SHADOW = CLICKABLE.
+     --stk itself is built on the element (.stk), so --stk-line / --stk-w can change on hover. */
+  --stk-line: var(--raw-ink-900);
+  --stk-w: 1.5px;
+  --primary-line: #FFFFFF;          /* outline of the main (blue) sticker */
+
+  /* control sizes (22.12): L — everything tapped in header and footer; S = L − 2 × 4 */
+  --top-h: 48px;
+  --ctl-l: var(--top-h);
+  --ctl-s: calc(var(--ctl-l) - 8px);
+
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: 200ms; --dur-base: 400ms; --dur-slow: 800ms;
+}
+@media (max-width: 399px) {
+  :root { --top-h: 44px; }
+}
+@media (min-width: 720px) {
+  :root {
+    --space-section: var(--sp-160);
+    --space-section-tint: var(--sp-96);
+    --gutter: var(--sp-32);
   }
 }
-:root[data-theme='dark'] {
-  --color-bg: var(--ink-900);
-  --color-surface: var(--ink-800);
-  --color-text: var(--sand-100);
-  --color-text-muted: var(--sand-500);
-  --color-border: var(--ink-700);
-  --color-accent: var(--accent-400);
-  --color-accent-hover: var(--accent-500);
-  --color-on-accent: var(--ink-900);
+@media (min-width: 1140px) {
+  :root {
+    --display-size: 95px; --display-lh: 104px;
+    --h1-size: 61px;      --h1-lh: 68px;
+    --h2-size: 39px;      --h2-lh: 44px;
+    --h3-size: 25px;      --h3-lh: 32px;
+    --fact-size: 39px;    --fact-lh: 40px;
+    --body-lg-size: 20px; --body-lg-lh: 28px;
+
+    --space-section: var(--sp-240);
+    --space-section-tint: var(--sp-120);
+    --space-block: var(--sp-64);
+    --space-item: var(--sp-20);
+    --gutter: var(--sp-48);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root { --duration-fast: 0ms; --duration-base: 0ms; }
-}

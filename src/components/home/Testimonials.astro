@@ -1,0 +1,200 @@
+---
+/**
+ * Home · What colleagues say: a garland (decision 22.12, "wall + quotes").
+ * A rope with bows on its ends sags under the cards (Verlet physics in the script); the mouse touches the rope — it sways.
+ * Card = torn white paper on a wooden clothespin with a heart. Tap → recommendations on LinkedIn.
+ * Section background: a soft blue "wall" + two big quote marks in the page colour, lying still under the cards.
+ * Below 1024: the same garland in a wider strip that scrolls sideways and snaps to the card centre.
+ */
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { tie } from '../../i18n/tie';
+import { testimonials, recommendationsUrl } from '../../data/testimonials';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 1 14 1 8.5 1 4.4 4.2 1 8 1c3 0 5.4 1.8 7 4.5C16.6 2.8 19 1 22 1c3.8 0 7 3.4 7 7.5C29 14 25 19 15 27z"/></svg>';
+---
+<section class="sec quotes" id="quotes">
+  <div class="wrap">
+    <div class="sec__head"><h2 class="t-h2">{t('testimonials.title')}</h2></div>
+    <div class="sec__body garland" id="garland">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="4" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
+      <div class="garland__track">
+        <svg class="garland__rope" aria-hidden="true"><path class="rope" /><g class="bows" /></svg>
+        <i class="g-q g-q1" aria-hidden="true">“</i><i class="g-q g-q3" aria-hidden="true">”</i>
+        {testimonials.map((q) => (
+          <a class="g-card" href={recommendationsUrl} target="_blank" rel="noopener" data-pill={t('testimonials.read')}>
+            <span class="g-pin" aria-hidden="true" set:html={heart} />
+            <span class="g-sheet" aria-hidden="true"></span>
+            <q class="t-body-sm" set:html={tie(q.quote[lang])} />
+            <span class="g-who"><b class="t-body-sm">{q.name[lang]}</b><small class="t-caption">{q.role[lang]}</small></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Rope = a chain of points (Verlet): each point keeps flying with its speed, gravity pulls down,
+  // neighbours keep the same distance with 3.5 % slack — so the rope sags. Points the cards hang on are heavier.
+  const box = document.getElementById('garland');
+  if (box) {
+    const cards = [...box.querySelectorAll<HTMLElement>('.g-card')], G = .35, K = .975, GAP = 40;
+    const track = box.querySelector<HTMLElement>('.garland__track')!, svg = track.querySelector('.garland__rope')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const bow = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s} 1)" fill="none" stroke="var(--string)" stroke-width="1.5" stroke-linecap="round"><path d="M0 0 C-10 -12 -22 -4 -12 2 C-6 5 -2 2 0 0"/><path d="M0 0 C-4 10 -10 20 -14 26"/><path d="M0 0 C-1 12 -2 20 -6 30"/></g>`;
+    type P = { x: number; y: number; px: number; py: number; pin: boolean };
+    type Rope = { path: SVGPathElement; at: number[]; pts: P[]; N: number; seg: number; mouse: { x: number; y: number } | null };
+    let rope: Rope | null = null;
+
+    const build = () => {
+      const narrow = innerWidth < 1024, wrapW = box.clientWidth;
+      const cw = narrow ? Math.min(300, Math.round(innerWidth * .78)) : Math.min(300, Math.round(wrapW * .27));
+      box.style.setProperty('--card-w', cw + 'px');
+      const W = narrow ? GAP * 4 + cw * 3 : wrapW;
+      track.style.width = narrow ? W + 'px' : '';
+      const FR = narrow ? cards.map((_, i) => (GAP + cw / 2 + i * (cw + GAP)) / W) : [.17, .5, .83];
+      track.querySelectorAll('.g-snap').forEach((s) => s.remove());
+      if (narrow) FR.forEach((v) => { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = v * W + 'px'; track.appendChild(s); });
+      const N = 41, ax = W * .02, bx = W * .98, ay = 36;
+      const pts = Array.from({ length: N }, (_, i) => { const x = ax + (bx - ax) * i / (N - 1); return { x, y: ay, px: x, py: ay, pin: i === 0 || i === N - 1 }; });
+      svg.querySelector('.bows')!.innerHTML = bow(ax, ay, 1) + bow(bx, ay, -1);
+      rope = { path: svg.querySelector('.rope')!, at: FR.map((v) => Math.round((N - 1) * v)), pts, N, seg: (bx - ax) / (N - 1) * 1.035, mouse: null };
+      // The strip is exactly as tall as the garland at rest (rope settled, lowest corner of the lowest card),
+      // so the gap below it is the same in both languages, whatever the length of the quotes.
+      const start = pts.map((p) => ({ ...p }));
+      for (let i = 0; i < 600; i++) tick(rope);
+      hang(rope);
+      const low = Math.max(...cards.map((c) => c.querySelector('.g-sheet')!.getBoundingClientRect().bottom));
+      track.style.height = Math.round(low - track.getBoundingClientRect().top) + 'px';
+      if (!reduce) rope.pts = start;   // on screen it still falls into place
+    };
+
+    // the mouse catches the rope softly
+    box.addEventListener('pointermove', (e) => {
+      if (reduce || !rope) return;
+      const b = track.getBoundingClientRect(), m = { x: e.clientX - b.left, y: e.clientY - b.top };
+      if (rope.mouse) {
+        const dx = Math.max(-6, Math.min(6, m.x - rope.mouse.x)), dy = Math.max(-6, Math.min(6, m.y - rope.mouse.y));
+        rope.pts.forEach((p) => { if (p.pin) return; const d = Math.hypot(p.x - m.x, p.y - m.y); if (d < 60) { const f = (1 - d / 60) * .14; p.px -= dx * f; p.py -= dy * f; } });
+      }
+      rope.mouse = m;
+    }, { passive: true });
+    box.addEventListener('pointerleave', () => { if (rope) rope.mouse = null; });
+
+    // one tick of the rope
+    const tick = ({ pts, N, at, seg }: Rope) => {
+      pts.forEach((p, i) => { if (p.pin) return; const vx = (p.x - p.px) * K, vy = (p.y - p.py) * K; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * (at.includes(i) ? 4 : 1); });
+      for (let it = 0; it < 14; it++) for (let i = 0; i < N - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, diff = (d - seg) / d * .5;
+        if (!a.pin) { a.x += dx * diff; a.y += dy * diff; } if (!b.pin) { b.x -= dx * diff; b.y -= dy * diff; }
+      }
+    };
+    // draw the rope and hang the cards on it
+    const hang = ({ path, pts, N, at }: Rope) => {
+      let d = `M${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < N - 1; i++) d += ` Q${pts[i].x} ${pts[i].y} ${(pts[i].x + pts[i + 1].x) / 2} ${(pts[i].y + pts[i + 1].y) / 2}`;
+      path.setAttribute('d', d + ` L${pts[N - 1].x} ${pts[N - 1].y}`);
+      cards.forEach((c, j) => {
+        const k = at[j], p = pts[k], a = pts[k - 1], b = pts[k + 1];
+        const tilt = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * .22, swing = Math.max(-8, Math.min(8, (p.x - p.px) * -3));
+        c.style.transform = `translate(${p.x}px,${p.y + 16}px) rotate(${tilt + swing}deg)`;
+      });
+    };
+    const step = () => {
+      if (rope) { tick(rope); hang(rope); }
+      requestAnimationFrame(step);
+    };
+
+    // quote marks on the background stand still: placed once, when the rope has calmed down (≈ 2 s after building)
+    const Q1 = track.querySelector<HTMLElement>('.g-q1')!, Q3 = track.querySelector<HTMLElement>('.g-q3')!;
+    let qt = 0;
+    const placeQuotes = () => {
+      if (!cards[2].style.transform) { qt = window.setTimeout(placeQuotes, 500); return; }
+      const T = track.getBoundingClientRect(), a = cards[0].getBoundingClientRect(), c = cards[2].getBoundingClientRect();
+      Q1.style.transform = `translate(${Math.round(a.left - T.left - 52)}px,${Math.round(a.top - T.top - 49)}px)`;   // peeks from behind the top left corner of the first card
+      Q3.style.transform = `translate(${Math.round(c.right - T.left + 78 - Q3.offsetWidth)}px,${Math.round(c.bottom - T.top + 121 - Q3.offsetHeight)}px)`;   // and the bottom right of the third
+      Q1.classList.add('on'); Q3.classList.add('on');
+    };
+    const rebuild = () => { build(); [Q1, Q3].forEach((q) => q.classList.remove('on')); clearTimeout(qt); qt = window.setTimeout(placeQuotes, reduce ? 50 : 2000); };
+    new IntersectionObserver((es) => { if (es[0].isIntersecting) { clearTimeout(qt); qt = window.setTimeout(placeQuotes, 300); } }).observe(box);
+    rebuild();
+    // only when the width changes: on phones the address bar hiding also fires "resize", and the rope would start over mid-scroll
+    let rt = 0, lastW = innerWidth;
+    addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = window.setTimeout(rebuild, 150); });
+    document.fonts?.ready.then(rebuild);
+    requestAnimationFrame(step);
+  }
+</script>
+
+<style>
+  /* the blue wall fades in and out at the top and bottom — no hard line. The same gap above (from the pockets) and below
+     (from the lowest card to "About"): 320 from 900 px, 240 on tablets, 200 on phones — more than between the rows of pockets (23.12) */
+  :global(.is-home) .quotes.sec {
+    --gap-out: calc(var(--space-section) + var(--sp-80));
+    position: relative; padding-top: var(--gap-out); padding-bottom: calc(var(--gap-out) - var(--space-section));
+    overflow-x: clip;   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
+  }
+  @media (min-width: 900px) { :global(.is-home) .quotes.sec { --gap-out: calc(var(--sp-240) + var(--sp-80)); } }
+  .quotes::before {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--raw-white) 70%, transparent), transparent 70%), color-mix(in srgb, var(--a2) 45%, var(--bg-page));
+    -webkit-mask: linear-gradient(180deg, transparent, #000 200px, #000 calc(100% - 200px), transparent);
+    mask: linear-gradient(180deg, transparent, #000 200px, #000 calc(100% - 200px), transparent);
+  }
+  .quotes > .wrap { position: relative; z-index: 1; }
+
+  .garland { position: relative; touch-action: pan-y; }
+  /* from 1024 the garland rises 40 px over the heading's line (23.12): bows level with the bottom of the heading,
+     so the sagging rope hugs it — 160 from the heading to the middle heart. Narrower: usual --space-block (the strip scrolls sideways) */
+  @media (min-width: 1024px) { .quotes .sec__body.garland { margin-top: calc(-1 * var(--sp-40)); } }
+  .garland__track { position: relative; height: 600px; }   /* the script sets the height: the garland at rest */
+  .garland__rope { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; max-width: none; }
+  .rope { fill: none; stroke: var(--string); stroke-width: 1.5; stroke-linecap: round; }
+
+  .g-card {
+    position: absolute; left: 0; top: 0; z-index: 1; width: var(--card-w, 300px); margin-left: calc(var(--card-w, 300px) / -2);
+    padding: var(--sp-32) var(--sp-24) var(--sp-24); transform-origin: 50% 0; text-decoration: none; color: inherit; will-change: transform;
+  }
+  .g-card:hover { color: inherit; }
+  .g-card q { display: block; quotes: none; color: var(--text-muted); }
+  .g-card q :global(b) { font-weight: var(--fw-regular); color: var(--text-strong); }   /* the whole quote grey, only key words dark (same weight) — easy to scan */
+  .g-who { display: block; margin-top: var(--sp-16); }
+  .g-who b { position: relative; display: inline-block; color: var(--text-strong); }
+  .g-who b::after { content: ''; position: absolute; left: -3%; right: -3%; top: calc(100% - 2px); height: .36em; background: var(--mark-color); -webkit-mask: var(--wave-mask); mask: var(--wave-mask); }
+  .g-who small { display: block; margin-top: var(--sp-4); color: var(--text-muted); }
+
+  /* torn paper: white with fine grain, torn edges (SVG filter #torn: noise + 9 px displacement), the shadow follows the edge */
+  .g-sheet {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px, var(--raw-white);
+    filter: url(#torn) drop-shadow(0 4px 8px rgb(0 0 0 / .12)); transition: filter .2s;
+  }
+  .g-card:hover .g-sheet { filter: url(#torn) drop-shadow(0 10px 20px rgb(0 0 0 / .16)); }
+
+  /* clothespin: wood with a sheen 16 × 38, a spring, a heart — accent-1 pastel with the accent line outline */
+  .g-pin {
+    position: absolute; left: 50%; top: -22px; width: 16px; height: 38px; margin-left: -8px; border-radius: 3px;
+    background: linear-gradient(90deg, var(--wood-1), var(--wood-2) 50%, var(--wood-4)); box-shadow: var(--shadow-sm);
+  }
+  .g-pin::after { content: ''; position: absolute; left: 3px; right: 3px; top: 22px; height: 2px; border-radius: 1px; background: var(--wood-3); }
+  .g-pin :global(svg) { position: absolute; left: 50%; top: -12px; width: 30px; height: 28px; margin-left: -15px; overflow: visible; max-width: none; }
+  .g-pin :global(path) { fill: var(--a1); stroke: var(--a1-strong); stroke-width: 1.5; }
+
+  /* quote marks: part of the background — page colour, 50 %, under the cards, above the wall; the rope is above them */
+  .g-q { position: absolute; left: 0; top: 0; z-index: 0; font: 800 200px/1 var(--font-display); font-style: normal; color: var(--bg-page); opacity: 0; pointer-events: none; transition: opacity .6s; }
+  .g-q.on { opacity: .5; }
+
+  @media (max-width: 1023px) {
+    .garland {
+      overflow-x: auto; overflow-y: hidden; margin-inline: calc(-1 * var(--gutter)); scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain; scrollbar-width: none; touch-action: auto;
+      padding-bottom: var(--sp-24); margin-bottom: calc(-1 * var(--sp-24));   /* room for the shadows and the quote mark: the strip clips */
+    }
+    .garland::-webkit-scrollbar { display: none; }
+    .garland :global(.g-snap) { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: center; pointer-events: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .g-sheet { transition: none; } }
+</style>

@@ -1,0 +1,88 @@
+---
+/**
+ * Home · About: a FigJam-like dotted board you drag with the mouse (or a finger, sideways).
+ * Facts are captions under the photos (22.12); photos are placeholders for now. Layout data: src/data/home.ts.
+ */
+import { type Lang, useTranslations } from '../../i18n/ui';
+import { tie } from '../../i18n/tie';
+import { board } from '../../data/home';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<section class="sec" id="about">
+  <div class="wrap">
+    <div class="sec__head"><h2 class="t-h2">{t('about.title')}</h2></div>
+    <div class="sec__body">
+      <div class="board" id="board" role="group" aria-label={t('about.board')}>
+        <div class="board__canvas">
+          <span class="board__label t-body-sm" style="left:480px;top:200px">{board.label[lang]}</span>
+          {board.photos.map((p) => (
+            <figure class="board__pol" style={`left:${p.x}px;top:${p.y}px;--r:${p.r}deg`}>
+              <span class="board__pin"></span>
+              <div class="board__ph t-caption">{board.photo[lang]}: {p.ph[lang]}</div>
+              <figcaption class="t-caption">{tie(p.t[lang])}</figcaption>
+            </figure>
+          ))}
+          {board.reacts.map((s) => (
+            <span class="board__react" style={`left:${s.x}px;top:${s.y}px;--r:${s.r}deg`} aria-hidden="true">{s.bold ? <b>{s.e}</b> : s.e}</span>
+          ))}
+        </div>
+        <span class="board__hint t-caption">{t('about.hint')}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // drag with inertia; starts in the middle, the board edges are off-frame
+  const box = document.getElementById('board');
+  const cv = box?.querySelector<HTMLElement>('.board__canvas');
+  if (box && cv) {
+    const W = 1800, H = 1100;
+    let x = 0, y = 0, vx = 0, vy = 0, raf = 0;
+    let drag: { px: number; py: number; t: number } | null = null;
+    const paint = () => {
+      x = Math.min(0, Math.max(box.clientWidth - W, x)); y = Math.min(0, Math.max(box.clientHeight - H, y));
+      cv.style.transform = `translate3d(${x}px,${y}px,0)`;
+    };
+    const glide = () => { vx *= 0.92; vy *= 0.92; x += vx; y += vy; paint(); if (Math.abs(vx) + Math.abs(vy) > 0.3) raf = requestAnimationFrame(glide); };
+    box.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { px: e.clientX, py: e.clientY, t: e.timeStamp }; vx = vy = 0; box.setPointerCapture(e.pointerId); box.classList.add('is-drag'); });
+    box.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.px, dy = e.clientY - drag.py, dt = Math.max(1, e.timeStamp - drag.t);
+      x += dx; y += dy; vx = dx / dt * 16; vy = dy / dt * 16; drag = { px: e.clientX, py: e.clientY, t: e.timeStamp }; paint();
+    });
+    const up = () => { if (!drag) return; drag = null; box.classList.remove('is-drag'); raf = requestAnimationFrame(glide); };
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    addEventListener('resize', paint);
+    x = (box.clientWidth - W) / 2; y = (box.clientHeight - H) / 2; paint();
+  }
+</script>
+
+<style>
+  .board {
+    position: relative; height: clamp(360px, 60vh, 560px); overflow: hidden; border-radius: var(--radius-card);
+    background: var(--canvas); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  }
+  .board.is-drag { cursor: grabbing; }
+  .board__canvas {
+    position: absolute; left: 0; top: 0; width: 1800px; height: 1100px; will-change: transform;
+    background-image: var(--canvas-dots); background-size: var(--canvas-step) var(--canvas-step); background-position: calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2);
+  }
+  /* photos pinned with stick pins, like in her FigJam; the caption sits under the photo */
+  .board__pol { position: absolute; width: 220px; margin: 0; padding: var(--sp-12) var(--sp-12) var(--sp-16); background: var(--bg-card); box-shadow: var(--shadow-md); transform: rotate(var(--r)); }
+  .board__ph {
+    display: grid; place-items: center; aspect-ratio: 1 / 1; padding: var(--sp-16); overflow-wrap: anywhere; text-align: center;
+    background: var(--bg-sunken); color: var(--text-muted); border: 1px dashed var(--text-faint);
+  }
+  .board__pol figcaption { margin-top: var(--sp-12); color: var(--text); }
+  .board__pin { position: absolute; left: 50%; top: -40px; z-index: 2; width: 2px; height: 48px; margin-left: -1px; background: var(--decor-strong); }
+  .board__pin::before { content: ''; position: absolute; left: 50%; top: -8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--decor-strong); box-shadow: 0 0 0 3px var(--bg-card), var(--shadow-sm); }
+  .board__label { position: absolute; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-chip); border: 1.5px solid var(--decor-strong); background: var(--decor-soft); color: var(--text-strong); font-weight: var(--fw-strong); white-space: nowrap; }
+  /* reactions are decoration: no outline, soft shadow — not to be confused with buttons */
+  .board__react { position: absolute; display: grid; place-items: center; width: var(--ctl-l); height: var(--ctl-l); border-radius: 50%; background: var(--bg-card); box-shadow: var(--shadow-sm); font-size: 24px; line-height: 1; transform: rotate(var(--r)); }
+  .board__react b { font: 800 20px/1 var(--font-sans); color: var(--text-strong); }
+  .board__hint { position: absolute; right: var(--sp-16); bottom: var(--sp-16); padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: var(--bg-card); color: var(--text-muted); box-shadow: var(--shadow-sm); pointer-events: none; }
+</style>

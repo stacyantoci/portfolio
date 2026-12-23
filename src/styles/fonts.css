@@ -1,0 +1,37 @@
+/*
+ * Fonts (kit, 21.12). Files and licenses: src/assets/fonts/.
+ * Fixel (MacPaw, Ukraine) — OFL. Text 400 / 700 for text, h3, everything clickable;
+ * the variable file gives Display ExtraBold (800, width 100) for display, h1, h2.
+ * Retrievse NC (Jayvee D. Enaguas, dafont "100% Free") — handwriting, one weight, only for what is not clickable.
+ * First Time Writing! (GGBotNet, CC0) — only for ʼ ₴ № and arrows, which Retrievse lacks (unicode-range: loads only when needed).
+ * ascent/descent overrides: Fixel capitals sit 0.1 em above the line centre; 85.16 + 14.84 = 100% puts them dead centre.
+ */
+@font-face {
+  font-family: 'Fixel Text';
+  src: url('../assets/fonts/FixelText-Regular.woff2') format('woff2');
+  font-weight: 400; font-display: swap;
+  ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fixel Text';
+  src: url('../assets/fonts/FixelText-Bold.woff2') format('woff2');
+  font-weight: 700; font-display: swap;
+  ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fixel V';
+  src: url('../assets/fonts/FixelVariable.ttf') format('truetype');
+  font-weight: 100 900; font-stretch: 75% 100%; font-display: swap;
+  ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Retrievse NC';
+  src: url('../assets/fonts/RetrievseNC.ttf') format('truetype');
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: 'Note Fallback';
+  src: url('../assets/fonts/FirstTimeWriting.woff2') format('woff2');
+  font-weight: 400; font-display: swap;
+  unicode-range: U+02BC, U+20B4, U+2116, U+2190-2193;
+}
