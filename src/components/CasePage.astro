@@ -13,6 +13,7 @@ import Tag from './ui/Tag.astro';
 import Button from './ui/Button.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
 import { url, langFromId, slugFromId, isPublished } from '../i18n/utils';
+import { pockets } from '../data/home';
 
 interface Props { entry: CollectionEntry<'cases'> }
 const { entry } = Astro.props;
@@ -22,7 +23,13 @@ const { data } = entry;
 const { Content, headings } = await render(entry);
 const chapters = headings.filter((h) => h.depth === 2);
 
-const all = (await getCollection('cases', (c) => isPublished(c) && langFromId(c.id) === lang))
+// "Next case": a case from the home pockets leads to the next pocket; the older cases keep their own circle.
+// Drafts count only on the branch preview.
+const home = pockets.map((p) => p.slug);
+const onHome = home.includes(slugFromId(entry.id));
+const all = (await getCollection('cases', (c) => langFromId(c.id) === lang
+  && (isPublished(c) || process.env.PREVIEW === '1') && home.includes(slugFromId(c.id)) === onHome
+  && (onHome || !c.data.draft)))
   .sort((a, b) => a.data.order - b.data.order);
 const idx = all.findIndex((c) => c.id === entry.id);
 const next = all.length > 1 ? all[(idx + 1) % all.length] : undefined;

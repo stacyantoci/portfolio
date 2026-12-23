@@ -46,7 +46,8 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const bow = (x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s} 1)" fill="none" stroke="var(--string)" stroke-width="1.5" stroke-linecap="round"><path d="M0 0 C-10 -12 -22 -4 -12 2 C-6 5 -2 2 0 0"/><path d="M0 0 C-4 10 -10 20 -14 26"/><path d="M0 0 C-1 12 -2 20 -6 30"/></g>`;
     type P = { x: number; y: number; px: number; py: number; pin: boolean };
-    let rope: { path: SVGPathElement; at: number[]; pts: P[]; N: number; seg: number; mouse: { x: number; y: number } | null } | null = null;
+    type Rope = { path: SVGPathElement; at: number[]; pts: P[]; N: number; seg: number; mouse: { x: number; y: number } | null };
+    let rope: Rope | null = null;
 
     const build = () => {
       const narrow = innerWidth < 1024, wrapW = box.clientWidth;
@@ -54,7 +55,6 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
       box.style.setProperty('--card-w', cw + 'px');
       const W = narrow ? GAP * 4 + cw * 3 : wrapW;
       track.style.width = narrow ? W + 'px' : '';
-      track.style.height = Math.max(...cards.map((c) => c.offsetHeight)) + 240 + 'px';   // tallest card + sag
       const FR = narrow ? cards.map((_, i) => (GAP + cw / 2 + i * (cw + GAP)) / W) : [.17, .5, .83];
       track.querySelectorAll('.g-snap').forEach((s) => s.remove());
       if (narrow) FR.forEach((v) => { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = v * W + 'px'; track.appendChild(s); });
@@ -62,6 +62,14 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
       const pts = Array.from({ length: N }, (_, i) => { const x = ax + (bx - ax) * i / (N - 1); return { x, y: ay, px: x, py: ay, pin: i === 0 || i === N - 1 }; });
       svg.querySelector('.bows')!.innerHTML = bow(ax, ay, 1) + bow(bx, ay, -1);
       rope = { path: svg.querySelector('.rope')!, at: FR.map((v) => Math.round((N - 1) * v)), pts, N, seg: (bx - ax) / (N - 1) * 1.035, mouse: null };
+      // The strip is exactly as tall as the garland at rest (rope settled, lowest corner of the lowest card),
+      // so the gap below it is the same in both languages, whatever the length of the quotes.
+      const start = pts.map((p) => ({ ...p }));
+      for (let i = 0; i < 600; i++) tick(rope);
+      hang(rope);
+      const low = Math.max(...cards.map((c) => c.querySelector('.g-sheet')!.getBoundingClientRect().bottom));
+      track.style.height = Math.round(low - track.getBoundingClientRect().top) + 'px';
+      if (!reduce) rope.pts = start;   // on screen it still falls into place
     };
 
     // the mouse catches the rope softly
@@ -76,23 +84,27 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     }, { passive: true });
     box.addEventListener('pointerleave', () => { if (rope) rope.mouse = null; });
 
-    const step = () => {
-      if (rope) {
-        const { pts, N, at, seg } = rope;
-        pts.forEach((p, i) => { if (p.pin) return; const vx = (p.x - p.px) * K, vy = (p.y - p.py) * K; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * (at.includes(i) ? 4 : 1); });
-        for (let it = 0; it < 14; it++) for (let i = 0; i < N - 1; i++) {
-          const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, diff = (d - seg) / d * .5;
-          if (!a.pin) { a.x += dx * diff; a.y += dy * diff; } if (!b.pin) { b.x -= dx * diff; b.y -= dy * diff; }
-        }
-        let d = `M${pts[0].x} ${pts[0].y}`;
-        for (let i = 1; i < N - 1; i++) d += ` Q${pts[i].x} ${pts[i].y} ${(pts[i].x + pts[i + 1].x) / 2} ${(pts[i].y + pts[i + 1].y) / 2}`;
-        rope.path.setAttribute('d', d + ` L${pts[N - 1].x} ${pts[N - 1].y}`);
-        cards.forEach((c, j) => {
-          const k = at[j], p = pts[k], a = pts[k - 1], b = pts[k + 1];
-          const tilt = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * .22, swing = Math.max(-8, Math.min(8, (p.x - p.px) * -3));
-          c.style.transform = `translate(${p.x}px,${p.y + 16}px) rotate(${tilt + swing}deg)`;
-        });
+    // one tick of the rope
+    const tick = ({ pts, N, at, seg }: Rope) => {
+      pts.forEach((p, i) => { if (p.pin) return; const vx = (p.x - p.px) * K, vy = (p.y - p.py) * K; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G * (at.includes(i) ? 4 : 1); });
+      for (let it = 0; it < 14; it++) for (let i = 0; i < N - 1; i++) {
+        const a = pts[i], b = pts[i + 1], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, diff = (d - seg) / d * .5;
+        if (!a.pin) { a.x += dx * diff; a.y += dy * diff; } if (!b.pin) { b.x -= dx * diff; b.y -= dy * diff; }
       }
+    };
+    // draw the rope and hang the cards on it
+    const hang = ({ path, pts, N, at }: Rope) => {
+      let d = `M${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i < N - 1; i++) d += ` Q${pts[i].x} ${pts[i].y} ${(pts[i].x + pts[i + 1].x) / 2} ${(pts[i].y + pts[i + 1].y) / 2}`;
+      path.setAttribute('d', d + ` L${pts[N - 1].x} ${pts[N - 1].y}`);
+      cards.forEach((c, j) => {
+        const k = at[j], p = pts[k], a = pts[k - 1], b = pts[k + 1];
+        const tilt = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI * .22, swing = Math.max(-8, Math.min(8, (p.x - p.px) * -3));
+        c.style.transform = `translate(${p.x}px,${p.y + 16}px) rotate(${tilt + swing}deg)`;
+      });
+    };
+    const step = () => {
+      if (rope) { tick(rope); hang(rope); }
       requestAnimationFrame(step);
     };
 
@@ -118,12 +130,14 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
 </script>
 
 <style>
-  /* the blue wall fades in and out at the top and bottom — no hard line; 80 of extra air at both ends (23.12),
-     so the gap to the pockets is not tighter than the gap to "About" */
-  .quotes { position: relative; padding-bottom: var(--sp-80); overflow-x: clip; }   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
-  :global(.is-home) .quotes.sec { padding-top: calc(var(--space-section) + var(--sp-80)); }
-  /* two pockets in a row: rows stand ~260 apart (the phone needs room to climb), so the next section starts further than that — 320 */
-  @media (min-width: 900px) { :global(.is-home) .quotes.sec { padding-top: calc(var(--sp-240) + var(--sp-80)); } }
+  /* the blue wall fades in and out at the top and bottom — no hard line. The same gap above (from the pockets) and below
+     (from the lowest card to "About"): 320 from 900 px, 240 on tablets, 200 on phones — more than between the rows of pockets (23.12) */
+  :global(.is-home) .quotes.sec {
+    --gap-out: calc(var(--space-section) + var(--sp-80));
+    position: relative; padding-top: var(--gap-out); padding-bottom: calc(var(--gap-out) - var(--space-section));
+    overflow-x: clip;   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
+  }
+  @media (min-width: 900px) { :global(.is-home) .quotes.sec { --gap-out: calc(var(--sp-240) + var(--sp-80)); } }
   .quotes::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--raw-white) 70%, transparent), transparent 70%), color-mix(in srgb, var(--a2) 45%, var(--bg-page));
@@ -136,7 +150,7 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
   /* from 1024 the garland rises 40 px over the heading's line (23.12): bows level with the bottom of the heading,
      so the sagging rope hugs it — 160 from the heading to the middle heart. Narrower: usual --space-block (the strip scrolls sideways) */
   @media (min-width: 1024px) { .quotes .sec__body.garland { margin-top: calc(-1 * var(--sp-40)); } }
-  .garland__track { position: relative; height: 600px; }   /* the script sets the height: tallest card + sag */
+  .garland__track { position: relative; height: 600px; }   /* the script sets the height: the garland at rest */
   .garland__rope { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; max-width: none; }
   .rope { fill: none; stroke: var(--string); stroke-width: 1.5; stroke-linecap: round; }
 
@@ -177,6 +191,7 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     .garland {
       overflow-x: auto; overflow-y: hidden; margin-inline: calc(-1 * var(--gutter)); scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain; scrollbar-width: none; touch-action: auto;
+      padding-bottom: var(--sp-24); margin-bottom: calc(-1 * var(--sp-24));   /* room for the shadows and the quote mark: the strip clips */
     }
     .garland::-webkit-scrollbar { display: none; }
     .garland :global(.g-snap) { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: center; pointer-events: none; }

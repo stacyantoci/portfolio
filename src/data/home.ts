@@ -32,7 +32,7 @@ export const pockets: Pocket[] = [
     tags: { uk: ['Навчальний проєкт', 'B2C', 'Брендинг', 'UI'], en: ['Case study', 'B2C', 'Branding', 'UI'] },
     shot: lagomHome,
     framed: true,
-    slug: 'lagom',
+    slug: 'calorie-tracker-paywall',
   },
   {
     title: {
@@ -42,6 +42,7 @@ export const pockets: Pocket[] = [
     mark: { uk: 'на 38–44%', en: 'by 38–44%' },
     tags: { uk: ['Комерційний проєкт', 'iOS і Android', 'Метрики', 'B2C'], en: ['Commercial project', 'iOS & Android', 'Metrics', 'B2C'] },
     shot: rockinOnboarding,
+    slug: 'onboarding-paywalls',
   },
   { title: { uk: 'Скоро', en: 'Coming soon' }, tags: { uk: [], en: [] } },
   { title: { uk: 'Скоро', en: 'Coming soon' }, tags: { uk: [], en: [] } },
