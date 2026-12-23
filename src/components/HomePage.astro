@@ -47,7 +47,11 @@ const { lang } = Astro.props;
   :global(.is-home .sec) { padding-top: var(--space-section); scroll-margin-top: var(--sp-80); }
   :global(.is-home .sec__head) { max-width: var(--measure); margin-inline: auto; text-align: center; }
   :global(.is-home .sec__body) { margin-top: var(--space-block); }
-  :global(.is-home .sheet > .sec:first-child) { padding-top: var(--sp-80); }   /* sheet edge → first phone; the phone grows up into the pocket reserve */
+  /* edges of the sheet: half of the gap between sections, the same at the top (→ "Cases") and at the bottom (board →): 160 from 900 px, 120 on tablets, 96 on phones (23.12) */
+  :global(.is-home .sheet) { --sheet-edge: var(--sp-96); padding-bottom: var(--sheet-edge); }
+  :global(.is-home .sheet > .sec:first-child) { padding-top: var(--sheet-edge); }
+  @media (min-width: 768px) { :global(.is-home .sheet) { --sheet-edge: var(--sp-120); } }
+  @media (min-width: 900px) { :global(.is-home .sheet) { --sheet-edge: var(--sp-160); } }
 
   /* the sticker label: white, action-blue outline 2 px, white rim and hard shadow, slightly tilted, just below the arrow's tail */
   .pill {
