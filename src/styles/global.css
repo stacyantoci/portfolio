@@ -23,6 +23,9 @@ body {
   color: var(--text-strong);
 }
 .t-display { font-weight: var(--display-w); font-size: var(--display-size); line-height: var(--display-lh); letter-spacing: var(--display-ls); }
+/* letters that get thinner under the mouse (scripts/thin-letters.js) */
+.t-display .w { display: inline-block; white-space: nowrap; }
+.t-display .w span { display: inline-block; transition: font-weight .25s; }
 h1, .t-h1  { font-weight: var(--h1-w); font-size: var(--h1-size); line-height: var(--h1-lh); letter-spacing: var(--h1-ls); }
 h2, .t-h2  { font-weight: var(--h2-w); font-size: var(--h2-size); line-height: var(--h2-lh); letter-spacing: var(--h2-ls); }
 h3, .t-h3  { font: var(--h3-w) var(--h3-size)/var(--h3-lh) var(--font-sans); letter-spacing: var(--h3-ls); color: var(--text-strong); }

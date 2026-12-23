@@ -48,10 +48,30 @@ const { lang } = Astro.props;
   :global(.is-home .sec__head) { max-width: var(--measure); margin-inline: auto; text-align: center; }
   :global(.is-home .sec__body) { margin-top: var(--space-block); }
   /* edges of the sheet, the same at the top (→ "Cases") and at the bottom (board →): never less than the gaps inside a section (heading → pockets 240).
-     240 from 900 px, 160 below (small screens will be tuned later, 23.12) */
+     --space-section from 900 px, 160 below (small screens will be tuned later, 23.12) */
   :global(.is-home .sheet) { --sheet-edge: var(--sp-160); padding-bottom: var(--sheet-edge); }
   :global(.is-home .sheet > .sec:first-child) { padding-top: var(--sheet-edge); }
-  @media (min-width: 900px) { :global(.is-home .sheet) { --sheet-edge: var(--sp-240); } }
+  @media (min-width: 900px) { :global(.is-home .sheet) { --sheet-edge: var(--space-section); } }
+
+  /* The sheet settles by itself (23.12), CSS only: scroll-snap, .snap in BaseLayout. Stops: top of the page · the zone "from the row of cases
+     to the end of the sheet" (taller than the window, so scrolling inside is free) · end of the sheet · whole footer. The page never stops in between.
+     --stop-y: where the heading "Cases" stops; higher in a low window, so the captions under the pockets fit. Menu links stop there too. */
+  @media (min-width: 900px) {
+    :global(:root) { --stop-y: clamp(88px, 100svh - 566px, 128px); }
+    :global(.is-home .sheet > #cases.sec) { scroll-margin-top: calc(var(--stop-y) - var(--space-section)); }
+    :global(.is-home .sheet > #about.sec) { scroll-margin-top: calc(128px - var(--space-section)); }
+  }
+  :global(.snap) { display: none; }
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    :global(html:has(> .is-home)) { scroll-snap-type: y mandatory; }
+    :global(body.is-home) { position: relative; }
+    :global(.snap) { display: block; position: absolute; left: 0; width: 1px; pointer-events: none; visibility: hidden; scroll-snap-align: start; }
+    :global(.snap--top) { top: 0; height: 1px; }
+    :global(.snap--rest) { top: calc(100svh + var(--space-section) - var(--stop-y)); bottom: calc(100svh + var(--sp-24)); }
+    :global(.snap--sheet), :global(.snap--end) { height: 1px; scroll-snap-align: end; }
+    :global(.snap--sheet) { bottom: calc(100svh + var(--sp-24)); }
+    :global(.snap--end) { bottom: 0; }
+  }
 
   /* the sticker label: white, action-blue outline 2 px, white rim and hard shadow, slightly tilted, just below the arrow's tail */
   .pill {

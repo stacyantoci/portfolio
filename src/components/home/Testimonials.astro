@@ -131,13 +131,12 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
 
 <style>
   /* the blue wall fades in and out at the top and bottom — no hard line. The same gap above (from the pockets) and below
-     (from the lowest card to "About"): 320 from 900 px, 240 on tablets, 200 on phones — more than between the rows of pockets (23.12) */
+     (from the lowest card to "About"): 280 laptop → 320 large, 240 on tablets, 200 on phones — more than between the rows of pockets (23.12) */
   :global(.is-home) .quotes.sec {
     --gap-out: calc(var(--space-section) + var(--sp-80));
     position: relative; padding-top: var(--gap-out); padding-bottom: calc(var(--gap-out) - var(--space-section));
     overflow-x: clip;   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
   }
-  @media (min-width: 900px) { :global(.is-home) .quotes.sec { --gap-out: calc(var(--sp-240) + var(--sp-80)); } }
   .quotes::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--raw-white) 70%, transparent), transparent 70%), color-mix(in srgb, var(--a2) 45%, var(--bg-page));

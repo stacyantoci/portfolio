@@ -5,7 +5,7 @@
  *
  * Level 1 · RAW    — palette, fonts, spacing scale. Changed here and nowhere else.
  * Level 2 · ROLES  — what components use: text styles, spacing roles, colour roles, shadows, control sizes.
- *                    Phone by default, tablet from 720, desktop from 1140.
+ *                    Phone by default, laptop from 720, large = wide AND tall (see --g).
  */
 
 /* =====================================================================
@@ -59,7 +59,7 @@
   /* radii: padding inside a card = its radius */
   --radius-sheet: 40px; --radius-card: 24px; --radius-field: 16px; --radius-chip: 8px; --radius-pill: 999px;
 
-  --wrap: 1120px;
+  --wrap: 1280px;   /* one for header, sections and footer: shared left and right axes (23.12, was 1120) */
   --measure: 34em;
 }
 
@@ -77,7 +77,7 @@
   --body-sm-size: 16px; --body-sm-lh: 24px;
   --caption-size: 13px; --caption-lh: 20px;
   --button-size: 16px;  --button-lh: 20px;
-  --note-size: 18px;    --note-lh: 26px;    /* handwriting: 18/26 everywhere, grey (22.12) */
+  --note-size: 16px;    --note-lh: 24px;    /* handwriting, grey: 16/24 phone and laptop, 18/26 large (23.12) */
 
   /* spacing roles */
   --space-section: var(--sp-120);
@@ -146,29 +146,31 @@
 @media (max-width: 399px) {
   :root { --top-h: 44px; }
 }
+/* Laptop and large (23.12). Three size sets: phone (above) · laptop · large. Laptop = every size one step down the same 1.25 scale.
+   --g: 0 px = laptop, 1 px = large. Grows with width 1140 → 1440 and height 780 → 900, the smaller of the two, so nothing jumps. */
 @media (min-width: 720px) {
   :root {
+    --g: min(clamp(0px, (100vw - 1140px) / 300, 1px), clamp(0px, (100svh - 780px) / 120, 1px));
+
+    /* 61 in a narrow (900) or very low (560) window → 76 laptop → 95 large */
+    --display-size: calc(61px + min(clamp(0px, (100vw - 900px) / 16, 15px), clamp(0px, (100svh - 560px) / 6, 15px)) + 19 * var(--g));
+    --display-lh: calc(var(--display-size) + 9px);
+    --h1-size: calc(49px + 12 * var(--g));     --h1-lh: calc(56px + 12 * var(--g));
+    --h2-size: calc(31px + 8 * var(--g));      --h2-lh: calc(36px + 8 * var(--g));
+    --h3-size: calc(20px + 5 * var(--g));      --h3-lh: calc(26px + 6 * var(--g));
+    --fact-size: calc(31px + 8 * var(--g));    --fact-lh: calc(32px + 8 * var(--g));
+    --body-lg-size: calc(16px + 4 * var(--g)); --body-lg-lh: calc(24px + 4 * var(--g));
+    --note-size: calc(16px + 2 * var(--g));    --note-lh: calc(24px + 2 * var(--g));
+
     --space-section: var(--sp-160);
-    --space-section-tint: var(--sp-96);
+    --space-section-tint: calc(96px + 24 * var(--g));
+    --space-block: calc(48px + 16 * var(--g));
+    --space-item: calc(16px + 4 * var(--g));
     --gutter: var(--sp-32);
   }
 }
-@media (min-width: 1140px) {
-  :root {
-    --display-size: 95px; --display-lh: 104px;
-    --h1-size: 61px;      --h1-lh: 68px;
-    --h2-size: 39px;      --h2-lh: 44px;
-    --h3-size: 25px;      --h3-lh: 32px;
-    --fact-size: 39px;    --fact-lh: 40px;
-    --body-lg-size: 20px; --body-lg-lh: 28px;
-
-    --space-section: var(--sp-240);
-    --space-section-tint: var(--sp-120);
-    --space-block: var(--sp-64);
-    --space-item: var(--sp-20);
-    --gutter: var(--sp-48);
-  }
-}
+@media (min-width: 900px) { :root { --space-section: calc(200px + 40 * var(--g)); } }
+@media (min-width: 1140px) { :root { --gutter: var(--sp-48); } }
 @media (prefers-reduced-motion: reduce) {
   :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; }
 }

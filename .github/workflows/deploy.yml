@@ -8,11 +8,11 @@ name: Deploy to GitHub Pages
 # workflow on main (workflow_dispatch is allowed to start runs from GITHUB_TOKEN).
 on:
   push:
-    branches: [main, claude/sharp-mayer-mwfch4]
+    branches: [main, design]
   workflow_dispatch:
 
 env:
-  PREVIEW_BRANCH: claude/sharp-mayer-mwfch4
+  PREVIEW_BRANCH: design
 
 permissions:
   contents: read
