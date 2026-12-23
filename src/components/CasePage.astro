@@ -174,7 +174,7 @@ const title = at < 0
   .metrics strong { color: var(--text-strong); }
   .metrics span { color: var(--text-muted); }
 
-  .case__layout { display: grid; gap: var(--sp-48); padding-block: var(--space-section-tint); }
+  .case__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-48); padding-block: var(--space-section-tint); }
   @media (min-width: 1024px) { .case__layout { grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-64); } }
 
   /* contents on the side (desktop) */
@@ -198,7 +198,7 @@ const title = at < 0
   .case__links { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
 
   /* ---------- markdown content ---------- */
-  .prose { display: grid; gap: var(--sp-24); max-width: 760px; }
+  .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-24); max-width: 760px; }
   .prose :global(p), .prose :global(li) {
     font: var(--fw-regular) var(--body-lg-size)/var(--body-lg-lh) var(--font-sans); color: var(--text);
   }
