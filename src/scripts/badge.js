@@ -78,8 +78,11 @@ async function paintBadge(layer) {
 const CARD_TOP_MIN = 168;   // header bottom 72 → badge: 96
 function badgeFrame(layer, spacer, text) {
   const Y0 = layer.offsetTop;
-  const m = document.querySelector('.top__menu').getBoundingClientRect(), st = layer.parentElement.getBoundingClientRect();
-  const anchorTopPx = Math.round(m.top + m.height / 2 - st.top) - Y0;   // the strap hangs from the middle of the menu pill
+  const m = document.querySelector('.top__menu').getBoundingClientRect();
+  // The strap hangs from the middle of the menu pill. The header is fixed and the first screen starts at the top of the page, so the menu
+  // position in the window is enough. Never subtract the current top of .stage: near the footer it has scrolled away (up to -562 px),
+  // and a resize or zoom there put the anchor below the card: no strap, the card shakes (23.12)
+  const anchorTopPx = Math.round(m.top + m.height / 2) - Y0;
   const card = Math.min(286, (innerWidth - 48) / 1.406);
   const screenH = innerHeight, textH = text.offsetHeight;
   const CARD_TOP = Math.max(CARD_TOP_MIN, Math.round(screenH / 2 - textH / 2 - 96 - card));
