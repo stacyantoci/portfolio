@@ -44,9 +44,9 @@ const items = await Promise.all(pockets.map(async (p) => {
             <Tag class="pocket" href={p.href}>
               <div class="pocket__box" data-pill={p.href ? t('cases.read') : t('cases.soon')}>
                 <div class="pocket__back"></div>
-                {p.shot
+                <div class="pocket__stage">{p.shot
                   ? <div class:list={['pocket__phone', { 'pocket__phone--bare': p.framed }]}><Image src={p.shot} alt="" widths={[320, 640]} sizes="320px" loading="lazy" /></div>
-                  : <div class="pocket__phone pocket__phone--ph"></div>}
+                  : <div class="pocket__phone pocket__phone--ph"></div>}</div>
                 <div class="pocket__front"></div>
               </div>
               <h3 class="pocket__title t-h3" set:html={p.titleHtml} />
@@ -96,6 +96,9 @@ const items = await Promise.all(pockets.map(async (p) => {
   .pocket:nth-child(3) .pocket__back::before { content: "P"; }
   .pocket:nth-child(4) .pocket__back::before { content: "Q"; }
 
+  /* the phone is cut 8 px above the bottom of the pocket, where the page colour already covers everything:
+     right at the edge its dark frame showed as a 1 px line across the title at some browser zooms (110 %, 125 %) */
+  .pocket__stage { position: absolute; inset: 0; z-index: 2; clip-path: inset(-400px -400px 8px -400px); }
   /* phone: small and almost all in the pocket at rest; on hover it grows and climbs out */
   .pocket__phone {
     --pw: clamp(260px, 32vw, 400px);
