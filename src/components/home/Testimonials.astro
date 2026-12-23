@@ -122,6 +122,8 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
      so the gap to the pockets is not tighter than the gap to "About" */
   .quotes { position: relative; padding-bottom: var(--sp-80); overflow-x: clip; }   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
   :global(.is-home) .quotes.sec { padding-top: calc(var(--space-section) + var(--sp-80)); }
+  /* two pockets in a row: rows stand ~260 apart (the phone needs room to climb), so the next section starts further than that — 320 */
+  @media (min-width: 900px) { :global(.is-home) .quotes.sec { padding-top: calc(var(--sp-240) + var(--sp-80)); } }
   .quotes::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--raw-white) 70%, transparent), transparent 70%), color-mix(in srgb, var(--a2) 45%, var(--bg-page));

@@ -135,6 +135,8 @@ const items = await Promise.all(pockets.map(async (p) => {
     .pockets:has(.pocket:is(:hover, :focus-visible)) .pocket:not(:hover, :focus-visible) .pocket__box { filter: grayscale(1); }
   }
   @media (hover: none) { .pocket__phone { transform: translateY(calc(var(--bh) * 0.5)) scale(.7); } }
+  /* touch: the phone never climbs, so no reserve for it between the pockets — closer than the next section */
+  @media (hover: none) and (max-width: 899px) { .pockets { row-gap: var(--sp-160); } }
 
   /* 2 × 2 from 900: lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
   @media (min-width: 900px) {
