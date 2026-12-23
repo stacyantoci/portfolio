@@ -24,7 +24,7 @@ export const testimonials = [
     },
   },
   {
-    name: { uk: 'Богдан Ілків', en: 'Bohdan Ilkiv' },
+    name: { uk: 'Богдан Ільків', en: 'Bohdan Ilkiv' },
     role: { uk: 'Senior/Lead Flutter-розробник', en: 'Senior/Lead Flutter developer' },
     quote: {
       uk: 'Вона дуже <b>уважна до деталей</b>, макети продумані до дрібниць, включно з edge-кейсами, тож у розробці <b>рідко виникали питання</b>. Зі Стасею <b>легко і приємно</b> в команді. Комунікабельна, відкрита до фідбеку, з чудовим почуттям гумору.',
