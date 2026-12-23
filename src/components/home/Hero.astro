@@ -34,6 +34,7 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
 
 <script>
   import { initBadge } from '../../scripts/badge.js';
+  import { thinLetters } from '../../scripts/thin-letters.js';
 
   const h = document.getElementById('hero')!;
   const lead = document.querySelector<HTMLElement>('.hero__lead')!;
@@ -45,23 +46,7 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   // the formula draws its wave 1 s after opening (the hero stands still, so it never "arrives" on screen)
   setTimeout(() => document.querySelectorAll('.formula .mark').forEach((m) => m.classList.add('drawn')), 1000);
 
-  // "under the cursor" (21.12): every letter within 160 px gets thinner, 800 → 100. Mouse only
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    h.querySelectorAll('.hero__line').forEach((l) => {
-      l.innerHTML = l.textContent!.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`).join(' ');
-    });
-    const L = [...h.querySelectorAll<HTMLElement>('.w span')];
-    const BASE = 800, TO = 100, RAD = 160;
-    let raf = 0;
-    addEventListener('mousemove', (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => L.forEach((s) => {
-        const r = s.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-        const k = Math.max(0, 1 - d / RAD);
-        s.style.fontWeight = k ? String(Math.round(BASE + (TO - BASE) * k)) : '';
-      }));
-    });
-  }
+  thinLetters([...h.querySelectorAll('.hero__line')]);
 
   document.fonts?.ready.then(() => { fit(); initBadge(); });
 </script>
@@ -77,8 +62,6 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   .hero__badge { height: 420px; margin-top: calc(-1 * var(--sp-80)); }   /* room for the badge; the badge itself is in .badge-layer */
   .hero__text { position: relative; max-width: var(--wrap); }
   .hero__lead { margin: var(--stack-h1) auto 0; max-width: var(--measure); color: var(--text-muted); text-wrap: balance; }
-  .hero__title :global(.w) { display: inline-block; white-space: nowrap; }
-  .hero__title :global(.w span) { display: inline-block; transition: font-weight .25s; }
   @media (min-width: 720px) { .hero__title { white-space: nowrap; } }
   /* the title is never wider than the grid (logo → CV; 100vw − 96 − 16 for the Windows scrollbar).
      Size = grid width / phrase width per 1 px of size: UA 12.3, EN 8.32 */

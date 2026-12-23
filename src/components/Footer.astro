@@ -4,8 +4,8 @@
  * then one line — logo · handwritten "Created with ~~Claude~~ love and lots of coffee" · © year.
  * "love" is written above the crossed-out word, like a correction by hand, in the accent line colour.
  *
- * Home (`home`): the footer lies under the sheet and is uncovered at the end. Above the line — a mailbox
- * hanging on a cord (tap → an email), the question to the left of the cord, the answer to the right;
+ * Home (`home`, "big finale" 23.12): full-screen pair of the first screen, lies under the sheet and is uncovered at the end.
+ * A mailbox (tap → an email) on a cord hanging from under the menu, like the badge; the question, then "Let's talk." in display size;
  * the stickers sit around the box: CV above its roof on the left, LinkedIn on the left, Telegram on the right, 48 higher.
  */
 import { Image } from 'astro:assets';
@@ -23,21 +23,21 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
 ---
 <footer class:list={['foot', { 'foot--home canvas-dots': home }]} id={home ? 'contact-box' : undefined}>
   {home ? (
-    <div class="mbx">
+    <div class="fin">
       <h2 class="sr">{t('contact.title')}</h2>
-      <p class="mbx__q t-h3">{t('contact.q')}</p>
-      <p class="mbx__a t-h3">{t('contact.a')}</p>
-      {contacts.linkedin && <a class="foot__icon mbx__li stk stk--secondary" href={contacts.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" set:html={linkedinIcon} />}
-      <div class="mb"><div class="mb__swing">
+      <div class="fin__hang"><div class="mb"><div class="mb__swing">
         <span class="mb__cord" aria-hidden="true"></span>
         <a class="mb__box" href={`mailto:${contacts.email}`} aria-label={`${t('contact.email')} ${contacts.email}`}>
-          <Image class="mb__closed" src={boxClosed} alt="" widths={[300, 600]} sizes="300px" loading="lazy" />
-          <Image class="mb__open" src={boxOpen} alt="" widths={[300, 600]} sizes="300px" loading="lazy" />
+          <Image class="mb__closed" src={boxClosed} alt="" widths={[300, 600]} sizes="312px" loading="lazy" />
+          <Image class="mb__open" src={boxOpen} alt="" widths={[300, 600]} sizes="312px" loading="lazy" />
           <span class="mb__knot" aria-hidden="true"></span>
         </a>
-      </div></div>
-      {contacts.cv && <a class="foot__icon foot__cv mbx__cv stk stk--secondary t-button" href={contacts.cv} target="_blank" rel="noopener" aria-label="CV">CV</a>}
-      {contacts.telegram && <a class="foot__icon mbx__tg stk stk--secondary" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Telegram" set:html={telegramIcon} />}
+      </div></div></div>
+      <p class="fin__q t-body-lg">{t('contact.q')}</p>
+      <p class="fin__a t-display">{t('contact.a')}</p>
+      {contacts.linkedin && <a class="foot__icon fin__li stk stk--secondary" href={contacts.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" set:html={linkedinIcon} />}
+      {contacts.cv && <a class="foot__icon foot__cv fin__cv stk stk--secondary t-button" href={contacts.cv} target="_blank" rel="noopener" aria-label="CV">CV</a>}
+      {contacts.telegram && <a class="foot__icon fin__tg stk stk--secondary" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Telegram" set:html={telegramIcon} />}
     </div>
   ) : null}
   <div class="wrap">
@@ -62,6 +62,9 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
 
 
   <script>
+    import { thinLetters } from '../scripts/thin-letters.js';
+    thinLetters([...document.querySelectorAll<HTMLElement>('.fin__a')]);
+
     // the empty space at the end of the page is as tall as the footer, so the sheet travels far enough to uncover it whole
     const box = document.getElementById('contact-box'), space = document.querySelector<HTMLElement>('.reveal-space');
     if (box && space) {
@@ -104,12 +107,26 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   /* ───────── home: under the sheet, uncovered at the end ───────── */
   .foot--home { position: fixed; inset: auto 0 0; z-index: 0; margin: 0; }
 
-  /* mailbox on a cord (images: 1200 × 924, one frame). The cord hangs at 60 % of the width, 8 % of the height (the roof near the door) */
-  .mbx {
-    --mb-w: clamp(200px, 22vw, 300px); --cord: var(--sp-160); --pin-x: .6; --pin-y: .08;
-    position: relative; height: calc(var(--cord) + var(--mb-w) * .77 + var(--sp-40)); max-width: var(--wrap); margin-inline: auto;
+  .foot--home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+
+  /* --free: the height left above the phrase and the bottom line; --hang: cord + box. The cord is at most 26 % of the window,
+     the phrase takes 70 % of the spare air above it (up to 56), the rest goes under it. Box: up to 312, on low screens 82 % of what would fit (1.065 = .82 / .77).
+     Images 1200 × 924, one frame; the cord holds the roof at 60 % of the width, 8 % of the height */
+  .fin {
+    --below: 177px; --cord-min: 130px; --pin-x: .6; --pin-y: .08;
+    --free: max(200px, 100svh - var(--body-lg-lh) - var(--display-lh) - var(--below));
+    --mb-w: min(312px, 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
+    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(26svh, var(--cord-min))));
+    --cord: calc(var(--hang) - var(--mb-w) * .77);
+    position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding-inline: var(--gutter); text-align: center;
   }
-  .mb { position: absolute; top: 0; left: calc(50% - var(--mb-w) * var(--pin-x)); width: var(--mb-w); }   /* the cord is dead centre of the page */
+  .fin__hang { flex: none; align-self: stretch; height: var(--hang); }
+  .fin__q { margin: calc(var(--sp-24) + clamp(0px, (var(--free) - var(--hang)) * .7, 56px)) 0 0; color: var(--text-muted); }
+  .fin__a { margin: var(--sp-8) 0 0; text-wrap: balance; }
+  @media (min-width: 720px) {
+    .fin__a { white-space: nowrap; font-size: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11)); }   /* UA phrase = 10.7 × size */
+  }
+  .mb { position: relative; left: calc(50% - var(--mb-w) * var(--pin-x)); width: var(--mb-w); }   /* the cord is dead centre of the page */
   .mb__swing { transform-origin: calc(var(--pin-x) * 100%) 0; animation: mb-swing 4.5s ease-in-out infinite; }
   .mb:hover .mb__swing { animation-play-state: paused; }
   @keyframes mb-swing { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
@@ -128,22 +145,19 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   .mb__knot { position: absolute; left: calc(var(--pin-x) * 100% - 6px); top: calc(var(--pin-y) * 100% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--metal); box-shadow: inset -2px -2px 0 #0003, 0 1px 2px #0003; }   /* the ring the cord holds on to */
   @media (prefers-reduced-motion: reduce) { .mb__swing { animation: none; } }
 
-  /* the phrase on both sides of the cord: question left (quieter), answer right, a bit lower */
-  .mbx__q, .mbx__a { position: absolute; margin: 0; white-space: nowrap; }
-  .mbx__q { right: calc(50% + var(--sp-24)); top: var(--sp-24); color: var(--text-muted); }
-  .mbx__a { left: calc(50% + var(--sp-24)); top: calc(var(--sp-24) + var(--sp-32)); color: var(--text-strong); }
+  @media (min-width: 720px) { .mb__cord { clip-path: inset(var(--sp-48) -2px 0); } }   /* starts behind the menu pill, like the badge strap */
 
-  .mbx .foot__icon { position: absolute; top: calc(var(--cord) + var(--mb-w) * .38 - var(--ctl-l) / 2); }
-  .mbx__li { right: calc(50% + var(--mb-w) * .6 + var(--sp-24)); }
-  .mbx__tg { left: calc(50% + var(--mb-w) * .45 + var(--sp-24)); }
-  .mbx .mbx__tg { top: calc(var(--cord) + var(--mb-w) * .38 - var(--ctl-l) / 2 - var(--ctl-l)); }   /* Telegram 48 higher than LinkedIn */
-  .mbx .mbx__cv { top: calc(var(--cord) - var(--ctl-l) - var(--sp-4)); right: calc(50% + var(--mb-w) * .6); }   /* above the roof, on the left */
+  /* stickers around the box */
+  .fin .foot__icon { position: absolute; }
+  .fin__li { top: calc(var(--cord) + var(--mb-w) * .38 - 24px); left: calc(50% - var(--mb-w) * .6 - 72px); }
+  .fin__cv { top: calc(var(--cord) - 52px); left: calc(50% - var(--mb-w) * .6 - 36px); }
+  .fin__tg { top: calc(var(--cord) + var(--mb-w) * .38 - 72px); left: calc(50% + var(--mb-w) * .4 + 24px); }
 
-  @media (max-width: 719px) {   /* phone: the phrase goes under the box, centred (the cord does not cross the text) */
-    .mbx { --cord: var(--sp-96); height: calc(var(--cord) + var(--mb-w) * .77 + var(--sp-24) + var(--sp-32) * 2 + var(--sp-24)); }
-    .mbx__q, .mbx__a { left: 0; right: 0; text-align: center; white-space: normal; }
-    .mbx__q { top: calc(var(--cord) + var(--mb-w) * .77 + var(--sp-24)); }
-    .mbx__a { top: calc(var(--cord) + var(--mb-w) * .77 + var(--sp-24) + var(--sp-32)); }
-    .mbx__li { right: calc(50% + var(--mb-w) * .6 + var(--sp-8)); }   /* on a 360 phone LinkedIn went past the left edge */
+  @media (max-width: 719px) {
+    .fin { --below: 231px; --cord-min: 112px; }
+    .fin__li { left: calc(50% - var(--mb-w) * .6 - 56px); }
+    .fin__tg { left: calc(50% + var(--mb-w) * .4 + 8px); }
+    .foot--home { padding-bottom: var(--sp-24); }
+    .foot--home .foot__bar { margin-top: var(--sp-24); }
   }
 </style>

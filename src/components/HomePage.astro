@@ -53,8 +53,8 @@ const { lang } = Astro.props;
   :global(.is-home .sheet > .sec:first-child) { padding-top: var(--sheet-edge); }
   @media (min-width: 900px) { :global(.is-home .sheet) { --sheet-edge: var(--space-section); } }
 
-  /* The sheet settles by itself (23.12), CSS only: scroll-snap with two zones, .snap in BaseLayout — the top of the page and "from the row of cases
-     to the end". The second is taller than the window, so scrolling inside it is free; the page just never stops between the two.
+  /* The sheet settles by itself (23.12), CSS only: scroll-snap, .snap in BaseLayout. Stops: top of the page · the zone "from the row of cases
+     to the end of the sheet" (taller than the window, so scrolling inside is free) · end of the sheet · whole footer. The page never stops in between.
      --stop-y: where the heading "Cases" stops; higher in a low window, so the captions under the pockets fit. Menu links stop there too. */
   @media (min-width: 900px) {
     :global(:root) { --stop-y: clamp(88px, 100svh - 566px, 128px); }
@@ -67,7 +67,10 @@ const { lang } = Astro.props;
     :global(body.is-home) { position: relative; }
     :global(.snap) { display: block; position: absolute; left: 0; width: 1px; pointer-events: none; visibility: hidden; scroll-snap-align: start; }
     :global(.snap--top) { top: 0; height: 1px; }
-    :global(.snap--rest) { top: calc(100svh + var(--space-section) - var(--stop-y)); bottom: 0; }
+    :global(.snap--rest) { top: calc(100svh + var(--space-section) - var(--stop-y)); bottom: calc(100svh + var(--sp-24)); }
+    :global(.snap--sheet), :global(.snap--end) { height: 1px; scroll-snap-align: end; }
+    :global(.snap--sheet) { bottom: calc(100svh + var(--sp-24)); }
+    :global(.snap--end) { bottom: 0; }
   }
 
   /* the sticker label: white, action-blue outline 2 px, white rim and hard shadow, slightly tilted, just below the arrow's tail */

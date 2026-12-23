@@ -60,7 +60,7 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
           </main>
         </div>
         <div class="reveal-space" id="contact" aria-hidden="true"></div>
-        <i class="snap snap--top" aria-hidden="true"></i><i class="snap snap--rest" aria-hidden="true"></i>
+        <i class="snap snap--top" aria-hidden="true"></i><i class="snap snap--rest" aria-hidden="true"></i><i class="snap snap--sheet" aria-hidden="true"></i><i class="snap snap--end" aria-hidden="true"></i>
       </Fragment>
     ) : (
       <main id="main">
@@ -91,5 +91,5 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
   .scene { position: relative; }
   .sheet { position: relative; z-index: 2; background: var(--bg-page); border-radius: var(--radius-sheet); box-shadow: var(--shadow-md); padding-bottom: var(--space-section); }
   @media (max-width: 719px) { .sheet { border-radius: var(--radius-card); } }   /* the sheet on a phone = a card */
-  .reveal-space { pointer-events: none; }   /* the footer script sets its height = footer height */
+  .reveal-space { box-sizing: content-box; padding-bottom: var(--sp-24); pointer-events: none; }   /* the footer script sets its height = footer height; + 24 so no shadow of the sheet is left at the top */
 </style>
