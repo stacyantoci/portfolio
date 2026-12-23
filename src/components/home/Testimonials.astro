@@ -109,7 +109,9 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     const rebuild = () => { build(); [Q1, Q3].forEach((q) => q.classList.remove('on')); clearTimeout(qt); qt = window.setTimeout(placeQuotes, reduce ? 50 : 2000); };
     new IntersectionObserver((es) => { if (es[0].isIntersecting) { clearTimeout(qt); qt = window.setTimeout(placeQuotes, 300); } }).observe(box);
     rebuild();
-    let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(rebuild, 150); });
+    // only when the width changes: on phones the address bar hiding also fires "resize", and the rope would start over mid-scroll
+    let rt = 0, lastW = innerWidth;
+    addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = window.setTimeout(rebuild, 150); });
     document.fonts?.ready.then(rebuild);
     requestAnimationFrame(step);
   }
@@ -117,7 +119,7 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
 
 <style>
   /* the blue wall fades in and out at the top and bottom — no hard line; ends 80 below the garland */
-  .quotes { position: relative; padding-bottom: var(--sp-80); }
+  .quotes { position: relative; padding-bottom: var(--sp-80); overflow-x: clip; }   /* the right quote mark sticks out 78 px past the third card: cut at the screen edge, no sideways scroll */
   .quotes::before {
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
     background: radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--raw-white) 70%, transparent), transparent 70%), color-mix(in srgb, var(--a2) 45%, var(--bg-page));
