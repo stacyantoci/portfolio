@@ -28,7 +28,7 @@ async function loadBuddy(src) {
 // Card face 1024 × 728, shown ~402 px wide (× 0.39): 46 px handwriting on the card = 18 on screen.
 async function paintBadge(layer) {
   const T = JSON.parse(layer.dataset.text);
-  const ink = css('--raw-ink-900'), card = css('--badge-card'), line = ink + '99', muted = css('--text-muted');
+  const ink = css('--ink-900'), card = css('--badge-card'), line = ink + '99', muted = css('--text-muted');
   const note = '"Retrievse NC", "Note Fallback", cursive', mono = '"Fixel Text", system-ui, sans-serif';
   await Promise.all([
     document.fonts.load('400 40px "Retrievse NC"'), document.fonts.load('400 40px "Note Fallback"', '↓ʼ'),
@@ -56,11 +56,11 @@ async function paintBadge(layer) {
     else x.fillText(value, 418, y + 80);
     y += 100;
   });
-  // "pull me ↓" in the empty bottom right: grey + 1.4 stroke (no stroke is "pale", dark "shouts"), wave under it
+  // "pull me ↓" in the empty bottom right: grey + 1.4 stroke (no stroke is "pale", dark "shouts"), one stroke of the pen under it
   x.save(); x.translate(W - 110, H - 110); x.rotate(-0.07); x.font = `400 46px ${note}`; x.textAlign = 'right';
   x.fillStyle = x.strokeStyle = muted; x.lineWidth = 1.4; x.lineJoin = 'round'; x.strokeText(T.pull, 0, 0); x.fillText(T.pull, 0, 0);
-  const w = x.measureText(T.pull).width; x.strokeStyle = css('--mark-color'); x.lineWidth = 7; x.lineCap = 'round';
-  x.beginPath(); x.moveTo(-w, 16); x.bezierCurveTo(-w * .82, 6, -w * .66, 24, -w * .49, 14); x.bezierCurveTo(-w * .33, 6, -w * .18, 22, -w * .02, 10); x.stroke();
+  const w = x.measureText(T.pull).width; x.strokeStyle = css('--mark-color'); x.lineWidth = 6; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(-w, 14); x.bezierCurveTo(-w * .8, 8, -w * .66, 13, -w * .5, 8); x.bezierCurveTo(-w * .34, 5, -w * .18, 10, -w * .02, 5); x.stroke();
   x.restore();
 
   // back: mini-Stacy

@@ -50,6 +50,8 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
   </head>
   <body class:list={{ 'is-home': home }}>
     <a class="skip-link" href="#main">Skip to content</a>
+    {/* the pen: the line trembles a little, as if by hand (.mark, drawings on the home page) */}
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ruchka" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" /><feDisplacementMap in="SourceGraphic" scale="3.4" /></filter></svg>
     {!bare && <Header lang={lang} current={current} />}
     {home ? (
       <Fragment>
@@ -82,14 +84,14 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
   .skip-link {
     position: absolute; left: var(--sp-16); top: -100px; z-index: 100;
     padding: var(--sp-8) var(--sp-16);
-    background: var(--action-bg); color: var(--action-fg); border-radius: var(--radius-chip);
+    background: var(--action-bg); color: var(--action-fg); border-radius: var(--radius-xs);
   }
   .skip-link:focus { top: var(--sp-16); }
 
   /* home: the dotted canvas is the "desk" under the sheet (hero, footer, the sheet corners) */
-  .is-home { background: var(--canvas) var(--canvas-dots) calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2) / var(--canvas-step) var(--canvas-step); }
+  .is-home { background: var(--bg-subtle) var(--canvas-dots) calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2) / var(--canvas-step) var(--canvas-step); }
   .scene { position: relative; }
-  .sheet { position: relative; z-index: 2; background: var(--bg-page); border-radius: var(--radius-sheet); box-shadow: var(--shadow-md); padding-bottom: var(--space-section); }
-  @media (max-width: 719px) { .sheet { border-radius: var(--radius-card); } }   /* the sheet on a phone = a card */
-  .reveal-space { box-sizing: content-box; padding-bottom: var(--sp-24); pointer-events: none; }   /* the footer script sets its height = footer height; + 24 so no shadow of the sheet is left at the top */
+  .sheet { position: relative; z-index: 2; background: var(--bg-page); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); padding-bottom: var(--space-section); }
+  @media (max-width: 719px) { .sheet { border-radius: var(--radius-md); } }   /* the sheet on a phone = a card */
+  .reveal-space { box-sizing: content-box; padding-bottom: var(--foot-over, 24px); pointer-events: none; }   /* the footer script sets its height = footer height; + 24 so no shadow of the sheet is left at the top */
 </style>

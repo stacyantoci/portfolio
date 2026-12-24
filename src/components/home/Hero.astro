@@ -10,6 +10,7 @@ import { getImage } from 'astro:assets';
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { tie } from '../../i18n/tie';
 import { badge } from '../../data/home';
+import { under } from '../../data/pen';
 import me from '../../assets/home/me.png';
 import mini from '../../assets/home/mini-stasia.webp';
 
@@ -26,7 +27,7 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
     <div class="hero__text">
       <h1 class="t-display hero__title" id="hero"><span class="hero__line">{t('hero.title1')}</span> <span class="hero__line">{t('hero.title2')}</span></h1>
       <p class="hero__lead t-body-lg">{tie(t('hero.lead1'))} {tie(t('hero.lead2'))}</p>
-      <p class="formula">{tie(t('hero.formula1'))}<br /><b>{tie(t('hero.formula2'))} <span class="mark mark--under">{tie(t('hero.formula3'))}<svg class="m-under" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2 8C18 4 34 10 51 6C67 3 82 9 98 4" /></svg></span></b></p>
+      <p class="formula">{tie(t('hero.formula1'))}<br /><b>{tie(t('hero.formula2'))} <span class="mark mark--under">{tie(t('hero.formula3'))}<Fragment set:html={under} /></span></b></p>
     </div>
   </section>
   <a class="scroll-cue" href="#cases" aria-label={t('hero.scrollLabel')}><span class="scroll-cue__word">{t('hero.scroll')}</span><span class="scroll-cue__line"></span></a>
@@ -80,7 +81,7 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
     transform: rotate(-4deg);
   }
   .formula b { display: block; margin-top: var(--sp-4); font-weight: var(--fw-regular); }
-  .formula .mark :global(.m-under), .formula .m-under { display: block; left: -3%; top: calc(100% + .1em); width: 106%; height: .36em; }
+  .formula .mark :global(.m-under), .formula .m-under { display: block; left: -3%; top: calc(100% + .1em); width: 106%; height: .5em; }
   @media (min-width: 720px) { .formula { max-width: none; } .formula b { white-space: nowrap; } }
   @media (max-width: 719px) { .formula { position: static; margin: var(--sp-24) auto 0; text-align: center; } }
   @media (max-width: 719px) { .formula .mark { display: inline-block; white-space: normal; max-width: 100%; } }
@@ -103,6 +104,8 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
     .formula { top: auto; bottom: var(--sp-24); right: auto; left: var(--hero-edge); transform-origin: 0 100%; }
     .scroll-cue { left: auto; right: var(--hero-edge); transform: none; }
   }
+  /* from a window height of 900 the notes slowly step away from the bottom edge (24.12) */
+  @media (min-width: 720px) { .formula, .scroll-cue { bottom: calc(var(--sp-24) + clamp(0px, (100svh - 900px) * .16, 96px)); } }
   /* phone: tighter bottom; on a short one "to cases" gives its place to the badge */
   @media (max-width: 719px) {
     .stage { padding-bottom: var(--sp-96); }

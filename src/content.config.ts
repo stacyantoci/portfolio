@@ -17,6 +17,7 @@ const cases = defineCollection({
       caseNumber: z.string(),       // "001" — internal order label, shown only on /drafts/
       order: z.number().default(99),// position on the home page (1 = first)
       draft: z.boolean().default(false),
+      hidden: z.boolean().default(false), // no page on the live site at all (404), only on the branch preview
       tags: z.array(z.string()).default([]),
       cover: image().optional(),
       meta: z.object({

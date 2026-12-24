@@ -1,88 +1,203 @@
 ---
 /**
- * Home · About: a FigJam-like dotted board you drag with the mouse (or a finger, sideways).
- * Facts are captions under the photos (22.12); photos are placeholders for now. Layout data: src/data/home.ts.
+ * Home · About (24.12): a mini photo printer drops Stacy's polaroids in a pile. Drag a photo or click it — it moves aside and the next one develops.
+ * Pen drawings around it are facts about her. Below 720 px: the printer and a carousel. Photos and captions: src/data/home.ts.
  */
+import { getImage } from 'astro:assets';
 import { type Lang, useTranslations } from '../../i18n/ui';
-import { tie } from '../../i18n/tie';
-import { board } from '../../data/home';
+import { photos } from '../../data/home';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const data = await Promise.all(photos.map(async (p) => ({
+  img: (await getImage({ src: p.img, width: 512, format: 'webp' })).src, alt: p.alt[lang], s: p.t[lang], g: p.g,
+})));
+const labels = {
+  photos: t('about.photos'), prev: t('about.prev'), next: t('about.next'),
+  tap: `${t('about.tap1')}<br>${t('about.tap2')}`, move: `${t('about.move1')}<br>${t('about.move2')}`,
+};
 ---
-<section class="sec" id="about">
+<section class="sec" id="about" data-photos={JSON.stringify(data)} data-l={JSON.stringify(labels)}>
   <div class="wrap">
     <div class="sec__head"><h2 class="t-h2">{t('about.title')}</h2></div>
     <div class="sec__body">
-      <div class="board" id="board" role="group" aria-label={t('about.board')}>
-        <div class="board__canvas">
-          <span class="board__label t-body-sm" style="left:480px;top:200px">{board.label[lang]}</span>
-          {board.photos.map((p) => (
-            <figure class="board__pol" style={`left:${p.x}px;top:${p.y}px;--r:${p.r}deg`}>
-              <span class="board__pin"></span>
-              <div class="board__ph t-caption">{board.photo[lang]}: {p.ph[lang]}</div>
-              <figcaption class="t-caption">{tie(p.t[lang])}</figcaption>
-            </figure>
-          ))}
-          {board.reacts.map((s) => (
-            <span class="board__react" style={`left:${s.x}px;top:${s.y}px;--r:${s.r}deg`} aria-hidden="true">{s.bold ? <b>{s.e}</b> : s.e}</span>
-          ))}
-        </div>
-        <span class="board__hint t-caption">{t('about.hint')}</span>
-      </div>
+      <div class="cs dev wait only-l"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go"></i><i class="seam"></i><i class="slot"></i></button></div>
+      <div class="cp dev wait only-s"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go"></i><i class="seam"></i><i class="slot"></i></button><div data-ca></div></div>
     </div>
   </div>
 </section>
 
 <script>
-  // drag with inertia; starts in the middle, the board edges are off-frame
-  const box = document.getElementById('board');
-  const cv = box?.querySelector<HTMLElement>('.board__canvas');
-  if (box && cv) {
-    const W = 1800, H = 1100;
-    let x = 0, y = 0, vx = 0, vy = 0, raf = 0;
-    let drag: { px: number; py: number; t: number } | null = null;
-    const paint = () => {
-      x = Math.min(0, Math.max(box.clientWidth - W, x)); y = Math.min(0, Math.max(box.clientHeight - H, y));
-      cv.style.transform = `translate3d(${x}px,${y}px,0)`;
-    };
-    const glide = () => { vx *= 0.92; vy *= 0.92; x += vx; y += vy; paint(); if (Math.abs(vx) + Math.abs(vy) > 0.3) raf = requestAnimationFrame(glide); };
-    box.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); drag = { px: e.clientX, py: e.clientY, t: e.timeStamp }; vx = vy = 0; box.setPointerCapture(e.pointerId); box.classList.add('is-drag'); });
-    box.addEventListener('pointermove', (e) => {
-      if (!drag) return;
-      const dx = e.clientX - drag.px, dy = e.clientY - drag.py, dt = Math.max(1, e.timeStamp - drag.t);
-      x += dx; y += dy; vx = dx / dt * 16; vy = dy / dt * 16; drag = { px: e.clientX, py: e.clientY, t: e.timeStamp }; paint();
-    });
-    const up = () => { if (!drag) return; drag = null; box.classList.remove('is-drag'); raf = requestAnimationFrame(glide); };
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-    addEventListener('resize', paint);
-    x = (box.clientWidth - W) / 2; y = (box.clientHeight - H) / 2; paint();
-  }
+// @ts-nocheck — plain JS from the proba (base/_proba-pro-mene.html)
+const root = document.getElementById('about')!, L = JSON.parse(root.dataset.l!), D = JSON.parse(root.dataset.photos!);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const card = (d, c = '', st = '') => `<figure class="p ${c}" style="${st}"><div class="p__i t-caption" style="--g:${d.g}">${d.img ? `<img src="${d.img}" alt="${d.alt}">` : `<span>${d.ph}</span>`}</div><figcaption>${d.s}</figcaption></figure>`;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 720px) and (hover: hover)');
+
+/* phone: a carousel that goes round */
+$$('[data-ca]').forEach(box => { box.innerHTML = `<div class="ca" role="group" aria-label="${L.photos}"></div><div class="ct"><button data-d="-1" aria-label="${L.prev}">←</button><button data-d="1" aria-label="${L.next}">→</button></div>`;
+  const ca = $('.ca', box); ca.innerHTML = D.map(d => card(d)).join(''); const ps = $$('.p', ca), n = ps.length; let cur = 0, s = null, dx = 0;
+  const lay = (off = 0) => ps.forEach((p, i) => { let k = ((i - cur) % n + n) % n; if (k > n / 2) k -= n; k += off; const a = Math.abs(k), w = p.offsetWidth, gap = Math.min(w * .88, ca.clientWidth * .36);
+    p.style.transform = `translateX(${Math.sign(k) * (Math.min(a, 1) * gap + Math.max(0, a - 1) * gap * .8)}px) scale(${Math.max(.6, 1 - a * .16)})`; p.style.zIndex = 10 - Math.round(a * 2); p.style.opacity = a > 2.4 ? 0 : 1; p.classList.toggle('on', a < .5); p.setAttribute('aria-hidden', a >= .5); });
+  const go = d => { cur = (cur + d + n) % n; lay(); };
+  $$('.ct button', box).forEach(b => b.onclick = () => go(+b.dataset.d));
+  ca.onpointerdown = e => { s = e.clientX; dx = 0; ca.setPointerCapture(e.pointerId); };
+  ca.onpointermove = e => { if (s === null) return; dx = e.clientX - s; if (Math.abs(dx) > 4) { ca.classList.add('drag'); lay(Math.max(-1, Math.min(1, dx / ps[0].offsetWidth))); } };
+  ca.onpointerup = ca.onpointercancel = e => { if (s === null) return; s = null; ca.classList.remove('drag');
+    if (e.type === 'pointerup' && Math.abs(dx) > 50) go(-Math.sign(dx));
+    else { lay(); if (Math.abs(dx) <= 4) { const c = ca.getBoundingClientRect(), m = e.clientX - c.left - c.width / 2, h = ps[cur].offsetWidth / 2; if (Math.abs(m) > h) go(Math.sign(m)); } } };   // a click on a neighbour photo
+  new ResizeObserver(() => lay()).observe(ca); lay(); });
+
+const pos = (d, [cx, y, w, r], c) => `<div class="pos" style="--cx:${cx};--y:${y}px;--w:${w};--r:${r}deg">${card(d, c)}</div>`;
+/* drag with the mouse, the photo glides on and never falls out of the area */
+let z = 10;
+/* area — where a photo can be dropped: the visible window (top — under the menu), sideways and down to the edge of the sheet, never above the testimonials */
+const draggable = (box, area, sel = '.pos') => $$(sel, box).forEach(p => { let x = 0, y = 0, vx = 0, vy = 0, l = null, raf = 0, from = 0;   // from — where the photo was when picked up: if it already sticks out of the window, do not jerk it
+  const put = () => { const C = box.getBoundingClientRect(), B = area ? area(from - scrollY) : C, L = p.offsetLeft + C.left - B.left, T = p.offsetTop + C.top - B.top; const m = area ? 36 : 0;   /* room for tilted corners */ x = Math.max(m - L, Math.min(B.width - p.offsetWidth - m - L, x)); y = Math.max((area ? 12 : 0) - T, Math.min(B.height - p.offsetHeight - m - T, y)); p.style.setProperty('--dx', x + 'px'); p.style.setProperty('--dy', y + 'px'); box.onshift?.(); };
+  const top0 = () => { from = box.getBoundingClientRect().top + p.offsetTop + y + scrollY - 12; };
+  p.to = (X, Y) => { cancelAnimationFrame(raf); top0(); if (!X && !Y) from = -1e6; x = X; y = Y; vx = vy = 0; put(); };
+  const slide = () => { vx *= .92; vy *= .92; x += vx * 16; y += vy * 16; put(); raf = Math.hypot(vx, vy) > .02 ? requestAnimationFrame(slide) : 0; };
+  p.home = () => { cancelAnimationFrame(raf); l = null; x = y = vx = vy = 0; p.classList.remove('drag'); p.style.removeProperty('--dx'); p.style.removeProperty('--dy'); };
+  p.onpointerdown = e => { p.moved = 0; if (!wide.matches || e.pointerType === 'touch' || p.busy) return; e.preventDefault(); cancelAnimationFrame(raf); p.setPointerCapture(e.pointerId); p.classList.remove('glide'); p.classList.add('drag'); p.style.zIndex = ++z; l = [e.clientX, e.clientY, performance.now()]; sy = scrollY; top0(); vx = vy = 0; };
+  /* wheel while dragging: the photo stays under the cursor */
+  let sy = 0; const follow = () => { if (l) { y += scrollY - sy; put(); } sy = scrollY; };
+  if (area) addEventListener('scroll', follow, { passive: true });
+  p.onpointermove = e => { if (!l) return; const t = performance.now(), dt = Math.max(1, t - l[2]), a = e.clientX - l[0], b = e.clientY - l[1]; p.moved += Math.abs(a) + Math.abs(b); x += a; y += b; vx = vx * .6 + a / dt * .4; vy = vy * .6 + b / dt * .4; l = [e.clientX, e.clientY, t]; put(); };
+  p.onpointerup = p.onpointercancel = () => { if (!l) return; if (performance.now() - l[2] > 80) vx = vy = 0; const q = Math.min(1, 1.8 / (Math.hypot(vx, vy) || 1)); vx *= q; vy *= q; l = null; p.classList.remove('drag'); if (!calm) raf = requestAnimationFrame(slide); };
+  new ResizeObserver(() => p.home()).observe(box); });
+const R2 = (a, b) => a + Math.random() * (b - a);
+const once = (el, f, th) => new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { f(); io.disconnect(); } }), { threshold: th }).observe(el);
+const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
+{ const cs = $('.cs'), cam = $('.pr', cs), P = [[596, 158, 240, -3], [612, 165, 240, 5], [585, 154, 240, -4], [578, 164, 240, 4], [606, 151, 240, -6], [584, 140, 240, -2]], order = [0, 1, 2, 3, 4, 5], who = [5, 4, 3, 2, 1, 0]; let run = 0;
+  cam.insertAdjacentHTML('afterend', P.map((q, i) => pos(D[who[i]], q, 'sm')).join('')); const sheet = cs.closest('.sheet'), above = document.getElementById('quotes');
+  const area = sheet && (y0 => { const S = sheet.getBoundingClientRect(), t = Math.max(above.getBoundingClientRect().top, Math.min(0, y0)); return { left: S.left, top: t, width: S.width, height: S.bottom - t }; }); draggable(cs, area); const it = $$('.pos', cs);
+  /* only what is seen develops: at least 60 % of the photo is open (a 6 × 6 grid of points) */
+  const check = () => { const R = it.map(p => p.getBoundingClientRect());
+    it.forEach((p, i) => { const c = p.firstElementChild; if (p.busy || !c.classList.contains('raw') || p.classList.contains('off')) return; const a = R[i]; let free = 0;
+      for (let u = 0; u < 6; u++) for (let v = 0; v < 6; v++) { const x = a.left + a.width * (.1 + u * .16), y = a.top + a.height * (.08 + v * .13); if (!it.some((q, j) => j !== i && +q.style.zIndex > +p.style.zIndex && !q.classList.contains('off') && x > R[j].left + 6 && x < R[j].right - 6 && y > R[j].top + 6 && y < R[j].bottom - 6)) free++; }
+      if (free >= 22) c.classList.remove('raw'); }); };
+  let ready = false; cs.onshift = () => ready && check();
+  /* a click or a tap without dragging: the photo slides aside, one more — back on top of the pile */
+  let side = 1; it.forEach(p => p.addEventListener('click', () => { if (!ready || p.moved > 4) return; p.classList.add('glide'); p.style.zIndex = ++z;
+    if (p.away) { p.away = false; p.to(0, 0); } else { p.away = true; side = -side; p.to(side * R2(270, 330), R2(-20, 30)); }
+    const t0 = performance.now(); (function f() { check(); if (performance.now() - t0 < 600) requestAnimationFrame(f); else p.classList.remove('glide'); })(); }));
+  const print = async () => { const me = ++run; ready = false; cs.classList.remove('wait');
+    it.forEach(p => { p.home(); p.away = false; p.classList.remove('glide'); p.getAnimations().forEach(a => a.cancel()); if (!calm) { p.classList.add('off'); p.firstElementChild.classList.add('raw'); } p.style.zIndex = 6 + it.indexOf(p); }); z = 20; if (calm) { ready = true; return; }
+    cam.classList.add('work'); await new Promise(r => setTimeout(r, 300));
+    for (const i of order) { if (me !== run) return;
+      const p = it[i], h = p.offsetHeight, dx = cam.offsetLeft + cam.offsetWidth / 2 - p.offsetLeft - p.offsetWidth / 2, dy = cam.offsetTop + 90 - p.offsetTop;   // 90 — the slot
+      p.busy = true; p.style.zIndex = ++z; p.classList.remove('off'); cls(cam, 'buzz');
+      const at = (y, cut) => ({ transform: `translate(${dx}px, ${dy + y}px)`, clipPath: `inset(${cut}px -40px -60px -40px)` });
+      const a = p.animate([at(-h, h), at(0, 0)], { duration: 480, easing: 'linear', fill: 'forwards' }); await a.finished.catch(() => {}); if (me !== run) return;
+      if (i === order.at(-1)) p.firstElementChild.classList.remove('raw');   // the portrait develops at once, the rest wait
+      const b = p.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(0deg)` }, { transform: getComputedStyle(p).getPropertyValue('--r') && `translate(0px, 0px) rotate(${getComputedStyle(p).getPropertyValue('--r')})` }], { duration: 480, easing: 'cubic-bezier(.3, 1.35, .5, 1)' }); a.cancel(); b.finished.then(() => { p.busy = false; }).catch(() => { p.busy = false; });
+      await new Promise(r => setTimeout(r, 60)); } cam.classList.remove('work'); ready = true; };
+  cam.onclick = print; once(cs, () => wide.media && cs.offsetWidth && print(), .45); }
+{ const cp = $('.cp'), cam = $('.pr', cp), ca = $('.ca', cp);
+  let busy = false; const print = async () => { cp.classList.remove('wait'); if (calm || busy) return; busy = true; const on = $('.on', ca), h = ca.offsetHeight; on.classList.add('raw'); cp.classList.add('solo'); cam.classList.add('work'); cls(cam, 'buzz');
+    await ca.animate([{ transform: `translateY(${8 - h}px)`, clipPath: `inset(${h}px -40px -60px -40px)` }, { transform: 'none', clipPath: 'inset(8px -40px -60px -40px)' }], { duration: 700, easing: 'linear' }).finished; cam.classList.remove('work'); on.classList.remove('raw'); cp.classList.remove('solo'); busy = false; };
+  cam.onclick = print; once(cp, print, .4); }
+/* drawings and hints: x — from the middle, y — from the top of the scene */
+{ const cs = $('.cs');
+  const hints = [
+    [`<span>${L.tap}</span>`, 386, 2, 0, -5, 1],
+    ['<svg viewBox="0 0 110 50"><path pathLength="1" d="M106 8C78 2 42 8 8 34M24 18 7 35l24 4"/></svg>', 236, 24, 104, 0, 1],
+    [`<span>${L.move}</span>`, -386, 330, 0, 4, 1],
+    ['<svg viewBox="0 0 110 50"><path pathLength="1" d="M4 40C34 48 72 40 104 14M84 10l21 3-5 22"/></svg>', -232, 300, 96, 0, 1]];
+  /* drawings about Stacy, each for a photo or a fact; a — the coloured stroke (orange or blue), the rest is ink */
+  const G = (c, ink, a, t = '') => `<svg viewBox="0 0 100 100" style="--a:var(${c})"><path pathLength="1" d="${ink}"/><path class="a" pathLength="1" d="${a}"/>${t}</svg>`, OR = '--mark-color', BL = '--action-bg';
+  const pic = {
+    mountain: G(BL, 'M5 82 36 28l15 24 11-15 33 45M25 47l7 5 6-6 6 6M3 89c20 3 60-2 94 1', 'M73 54c-11 5 5 9-5 15s3 8-5 14M80 14a8 8 0 1 0 .1 0'),
+    coffee: G(OR, 'M20 42c1 20 2 34 9 41 8 6 30 6 38 0 7-7 8-21 9-41M20 42c3-8 53-9 56 0-4 8-52 8-56 0zM75 50c17-5 21 20-2 25', 'M38 27c-6-6 6-9 0-17M56 27c-6-6 6-9 0-17M48 73c-9-6-11-12-7-15 3-2 6 0 7 3 1-3 4-5 7-3 4 3 2 9-7 15z'),
+    rock: G(OR, 'M18 60C12 14 88 12 82 60M15 58c8-4 13 0 13 6v14c0 7-12 8-15 1-2-6-2-16 2-21zM85 58c-8-4-13 0-13 6v14c0 7 12 8 15 1 2-6 2-16-2-21z', 'M54 38 42 59h11l-5 19 16-25H53z').replace('0 0 100 100', '10 10 80 80'),
+    worm: G(OR, 'M12 86C10 44 28 14 58 18M42 86c-1-20 4-30 16-33M56 18c13-5 25 5 24 19-1 13-13 20-21 15-9-7-12-28-3-34zM14 66c9-4 19-3 28 1M19 45c9-2 18 1 26 8M31 28c7 1 13 6 17 13', 'M2 89c12-6 18 3 30-1s18 3 30-1 18 4 34 0M62 25l3 6M70 25l-1 6M76 31l-6 4M76 40l-6-1M70 48l-4-5M62 48l1-6'),
+    glasses: G(BL, 'M8 60c0-10 8-17 17-17s17 7 17 17-8 17-17 17S8 70 8 60zM58 60c0-10 8-17 17-17s17 7 17 17-8 17-17 17-17-7-17-17zM42 57c5-5 11-5 16 0M8 56l-6-8M92 56l6-8', 'M54 6 43 23h10l-5 15'),
+    abacus: G(OR, 'M14 16c24-3 48-2 72 0 2 22 2 44 0 68-24 2-48 2-72 0-2-24-2-46 0-68zM14 36c24 1 48-1 72 0M14 54c24-1 48 1 72 0M14 71c24 1 48-1 72 0', 'M27 31v10M36 31v10M72 31v10M25 49v10M58 49v10M67 49v10M76 49v10M30 66v10M39 66v10M48 66v10M75 66v10'),
+    spark: '<svg viewBox="0 0 20 20"><path class="a" pathLength="1" d="M10 2v16M2 10h16M5 5l10 10M15 5 5 15"/></svg>' };
+  const S = {   /* last number 2 = hidden in a window narrower than 1000 */
+    1: [...hints, [pic.mountain, -470, 58, 112, -6, 1], [pic.glasses, -547, 236, 92, -9, 1], [pic.abacus, -300, 84, 76, 9, 2], [pic.coffee, 462, 140, 96, 8, 1], [pic.worm, 326, 312, 104, 5, 2], [pic.rock, 555, 375, 75, -8, 1], [pic.spark, -352, 238, 18, 0, 2], [pic.spark, 582, 268, 20, 14, 1], [pic.spark, -512, 432, 22, 8, 1]] };
+  for (const [k, a] of Object.entries(S)) cs.insertAdjacentHTML('beforeend', `<div data-set="${k}" ${k === '1' ? '' : 'hidden'} aria-hidden="true">${a.map(([h, x, y, w, t, pen], i) => `<div class="nl ${pen ? 'nl--pen' : ''}${pen === 2 ? ' nl--in' : ''}${i < 4 ? ' nl--by' : ''}" style="--x:${x};--y:${y}px;--w:${w}px;--r:${t}deg;--t:${i * 90}ms">${h}</div>`).join('')}</div>`);
+  /* the pen is equally wide whatever the size of the drawing */
+  $$('.nl--pen', cs).forEach(n => { const v = n.querySelector('svg'), w = parseFloat(n.style.getPropertyValue('--w')); if (v && w) v.style.strokeWidth = `calc(var(--pen, 2px) * ${v.viewBox.baseVal.width / w})`; });
+  const play = () => { const v = $$('[data-set]:not([hidden]) .nl', cs); v.forEach(n => n.classList.remove('in')); requestAnimationFrame(() => requestAnimationFrame(() => v.forEach(n => n.classList.add('in')))); };
+  once(cs, () => setTimeout(play, 700), .3); }
 </script>
 
-<style>
-  .board {
-    position: relative; height: clamp(360px, 60vh, 560px); overflow: hidden; border-radius: var(--radius-card);
-    background: var(--canvas); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none;
-  }
-  .board.is-drag { cursor: grabbing; }
-  .board__canvas {
-    position: absolute; left: 0; top: 0; width: 1800px; height: 1100px; will-change: transform;
-    background-image: var(--canvas-dots); background-size: var(--canvas-step) var(--canvas-step); background-position: calc(var(--canvas-step) / 2) calc(var(--canvas-step) / 2);
-  }
-  /* photos pinned with stick pins, like in her FigJam; the caption sits under the photo */
-  .board__pol { position: absolute; width: 220px; margin: 0; padding: var(--sp-12) var(--sp-12) var(--sp-16); background: var(--bg-card); box-shadow: var(--shadow-md); transform: rotate(var(--r)); }
-  .board__ph {
-    display: grid; place-items: center; aspect-ratio: 1 / 1; padding: var(--sp-16); overflow-wrap: anywhere; text-align: center;
-    background: var(--bg-sunken); color: var(--text-muted); border: 1px dashed var(--text-faint);
-  }
-  .board__pol figcaption { margin-top: var(--sp-12); color: var(--text); }
-  .board__pin { position: absolute; left: 50%; top: -40px; z-index: 2; width: 2px; height: 48px; margin-left: -1px; background: var(--decor-strong); }
-  .board__pin::before { content: ''; position: absolute; left: 50%; top: -8px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--decor-strong); box-shadow: 0 0 0 3px var(--bg-card), var(--shadow-sm); }
-  .board__label { position: absolute; padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-chip); border: 1.5px solid var(--decor-strong); background: var(--decor-soft); color: var(--text-strong); font-weight: var(--fw-strong); white-space: nowrap; }
-  /* reactions are decoration: no outline, soft shadow — not to be confused with buttons */
-  .board__react { position: absolute; display: grid; place-items: center; width: var(--ctl-l); height: var(--ctl-l); border-radius: 50%; background: var(--bg-card); box-shadow: var(--shadow-sm); font-size: 24px; line-height: 1; transform: rotate(var(--r)); }
-  .board__react b { font: 800 20px/1 var(--font-sans); color: var(--text-strong); }
-  .board__hint { position: absolute; right: var(--sp-16); bottom: var(--sp-16); padding: var(--sp-4) var(--sp-12); border-radius: var(--radius-pill); background: var(--bg-card); color: var(--text-muted); box-shadow: var(--shadow-sm); pointer-events: none; }
+<style is:global>
+@keyframes buzz { 25% { translate: .6px 0; } 75% { translate: -.6px 0; } }
+/* photos can be dragged over the cases and testimonials, so the section lies above its neighbours */
+#about { position: relative; z-index: 3;
+/* polaroid */
+.p { --pw: 300px; --ph: 78px; width: var(--pw); margin: 0; padding: 14px 14px 0; background: #fff; border-radius: 3px; box-shadow: var(--shadow-soft); user-select: none; -webkit-user-select: none; }
+.p__i { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--g); display: grid; place-items: center; text-align: center; color: var(--text-strong); }
+.p__i img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; pointer-events: none; }
+.p figcaption { display: grid; place-items: center; height: var(--ph); text-align: center; font: 400 var(--note-size)/var(--note-lh) var(--font-note); color: var(--text-strong); text-wrap: balance; }
+.sm { --ph: 78px; padding: 10px 10px 0; }
+.ct { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
+.ct button { min-width: 48px; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--bg-subtle); color: var(--text-strong); font: inherit; cursor: pointer; }
+.ct button:hover { background: var(--bg-sunken); }
+
+/* carousel: the middle one in colour, neighbours grey */
+.ca { position: relative; height: 412px; touch-action: pan-y; cursor: grab; }
+.ca.drag { cursor: grabbing; }
+.ca .p { position: absolute; left: 50%; top: 8px; margin-left: calc(var(--pw) / -2); transition: transform .55s var(--ease), opacity .4s; }
+.ca.drag .p { transition: none; }
+.ca .p__i { transition: filter .7s ease; }
+.ca .p:not(.on) .p__i { filter: grayscale(1) contrast(.6) brightness(1.15); }
+.ca .p figcaption { transition: opacity .4s; } .ca .p:not(.on) figcaption { opacity: .35; }
+
+.pos { position: absolute; top: var(--y); }
+.pos .p { --pw: calc(var(--w) * var(--s)); }
+/* mini printer, own drawing; character — Receipt Printer (Aakash Mehra, 21st.dev, MIT). 300 × 116, the slot 264 is wider than a photo 240 */
+.pr { position: relative; z-index: 4; display: block; width: 300px; height: 116px; margin-inline: auto; padding: 0; border: 0; border-radius: 28px; cursor: pointer;
+  background: linear-gradient(#f7f5ef, #ece9e1 60%, #dedad0); box-shadow: inset 0 1.5px 0 #fff, inset 0 -2px 3px #b8b2a466, var(--shadow-soft); }
+.pr i { position: absolute; display: block; }
+.pr .seam { left: 20px; right: 20px; top: 72px; height: 2px; border-radius: 2px; background: linear-gradient(#c9c4b8, #fff); }
+.pr .slot { left: 18px; right: 18px; top: 84px; height: 11px; border-radius: 6px; background: linear-gradient(#141210, #35312c); box-shadow: inset 0 2px 3px #000, 0 1px 0 #fff; }
+.pr .go { right: 24px; top: 16px; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 50% 30%, #f3935a, var(--orange) 55%, #cf5f1f); box-shadow: 0 0 0 4px #2b2825, 0 0 0 5px #fff9, inset 0 -2px 3px #8a3d1066; transition: transform .12s; }
+.pr:active .go { transform: scale(.94); }
+.pr .led { right: 92px; top: 34px; width: 8px; height: 8px; border-radius: 50%; background: #c9c4b8; box-shadow: inset 0 1px 1px #11111133; }
+.pr .grl { left: 26px; top: 24px; width: 64px; height: 28px; background: radial-gradient(circle, #a8a294 1.3px, #0000 1.8px) 0 0 / 8px 7px; }
+.pr.work .led { background: #37b26c; box-shadow: 0 0 8px #37b26c99; }
+.pr.buzz { animation: buzz .12s linear 4; } 
+
+/* scene: photos drop in a pile under the printer, the portrait last and on top */
+.cs { container-type: inline-size; position: relative; max-width: 1280px; height: 496px; margin-inline: auto; }
+/* the pile is always full size, counted from the middle */
+.cs .pos { --s: 1px; left: calc(50% + (var(--cx) - 592) * 1px - var(--w) * .5px); transform-origin: 50% 0; touch-action: pan-y; transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r)); z-index: 6; }
+.cs.wait .pos, .cs .pos.off { visibility: hidden; }
+.cs .pos.glide { transition: transform .5s var(--ease); }
+.cs .p { transition: box-shadow .2s; }
+@media (hover: hover) { .cs .pos { cursor: grab; } .cs .pos.drag { cursor: grabbing; } }
+/* developing */
+.dev .p__i > * { transition: filter 1.1s ease-out; } .dev .p__i::after { content: ""; position: absolute; inset: 0; background: #cfcac0; opacity: 0; transition: opacity 1.1s ease-out; pointer-events: none; }
+.dev .p figcaption { transition: opacity .5s ease .35s; } .dev .raw figcaption { opacity: 0; transition: none; }
+.dev .raw .p__i::after { opacity: 1; transition: none; } .dev .raw .p__i > * { filter: grayscale(1) contrast(.4); transition: none; }
+/* hints and drawings by the pen */
+.nl { position: absolute; z-index: 5; width: max-content; left: clamp(var(--w) * .5, 50% + var(--x) * min(1280px / 1184, 100cqw / 1184), 100% - var(--w) * .5); top: var(--y); transform: translate(var(--dx, 0px), var(--dy, 0px)) translateX(-50%) rotate(var(--r)); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.nl:not(.nl--pen).glide { transition: none; }
+.nl > * { display: block; scale: 0; transition: scale .5s cubic-bezier(.3, 1.7, .5, 1); transition-delay: var(--t); }
+.nl.in > * { scale: 1; }
+[data-set] { display: contents; } [data-set][hidden] { display: none; }
+.nl--pen { cursor: default; pointer-events: none; z-index: 3; } .nl--pen svg { width: var(--w); height: auto; overflow: visible; fill: none; stroke: var(--c, var(--text)); stroke-width: var(--pen, 2px); stroke-linecap: round; stroke-linejoin: round; }
+.nl--pen svg { filter: url(#ruchka); overflow: visible; } .nl--pen .a { stroke: var(--a, var(--mark-color)); }
+/* draws itself */
+.nl--pen > svg { scale: 1; } .nl--pen [pathLength] { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.6, 0, .3, 1) var(--t); } .nl--pen .a[pathLength] { transition-delay: calc(var(--t) + .7s); } .nl--pen.in [pathLength] { stroke-dashoffset: 0; }
+/* only the arrows draw themselves, the drawings are already there: too much was moving at once (24.12) */
+.nl--pen:not(.nl--by) [pathLength] { stroke-dashoffset: 0; transition: none; }
+@media (max-width: 999px) { .nl--in, .nl--by:has(svg) { display: none; } }   /* too tight for the arrows there */
+/* hints stay by the printer and the pile, drawings spread to the edges of the grid */
+@media (min-width: 1000px) { .nl--by { left: calc(50% + var(--x) * 1px); } }
+.nl--pen span { font: 400 var(--note-size)/var(--note-lh) var(--font-note); color: var(--text); white-space: nowrap; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .nl > *, .nl [pathLength] { transition: none !important; } }
+/* phone: the printer prints a photo, the carousel is under it; its top = the slot */
+.cp { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: clip; }   /* side photos are cut by the screen edge */ .cp .ca { margin-top: -34px; z-index: 5; } .cp.wait .ca { visibility: hidden; } .cp.solo .ca .p:not(.on) { opacity: 0 !important; }
+
+.only-s { display: none; }
+@media (max-width: 719px) { .only-l { display: none; } .only-s { display: block; } }
+@media (max-width: 719px) { .p { --pw: 256px; } .ca { height: 368px; } }
+@media (prefers-reduced-motion: reduce) { .p, .p * { transition: none !important; } }
+
+}
 </style>

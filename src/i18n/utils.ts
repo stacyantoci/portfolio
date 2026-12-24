@@ -23,6 +23,11 @@ export function slugFromId(id: string) {
   return id.split('/')[0];
 }
 
+/** `hidden: true` cases get no page on the live site; the branch preview and local dev still build them. */
+export function hasPage(entry: { data: { hidden: boolean } }) {
+  return import.meta.env.DEV || process.env.PREVIEW === '1' || !entry.data.hidden;
+}
+
 /** Drafts are hidden on the live site but visible in local dev (`npm run dev`). */
 export function isPublished(entry: { data: { draft: boolean } }) {
   return import.meta.env.DEV || !entry.data.draft;
