@@ -2,9 +2,9 @@
 // Private-ish preview list of all draft cases. Not linked from anywhere, hidden from search engines.
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { url, langFromId, slugFromId } from '../i18n/utils';
+import { url, hasPage, langFromId, slugFromId } from '../i18n/utils';
 
-const drafts = (await getCollection('cases', (c) => c.data.draft))
+const drafts = (await getCollection('cases', (c) => c.data.draft && hasPage(c)))
   .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id));
 const bySlug = new Map<string, typeof drafts>();
 for (const d of drafts) {

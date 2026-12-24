@@ -4,7 +4,8 @@ mark: "first"
 summary: Low retention and high post-trial churn in an ML mineral identification app. I traced it to onboarding friction and a scan-limit bug that punished users for errors.
 caseNumber: "001-A"
 order: 1
-draft: false
+draft: true
+hidden: true
 tags: [Mobile app, Subscription, ML]
 meta:
   role: Product Designer

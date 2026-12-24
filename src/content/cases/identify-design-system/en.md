@@ -4,7 +4,8 @@ mark: "faster"
 summary: Instead of forcing a shared multi-brand system, I built a standalone Material 3–based design system with engineering, cleaned up production components and plugged AI into the workflow.
 caseNumber: "001-B"
 order: 2
-draft: false
+draft: true
+hidden: true
 tags: [Design system, Mobile app, AI workflow]
 meta:
   role: Product Designer

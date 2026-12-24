@@ -4,7 +4,8 @@ mark: "a year"
 summary: The home screen had grown cluttered from a year of urgent additions. I pushed back on a radical redesign and instead rebuilt its hierarchy, contrast and calm.
 caseNumber: "001-C"
 order: 3
-draft: false
+draft: true
+hidden: true
 tags: [Mobile app, UI, Accessibility]
 meta:
   role: Product Designer

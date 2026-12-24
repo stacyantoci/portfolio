@@ -1,11 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import CasePage from '../../../components/CasePage.astro';
-import { langFromId, slugFromId } from '../../../i18n/utils';
+import { hasPage, langFromId, slugFromId } from '../../../i18n/utils';
 
-// Drafts are built too: reachable by direct link (see /drafts/), but not listed on the home page.
+// Drafts are built too: reachable by direct link (see /drafts/), but not listed on the home page. Cases with `hidden: true` are not built for the live site.
 export async function getStaticPaths() {
-  const cases = await getCollection('cases', (c) => langFromId(c.id) === 'uk');
+  const cases = await getCollection('cases', (c) => langFromId(c.id) === 'uk' && hasPage(c));
   return cases.map((entry) => ({ params: { slug: slugFromId(entry.id) }, props: { entry } }));
 }
 
