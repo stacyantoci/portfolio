@@ -6,6 +6,7 @@
  * Chapter labels (## …): the same orange wave as under names in testimonials.
  * Actions follow the kit: next case — blue sticker (main), links — white sticker (second), back — text (third).
  */
+import { oval } from '../data/pen';
 import { Image } from 'astro:assets';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -59,7 +60,7 @@ const title = at < 0
         <div class="case__headline">
           {data.tags.length > 0 && <div class="tags">{data.tags.map((tag) => <Tag>{tag}</Tag>)}</div>}
           <h1 class="t-h1">{title.before}{title.mark && (
-            <span class="mark mark--oval">{title.mark}<svg class="m-oval" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M80 5C62 0 22 1 9 11C-3 21 9 35 45 37C80 39 99 31 97 19C95 8 72 2 38 6"/></svg></span>
+            <span class="mark mark--oval">{title.mark}<Fragment set:html={oval()} /></span>
           )}{title.after}</h1>
           <p class="case__summary t-body-lg">{data.summary}</p>
         </div>
@@ -166,18 +167,18 @@ const title = at < 0
   .case__summary { color: var(--text-muted); max-width: var(--measure); }
 
   /* project details — a white card; padding = radius */
-  .dossier { display: grid; gap: var(--sp-24); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .dossier { display: grid; gap: var(--sp-24); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-md); }
   .dossier__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-16) var(--sp-24); }
   .dossier dt, .dossier__label { color: var(--text-muted); }
   .dossier dd { margin: var(--sp-4) 0 0; color: var(--text-strong); }
   .dossier__deliverables { display: grid; gap: var(--sp-8); padding-top: var(--sp-24); border-top: 1px solid var(--border); }
 
-  .case__cover { width: 100%; height: auto; border-radius: var(--radius-card); }
+  .case__cover { width: 100%; height: auto; border-radius: var(--radius-md); }
   .case__cover--placeholder { aspect-ratio: 16 / 9; background: var(--bg-sunken); }
 
   /* metrics: numbers in the fact style, white cards */
   .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-item); list-style: none; padding: 0; margin-top: var(--space-item); }
-  .metrics li { display: grid; align-content: start; gap: var(--sp-8); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .metrics li { display: grid; align-content: start; gap: var(--sp-8); padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-md); }
   .metrics strong { color: var(--text-strong); }
   .metrics span { color: var(--text-muted); }
 
@@ -200,7 +201,7 @@ const title = at < 0
 
   .case__footer {
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-16);
-    padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card);
+    padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-md);
   }
   .case__links { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
 
@@ -225,13 +226,13 @@ const title = at < 0
   .prose :global(h3) { margin-top: var(--sp-16); scroll-margin-top: var(--below-top); }
   .prose :global(h2 + h3) { margin-top: 0; }
 
-  .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius-card); }
+  .prose :global(img) { width: 100%; height: auto; border-radius: var(--radius-md); }
   .prose :global(ul), .prose :global(ol) { display: grid; gap: var(--sp-8); padding-left: var(--sp-24); }
   .prose :global(a) { color: var(--text-link); }
-  .prose :global(blockquote) { padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-card); }
+  .prose :global(blockquote) { padding: var(--space-inside); background: var(--bg-card); border-radius: var(--radius-md); }
   .prose :global(blockquote p) { color: var(--text-strong); }
   /* a place kept for a picture: says what will be here */
-  .prose :global(.todo-shot) { display: grid; place-content: center; aspect-ratio: 16 / 9; padding: var(--sp-24); text-align: center; background: var(--bg-sunken); border-radius: var(--radius-card); color: var(--text-muted); }
+  .prose :global(.todo-shot) { display: grid; place-content: center; aspect-ratio: 16 / 9; padding: var(--sp-24); text-align: center; background: var(--bg-sunken); border-radius: var(--radius-md); color: var(--text-muted); }
   .prose :global(hr) { border: 0; border-top: 1px solid var(--border); margin-block: var(--sp-32); }
   .prose :global(code) { font-family: var(--font-mono); font-size: .9em; }
 </style>

@@ -28,8 +28,8 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
       <div class="fin__hang"><div class="mb"><div class="mb__swing">
         <span class="mb__cord" aria-hidden="true"></span>
         <a class="mb__box" href={`mailto:${contacts.email}`} aria-label={`${t('contact.email')} ${contacts.email}`}>
-          <Image class="mb__closed" src={boxClosed} alt="" widths={[300, 600]} sizes="312px" loading="lazy" />
-          <Image class="mb__open" src={boxOpen} alt="" widths={[300, 600]} sizes="312px" loading="lazy" />
+          <Image class="mb__closed" src={boxClosed} alt="" widths={[300, 600, 800]} sizes="(min-height: 901px) 400px, 312px" loading="lazy" />
+          <Image class="mb__open" src={boxOpen} alt="" widths={[300, 600, 800]} sizes="(min-height: 901px) 400px, 312px" loading="lazy" />
           <span class="mb__knot" aria-hidden="true"></span>
         </a>
       </div></div></div>
@@ -107,21 +107,26 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   /* ───────── home: under the sheet, uncovered at the end ───────── */
   .foot--home { position: fixed; inset: auto 0 0; z-index: 0; margin: 0; }
 
-  .foot--home { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  /* footer height, one rule for all screens (24.12): the whole window; on a monitor taller than 1160 it is 1000, and the edge of the sheet stays in view.
+     --foot-over: how far the sheet travels past the window edge, so no shadow is left. Everything below counts from --foot-h */
+  :global(:root) { --foot-h: 100svh; --foot-over: 24px; }
+  @media (min-height: 1160px) { :global(:root) { --foot-h: 1000px; --foot-over: 0px; } }
+  .foot--home { display: flex; flex-direction: column; min-height: var(--foot-h); }
 
   /* --free: the height left above the phrase and the bottom line; --hang: cord + box. The cord is at most 26 % of the window,
-     the phrase stands right above the bottom line (40), on tall screens at most 11 % of the window lower than the box. Box: up to 312, on low screens 82 % of what would fit (1.065 = .82 / .77).
+     the phrase stands right above the bottom line (40), on tall screens at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).
      Images 1200 × 924, one frame; the cord holds the roof at 60 % of the width, 8 % of the height */
   .fin {
-    --below: 161px; --cord-min: 146px; --pin-x: .6; --pin-y: .08;
-    --free: max(200px, 100svh - var(--body-lg-lh) - var(--display-lh) - var(--below));
-    --mb-w: min(312px, 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
-    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(26svh, var(--cord-min))));
+    --below: 163px; --cord-min: 146px; --pin-x: .6; --pin-y: .08;
+    --grow: clamp(0px, var(--foot-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
+    --free: max(200px, var(--foot-h) - var(--body-lg-lh) - var(--display-lh) - var(--below));
+    --mb-w: min(312px + .88 * var(--grow), 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
+    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--foot-h), var(--cord-min)) + .46 * var(--grow)));
     --cord: calc(var(--hang) - var(--mb-w) * .77);
     position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding-inline: var(--gutter); text-align: center;
   }
   .fin__hang { flex: none; align-self: stretch; height: var(--hang); }
-  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), 11svh)) 0 0; color: var(--text-muted); }
+  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--foot-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
   .fin__a { margin: var(--sp-8) 0 0; text-wrap: balance; }
   @media (min-width: 720px) {
     .fin__a { white-space: nowrap; font-size: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11)); }   /* UA phrase = 10.7 × size */
@@ -130,22 +135,22 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   .mb__swing { transform-origin: calc(var(--pin-x) * 100%) 0; animation: mb-swing 4.5s ease-in-out infinite; }
   .mb:hover .mb__swing { animation-play-state: paused; }
   @keyframes mb-swing { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-  /* twisted cord: slanted stripes + a side shadow */
+  /* twisted cord, grey like the garland: slanted stripes + a side shadow */
   .mb__cord {
-    display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 4px; height: calc(var(--cord) + var(--mb-w) * .77 * var(--pin-y)); border-radius: 2px;
-    background: repeating-linear-gradient(160deg, var(--decor-strong) 0 4px, var(--raw-paper-1) 4px 8px);
+    display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 3px; height: calc(var(--cord) + var(--mb-w) * .77 * var(--pin-y)); border-radius: 2px;
+    background: repeating-linear-gradient(160deg, var(--string) 0 4px, color-mix(in srgb, var(--string) 62%, #fff) 4px 8px);
     box-shadow: inset -1px 0 0 rgb(17 17 17 / .18), inset 1px 0 0 #ffffff59;
   }
   .mb__box { position: relative; display: block; margin-top: calc(var(--mb-w) * -.77 * var(--pin-y)); aspect-ratio: 1200 / 924; }
   /* the flag in the photo is red (hue 0°) → turned into the palette's action blue */
-  .mb__box :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity .15s ease; filter: hue-rotate(var(--flag-hue)) drop-shadow(var(--shadow-lg)); }
+  .mb__box :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity .15s ease; filter: hue-rotate(var(--flag-hue)) drop-shadow(var(--shadow-soft)); }
   .mb__box :global(.mb__open) { opacity: 0; }
   .mb__box:is(:hover, :focus-visible) :global(.mb__open) { opacity: 1; }
   .mb__box:is(:hover, :focus-visible) :global(.mb__closed) { opacity: 0; }
   .mb__knot { position: absolute; left: calc(var(--pin-x) * 100% - 6px); top: calc(var(--pin-y) * 100% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--metal); box-shadow: inset -2px -2px 0 #0003, 0 1px 2px #0003; }   /* the ring the cord holds on to */
   @media (prefers-reduced-motion: reduce) { .mb__swing { animation: none; } }
 
-  @media (min-width: 720px) { .mb__cord { clip-path: inset(var(--sp-48) -2px 0); } }   /* starts behind the menu pill, like the badge strap */
+  @media (min-width: 720px) { .mb__cord { clip-path: inset(max(0px, var(--sp-48) - (100svh - var(--foot-h))) -2px 0); } }   /* starts behind the menu pill, like the badge strap */
 
   /* stickers around the box */
   .fin .foot__icon { position: absolute; }
@@ -154,7 +159,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   .fin__tg { top: calc(var(--cord) + var(--mb-w) * .38 - 72px); left: calc(50% + var(--mb-w) * .4 + 24px); }
 
   @media (max-width: 719px) {
-    .fin { --below: 231px; --cord-min: 112px; }
+    .fin { --below: 259px; --cord-min: 112px; }
     .fin__li { left: calc(50% - var(--mb-w) * .6 - 56px); }
     .fin__tg { left: calc(50% + var(--mb-w) * .4 + 8px); }
     .foot--home { padding-bottom: var(--sp-24); }

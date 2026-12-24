@@ -1,11 +1,17 @@
 /**
  * Home page content that is more than a single interface string (those live in src/i18n/ui.ts):
- * case pockets, the badge, the "About" board. Both languages side by side.
+ * case pockets, the badge, the "About" photos. Both languages side by side.
  * Texts come from the home proba (base/_proba-komponenty.*, agreed 22.12) — facts only from Stacy's own words.
  */
 import type { ImageMetadata } from 'astro';
-import lagomHome from '../assets/home/lagom-home.png';
-import rockinOnboarding from '../assets/home/rockin-onboarding.png';
+import lagomPlan from '../assets/home/lagom-plan.png';
+import rockinSpirit from '../assets/home/rockin-spirit.png';
+import ja from '../assets/about/ja.jpg';
+import kava from '../assets/about/kava.jpg';
+import snoubord from '../assets/about/snoubord.jpg';
+import dyuna from '../assets/about/dyuna.jpg';
+import buhgalteriya from '../assets/about/buhgalteriya.jpg';
+import dambldor from '../assets/about/dambldor.jpg';
 
 type T = { uk: string; en: string };
 
@@ -15,13 +21,15 @@ export interface Pocket {
   mark?: T;
   tags: { uk: string[]; en: string[] };
   shot?: ImageMetadata;
-  /** the screenshot already has a phone frame (Lagom) — no frame of our own */
+  /** the screenshot already has a phone frame — no frame of our own */
   framed?: boolean;
+  /** the large white line on the pocket: x — its middle, k — size in pocket heights, r — tilt, d — path in a 100 × 100 field */
+  line?: { x: string; k: number; r: string; d: string };
   /** case page slug in src/content/cases; without it the pocket says "Coming soon" */
   slug?: string;
 }
 
-/** Cases on the home page: 2 × 2 pockets. Places 3 and 4 are "Coming soon" (22.12). */
+/** Cases on the home page, two in a row. Pockets without a screenshot are hidden; one of them shows "Coming soon" once three cases are filled (24.12). */
 export const pockets: Pocket[] = [
   {
     title: {
@@ -30,7 +38,9 @@ export const pockets: Pocket[] = [
     },
     mark: { uk: 'до 10%', en: 'to 10%' },
     tags: { uk: ['Навчальний проєкт', 'B2C', 'Брендинг', 'UI'], en: ['Case study', 'B2C', 'Branding', 'UI'] },
-    shot: lagomHome,
+    shot: lagomPlan,
+    // a leafy branch, one stroke
+    line: { x: '25%', k: 1.45, r: '58deg', d: 'M50 104C46 84 58 70 50 50S54 14 48-6M50 82C30 84 16 72 14 54c18-2 34 8 36 28zM53 66c16 4 32-4 38-20-16-6-34 0-38 20zM50 46C32 46 20 34 20 18c16 0 30 10 30 28zM52 30c14 2 28-6 32-20-14-4-30 2-32 20zM46 78C36 74 26 66 20 58M57 62c10-2 20-8 28-14M46 42c-8-4-16-12-21-20M56 26c8-2 16-8 22-13' },
     framed: true,
     slug: 'calorie-tracker-paywall',
   },
@@ -41,7 +51,10 @@ export const pockets: Pocket[] = [
     },
     mark: { uk: 'на 38–44%', en: 'by 38–44%' },
     tags: { uk: ['Комерційний проєкт', 'iOS і Android', 'Метрики', 'B2C'], en: ['Commercial project', 'iOS & Android', 'Metrics', 'B2C'] },
-    shot: rockinOnboarding,
+    shot: rockinSpirit,
+    framed: true,
+    // a fossil spiral, one stroke
+    line: { x: '76%', k: 1.5, r: '-8deg', d: 'M52 54c-5 1-7-6-2-8 9-3 15 7 10 14-8 11-26 6-27-9-1-19 22-28 38-17 20 14 16 44-6 54-28 13-60-8-60-39C5 14 38-8 70 2c20 6 32 22 36 40M44 44l-8-7M53 40l1-11M64 46l10-7M66 58l13 3M58 68l6 12M44 70l-6 12M34 60l-14 5M33 46l-14-7M42 33l-6-14M58 29l5-16M74 36l13-10M81 50l16-1M78 68l13 9' },
     slug: 'onboarding-paywalls',
   },
   { title: { uk: 'Скоро', en: 'Coming soon' }, tags: { uk: [], en: [] } },
@@ -65,23 +78,14 @@ export const badge = {
 };
 
 /**
- * "About": a FigJam-like board you can drag. Facts are captions under the photos (no separate text, 22.12).
- * x, y — from the top left corner of the 1800 × 1100 board; r — tilt in degrees. Photos are placeholders for now.
+ * "About" (24.12): polaroids a mini printer drops in a pile, the first one on top.
+ * alt — for screen readers; t — the handwritten caption; g — colour under the photo while it loads.
  */
-export const board = {
-  label: { uk: 'Поза роботою', en: 'Off work' },
-  photo: { uk: 'тут фото', en: 'photo' },
-  photos: [
-    { x: 480, y: 300, r: 4, ph: { uk: 'музика', en: 'music' }, t: { uk: 'Чим ближче дедлайн, тим важчий рок', en: 'The closer the deadline, the heavier the rock' } },
-    { x: 790, y: 380, r: -3, ph: { uk: 'кава, Тбілісі', en: 'coffee, Tbilisi' }, t: { uk: 'Я наполовину складаюсь з кави', en: 'I’m half made of coffee' } },
-    { x: 1100, y: 330, r: 2, ph: { uk: 'сноуборд', en: 'snowboard' }, t: { uk: 'Коли чогось боюсь, роблю це наляканою', en: 'When I’m scared of something, I do it scared' } },
-    { x: 620, y: 720, r: -5, ph: { uk: 'Гоґвортс', en: 'Hogwarts' }, t: { uk: 'Маю в щоденнику зауваження, що читала Гаррі Поттера на уроках', en: 'I have a note in my school diary for reading Harry Potter in class' } },
-    { x: 960, y: 770, r: 5, ph: { uk: 'Дюна', en: 'Dune' }, t: { uk: '«Непереможна імператриця Дюни» © чоловік', en: '“The invincible Empress of Dune” © my husband' } },
-  ] as { x: number; y: number; r: number; ph: T; t: T }[],
-  reacts: [
-    { x: 760, y: 340, r: -8, e: '👍' },
-    { x: 1150, y: 730, r: 6, e: '❤️' },
-    { x: 585, y: 670, r: -4, e: '+1', bold: true },
-    { x: 1300, y: 300, r: 10, e: '⭐' },
-  ],
-};
+export const photos: { img: ImageMetadata; alt: T; t: T; g: string }[] = [
+  { img: ja, alt: { uk: 'Стася всміхається, позаду зелені гори', en: 'Stacy smiling, green mountains behind her' }, t: { uk: 'Привіт, я Стася', en: 'Hi, I’m Stacy' }, g: '#cfe0c4' },
+  { img: kava, alt: { uk: 'Чашка кави на тлі Тбілісі', en: 'A cup of coffee with Tbilisi in the background' }, t: { uk: 'Наполовину складаюсь з кави', en: 'I’m half made of coffee' }, g: 'linear-gradient(#efc7a4, #c98f68)' },
+  { img: snoubord, alt: { uk: 'Стася їде на сноуборді, позаду засніжені гори', en: 'Stacy snowboarding, snowy mountains behind her' }, t: { uk: 'Коли чогось боюсь, роблю це наляканою', en: 'When I’m scared of something, I do it scared' }, g: 'linear-gradient(#a9bfdf, #e8eef7)' },
+  { img: dyuna, alt: { uk: 'Екран перемоги в грі за Дюною', en: 'Victory screen in a Dune board game app' }, t: { uk: '«Непереможна імператриця Дюни» © чоловік', en: '“The invincible Empress of Dune” © my husband' }, g: 'linear-gradient(#ecd3a3, #c79a5b)' },
+  { img: buhgalteriya, alt: { uk: 'Стася робить селфі в офісі біля принтера й показує язика', en: 'Stacy taking a selfie by the office printer, tongue out' }, t: { uk: 'Тут ще заступниця головного бухгалтера', en: 'Also the deputy chief accountant here' }, g: '#d9d6c4' },
+  { img: dambldor, alt: { uk: 'Стася біля воскової фігури Дамблдора', en: 'Stacy next to a wax figure of Dumbledore' }, t: { uk: 'Лист був. Просто його ніс Ерол', en: 'The letter did come. Errol was just the one carrying it' }, g: '#d8c3a0' },
+];

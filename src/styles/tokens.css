@@ -12,21 +12,18 @@
    LEVEL 1 · RAW
    ===================================================================== */
 :root {
-  /* palette (22.12): orange · dark blue */
-  --raw-paper-1: #FBFAF7; --raw-paper-2: #F2F0EB; --raw-paper-3: #E6E2DA; --raw-white: #FFFFFF;
-  --raw-ink-900: #111111; --raw-ink-700: #2B2B2B; --raw-ink-500: #5E5E5E; --raw-ink-300: #A6A6A6;
-  --raw-line: #E3E0D9;
-  --raw-green: #2E9B63;
-  --raw-accent: #2F5BEA;        /* action colour: white text 5.5:1 */
-  --raw-accent-hover: #2549D6;
-  --raw-accent-ink: #FFFFFF;
-  --a1: #FDD2B3;                /* accent 1 — objects */
-  --a1-mid: #FBC49F;
-  --a1-deep: #F8B48A;
-  --a1-strong: #EE7A33;         /* accent 1 lines: ovals, waves */
-  --a2: #D3E0FB;                /* accent 2 — plates */
-  --raw-deco-strong: #111111;
-  --canvas: #F2F0EB; --canvas-dot: #CFCBC2;   /* the "desk": FigJam-like dotted canvas under the sheet */
+  /* palette, two levels (24.12): the name here says WHAT the colour is; what it is FOR — in the roles below. One colour = one name */
+  --paper-1: #FBFAF7; --paper-2: #F2F0EB; --paper-3: #E6E2DA; --white: #FFFFFF;
+  --ink-900: #111111; --ink-700: #2B2B2B; --ink-500: #5E5E5E; --ink-300: #A6A6A6;
+  --line: #E3E0D9;
+  --green: #2E9B63;
+  --blue: #2F5BEA;        /* action colour: white text 5.5:1 */
+  --blue-dark: #2549D6;
+  --peach: #FDD2B3;                /* accent 1 — objects */
+  --peach-dark: #F8B48A;
+  --orange: #EE7A33;         /* accent 1 lines: ovals, waves */
+  --sky: #D3E0FB;                /* accent 2 — plates */
+  --canvas-dot: #CFCBC2;   /* dots of the "desk": FigJam-like dotted canvas under the sheet */
 
   /* materials (home objects, not palette roles): cords, phone frame, metal ring, wooden clothespins */
   --raw-string: #8C8880;
@@ -53,11 +50,11 @@
   /* spacing scale, px — no other numbers in spacing */
   --sp-4: 4px;   --sp-8: 8px;   --sp-12: 12px; --sp-16: 16px;
   --sp-20: 20px; --sp-24: 24px; --sp-32: 32px; --sp-40: 40px;
-  --sp-48: 48px; --sp-56: 56px; --sp-64: 64px; --sp-80: 80px;
+  --sp-48: 48px; --sp-64: 64px; --sp-80: 80px;
   --sp-96: 96px; --sp-120: 120px; --sp-160: 160px; --sp-200: 200px; --sp-240: 240px;
 
-  /* radii: padding inside a card = its radius */
-  --radius-sheet: 40px; --radius-card: 24px; --radius-field: 16px; --radius-chip: 8px; --radius-pill: 999px;
+  /* radii, small to large (24.12): sm — fields, md — cards, lg — the sheet. Padding inside a card = its radius */
+  --radius-xs: 8px; --radius-sm: 16px; --radius-md: 24px; --radius-lg: 40px; --radius-pill: 999px;
 
   --wrap: 1280px;   /* one for header, sections and footer: shared left and right axes (23.12, was 1120) */
   --measure: 34em;
@@ -77,60 +74,60 @@
   --body-sm-size: 16px; --body-sm-lh: 24px;
   --caption-size: 13px; --caption-lh: 20px;
   --button-size: 16px;  --button-lh: 20px;
-  --note-size: 16px;    --note-lh: 24px;    /* handwriting, grey: 16/24 phone and laptop, 18/26 large (23.12) */
+  --note-size: 18px;    --note-lh: 26px;    /* handwriting: one size on every screen (24.12) */
 
   /* spacing roles */
   --space-section: var(--sp-120);
   --space-section-tint: var(--sp-80);
   --space-block: var(--sp-40);       /* section heading → content */
   --space-item: var(--sp-16);        /* between cards */
-  --space-inside: var(--radius-card);/* text from card edge = radius */
+  --space-inside: var(--radius-md);/* text from card edge = radius */
   --gutter: var(--sp-16);
   --stack-h1: var(--sp-16);
   --stack-h2: var(--sp-12);
   --stack-h3: var(--sp-8);
 
   /* colour roles */
-  --text-strong: var(--raw-ink-900);
-  --text: var(--raw-ink-700);
-  --text-muted: var(--raw-ink-500);
-  --text-faint: var(--raw-ink-300);
-  --text-link: var(--raw-deco-strong);
-  --bg-page: var(--raw-paper-1);
-  --bg-card: var(--raw-white);
-  --bg-subtle: var(--raw-paper-2);
-  --bg-sunken: var(--raw-paper-3);
-  --border: var(--raw-line);
-  --focus-ring: var(--raw-deco-strong);
-  --action-bg: var(--raw-accent);
-  --action-bg-hover: var(--raw-accent-hover);
-  --action-fg: var(--raw-accent-ink);
-  --decor: var(--a1);
-  --decor-strong: var(--raw-deco-strong);
-  --decor-soft: var(--a2);
-  --mark-color: var(--a1-strong);
-  --state-success: var(--raw-green);
+  --text-strong: var(--ink-900);
+  --text: var(--ink-700);
+  --text-muted: var(--ink-500);
+  --text-faint: var(--ink-300);
+  --text-link: var(--ink-900);
+  --bg-page: var(--paper-1);
+  --bg-card: var(--white);
+  --bg-subtle: var(--paper-2);
+  --bg-sunken: var(--paper-3);
+  --border: var(--line);
+  --focus-ring: var(--ink-900);
+  --action-bg: var(--blue);
+  --action-bg-hover: var(--blue-dark);
+  --action-fg: var(--white);
+  --mark-color: var(--orange);
+  --state-success: var(--green);
+
+  /* pen (24.12): one for all drawings, ovals, underlines and arrows. Always this wide on the screen, whatever the size of the drawing.
+     The line trembles: filter #ruchka in BaseLayout. Rules: base/_proba-kit.html, "Дудли" */
+  --pen: 2px;
+  --pen-bg: 3px;                          /* big white line on the pockets, quote marks */
 
   /* home objects (22.12) */
   --string: var(--raw-string);            /* all cords: badge strap rope, garland */
   --phone-frame: var(--raw-phone-frame);
   --metal: var(--raw-metal);
   --wood-1: var(--raw-wood-1); --wood-2: var(--raw-wood-2); --wood-3: var(--raw-wood-3); --wood-4: var(--raw-wood-4);
-  --badge-card: var(--a1);                /* the badge is an accent-1 object */
-  --badge-strap: var(--a1-deep);          /* fabric strap, peach in tone with the badge */
+  --badge-card: var(--peach);                /* the badge is an accent-1 object */
+  --badge-strap: var(--peach-dark);          /* fabric strap, peach in tone with the badge */
   --flag-hue: 220deg;                     /* mailbox flag: red in the photo → action blue */
   --canvas-step: 20px;
   --canvas-dots: radial-gradient(circle, var(--canvas-dot) 0.75px, transparent 1.25px);
 
-  /* shadows (22.12, one family: #111, blur = 3 × offset) */
-  --shadow-sm: 0 2px 6px rgb(17 17 17 / .14);
-  --shadow-md: 0 6px 18px rgb(17 17 17 / .14);
-  --shadow-lg: 0 16px 48px rgb(17 17 17 / .18);
+  /* shadows: only two (24.12) */
+  --shadow-soft: 0 6px 18px rgb(17 17 17 / .14);    /* a thing lies or hangs above the paper */
   --shadow-hard: 1px 2.5px 0 rgb(17 17 17 / .24);   /* sticker shadow without outline (menu) */
 
   /* stickers: OUTLINE + HARD SHADOW = CLICKABLE.
      --stk itself is built on the element (.stk), so --stk-line / --stk-w can change on hover. */
-  --stk-line: var(--raw-ink-900);
+  --stk-line: var(--ink-900);
   --stk-w: 1.5px;
   --primary-line: #FFFFFF;          /* outline of the main (blue) sticker */
 
@@ -160,7 +157,6 @@
     --h3-size: calc(20px + 5 * var(--g));      --h3-lh: calc(26px + 6 * var(--g));
     --fact-size: calc(31px + 8 * var(--g));    --fact-lh: calc(32px + 8 * var(--g));
     --body-lg-size: calc(16px + 4 * var(--g)); --body-lg-lh: calc(24px + 4 * var(--g));
-    --note-size: calc(16px + 2 * var(--g));    --note-lh: calc(24px + 2 * var(--g));
 
     --space-section: var(--sp-160);
     --space-section-tint: calc(96px + 24 * var(--g));
