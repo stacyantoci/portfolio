@@ -83,9 +83,9 @@ export const badge = {
  */
 export const photos: { img: ImageMetadata; alt: T; t: T; g: string }[] = [
   { img: ja, alt: { uk: 'Стася всміхається, позаду зелені гори', en: 'Stacy smiling, green mountains behind her' }, t: { uk: 'Привіт, я Стася', en: 'Hi, I’m Stacy' }, g: '#cfe0c4' },
-  { img: kava, alt: { uk: 'Чашка кави на тлі Тбілісі', en: 'A cup of coffee with Tbilisi in the background' }, t: { uk: 'Наполовину складаюсь з кави', en: 'I’m half made of coffee' }, g: 'linear-gradient(#efc7a4, #c98f68)' },
-  { img: snoubord, alt: { uk: 'Стася їде на сноуборді, позаду засніжені гори', en: 'Stacy snowboarding, snowy mountains behind her' }, t: { uk: 'Коли чогось боюсь, роблю це наляканою', en: 'When I’m scared of something, I do it scared' }, g: 'linear-gradient(#a9bfdf, #e8eef7)' },
-  { img: dyuna, alt: { uk: 'Екран перемоги в грі за Дюною', en: 'Victory screen in a Dune board game app' }, t: { uk: '«Непереможна імператриця Дюни» © чоловік', en: '“The invincible Empress of Dune” © my husband' }, g: 'linear-gradient(#ecd3a3, #c79a5b)' },
-  { img: buhgalteriya, alt: { uk: 'Стася робить селфі в офісі біля принтера й показує язика', en: 'Stacy taking a selfie by the office printer, tongue out' }, t: { uk: 'Тут ще заступниця головного бухгалтера', en: 'Also the deputy chief accountant here' }, g: '#d9d6c4' },
-  { img: dambldor, alt: { uk: 'Стася біля воскової фігури Дамблдора', en: 'Stacy next to a wax figure of Dumbledore' }, t: { uk: 'Лист був. Просто його ніс Ерол', en: 'The letter did come. Errol was just the one carrying it' }, g: '#d8c3a0' },
+  { img: kava, alt: { uk: 'Чашка кави на тлі Тбілісі', en: 'A cup of coffee with Tbilisi in the background' }, t: { uk: 'Наполовину складаюсь з кави', en: 'Half made of coffee' }, g: 'linear-gradient(#efc7a4, #c98f68)' },
+  { img: snoubord, alt: { uk: 'Стася їде на сноуборді, позаду засніжені гори', en: 'Stacy snowboarding, snowy mountains behind her' }, t: { uk: 'Коли чогось боюсь, роблю це наляканою', en: 'Scared? Doing it anyway' }, g: 'linear-gradient(#a9bfdf, #e8eef7)' },
+  { img: dyuna, alt: { uk: 'Екран перемоги в грі за Дюною', en: 'Victory screen in a Dune board game app' }, t: { uk: '«Непереможна імператриця Дюни» © чоловік', en: '“Undefeated Empress of Dune” © my husband' }, g: 'linear-gradient(#ecd3a3, #c79a5b)' },
+  { img: buhgalteriya, alt: { uk: 'Стася робить селфі в офісі біля принтера й показує язика', en: 'Stacy taking a selfie by the office printer, tongue out' }, t: { uk: 'Тут ще заступниця головного бухгалтера', en: 'Still a deputy chief accountant here' }, g: '#d9d6c4' },
+  { img: dambldor, alt: { uk: 'Стася біля воскової фігури Дамблдора', en: 'Stacy next to a wax figure of Dumbledore' }, t: { uk: 'Лист був. Просто його несла Ерола', en: 'They sent my letter. With Errol' }, g: '#d8c3a0' },
 ];
