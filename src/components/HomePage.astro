@@ -75,21 +75,19 @@ const { lang } = Astro.props;
     :global(.snap--sheet), :global(.snap--end) { height: 1px; scroll-snap-align: end; }
     :global(.snap--sheet) { bottom: calc(var(--foot-h) + var(--sp-24) + var(--sp-64)); }   /* the sheet ends 64 below the window: its rounded corners (40) stay out of sight */
     :global(.snap--end) { bottom: 0; }
-    :global(.snap--cases), :global(.snap--about) { display: none; }   /* phone only */
   }
   /* phone (25.12): soft stops — proximity, so the page is never driven to them (mandatory felt too sharp on a Pixel) and scrolling inside the sheet is free.
-     Stops: the top · "Cases" · "About" · the open footer. A flick cannot fly past the two headings, in either direction. They stand on one line with the logo and CV (33), never above it */
+     Stops: the top · every section heading, on one line with the logo and CV (33), never above it · every next case (Cases.astro) · the open footer.
+     The blocks here are shorter than one flick, so each of them holds it, in either direction; otherwise the second case and the testimonials were skipped */
   @media (max-width: 719px) {
     :global(:root) { --stop-y: 33px; }
     :global(.is-home .sheet > :is(#cases, #about).sec) { scroll-margin-top: calc(var(--stop-y) - var(--space-section)); }
     :global(.is-home .sheet > #about.sec) { min-height: calc(100svh - var(--stop-y) + var(--sp-64)); }   /* one screen tall: when its heading is on the line, the edge of the sheet is 64 below the window */
     :global(html:has(> .is-home)) { scroll-snap-type: y proximity; }
     :global(body.is-home) { position: relative; }
-    :global(.snap--top), :global(.snap--cases), :global(.snap--about), :global(.snap--end) { display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; visibility: hidden; scroll-snap-align: start; }
+    :global(.is-home .sheet .sec__head) { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: var(--stop-y); }
+    :global(.snap--top), :global(.snap--end) { display: block; position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; visibility: hidden; scroll-snap-align: start; }
     :global(.snap--top) { top: 0; }
-    :global(.snap--cases) { top: calc(100svh + var(--space-section) - var(--stop-y)); }
-    :global(.snap--about) { bottom: calc(var(--foot-h) + var(--foot-over) + var(--sp-64) + 100svh - 1px); }
-    :global(.snap--cases), :global(.snap--about) { scroll-snap-stop: always; }
     :global(.snap--end) { bottom: 0; scroll-snap-align: end; }
   }
 
