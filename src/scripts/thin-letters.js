@@ -1,19 +1,47 @@
-// "Under the cursor" (21.12): every letter within 160 px of the mouse gets thinner, 800 → 100. Mouse only.
-// Used by the big phrases: "Product designer" (hero) and "Let's talk." (footer). Styles: .w in global.css
+// "Under the cursor" (21.12): every letter within 160 px of the mouse gets thinner, 800 → 100.
+// Phone (26.12): a short tap on the phrase sends a wave of thin letters from the finger, then everything is back.
+// Used by the big phrases: "Product designer" (hero) and "Let's talk" (footer). Styles: .w in global.css
+const BASE = 800, TO = 100;
+const split = (l) => { l.innerHTML = l.textContent.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`).join(' '); };
+const lettersOf = (lines) => lines.flatMap((l) => [...l.querySelectorAll('.w span')]);
+const far = (s, x, y) => { const r = s.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)); };
+
 export function thinLetters(lines) {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  lines.forEach((l) => {
-    l.innerHTML = l.textContent.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`).join(' ');
-  });
-  const letters = lines.flatMap((l) => [...l.querySelectorAll('.w span')]);
-  const BASE = 800, TO = 100, RAD = 160;
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) mouse(lines); else tap(lines);
+}
+
+function mouse(lines) {
+  lines.forEach(split);
+  const letters = lettersOf(lines), RAD = 160;
   let raf = 0;
   addEventListener('mousemove', (e) => {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(() => letters.forEach((s) => {
-      const r = s.getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-      const k = Math.max(0, 1 - d / RAD);
+      const k = Math.max(0, 1 - far(s, e.clientX, e.clientY) / RAD);
       s.style.fontWeight = k ? String(Math.round(BASE + (TO - BASE) * k)) : '';
     }));
   });
+}
+
+// Only listens: a swipe scrolls as usual, a long press selects the text, links and buttons get their taps first.
+// The phrase is split into letters only for the time of the wave, so it stays plain text for screen readers.
+function tap(lines) {
+  if (!lines.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const REACH = 340, SPEED = .9, HOLD = 230;   // how far the wave goes, px · ms per px · how long a letter stays thin
+  let x = 0, y = 0, t = 0, busy = false;
+  const inside = () => lines.some((l) => { const r = l.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; });
+  addEventListener('touchstart', (e) => { t = e.touches.length === 1 ? e.timeStamp : 0; x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', (e) => {
+    const p = e.changedTouches[0];
+    if (busy || !t || e.timeStamp - t > 350 || Math.hypot(p.clientX - x, p.clientY - y) > 10) return;
+    if (!(e.target instanceof Element) || e.target.closest('a, button, .top, .sheet') || !inside()) return;
+    busy = true; const text = lines.map((l) => l.textContent); lines.forEach(split);
+    let end = 0;
+    lettersOf(lines).map((s) => [s, far(s, x, y)]).forEach(([s, d]) => {
+      const k = Math.max(0, 1 - d / REACH), at = 20 + d * SPEED; if (!k) return;
+      setTimeout(() => { s.style.fontWeight = String(Math.round(BASE + (TO - BASE) * k)); }, at);
+      setTimeout(() => { s.style.fontWeight = ''; }, at + HOLD); end = Math.max(end, at + HOLD);
+    });
+    setTimeout(() => { lines.forEach((l, i) => { l.textContent = text[i]; }); busy = false; }, end + 300);   // .25 s — the transition of a letter
+  }, { passive: true });
 }
