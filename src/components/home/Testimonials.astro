@@ -1,10 +1,11 @@
 ---
 /**
- * Home · What colleagues say: a garland (decision 22.12, "wall + quotes").
+ * Home · Kind words (testimonials): a garland (decision 22.12, "wall + quotes").
  * A rope with bows on its ends sags under the cards (Verlet physics in the script); the mouse touches the rope — it sways.
  * Card = torn white paper on a wooden clothespin with a heart. Tap → recommendations on LinkedIn.
  * Section background: a soft blue "wall" + two big quote marks hatched with the white pen, lying still under the cards.
- * Below 1024: the same garland in a wider strip that scrolls sideways and snaps to the card centre.
+ * 720–1023: the same garland in a wider strip that scrolls sideways and snaps to the card centre.
+ * Phone (25.12): the rope stands still, one card hangs at its middle, the next one comes along the rope; goes round in both directions.
  */
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { tie } from '../../i18n/tie';
@@ -52,7 +53,40 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     type Rope = { path: SVGPathElement; at: number[]; pts: P[]; N: number; seg: number; mouse: { x: number; y: number } | null };
     let rope: Rope | null = null;
 
+    // Phone: the strip has 63 places, scrolling starts in the middle; every card always takes the nearest of its own places, so it goes round without copies.
+    let offPhone: (() => void) | null = null, place = -1;
+    const phone = () => {
+      const W = box.clientWidth, cw = Math.min(300, W - 32), step = cw + 16, Y = 36, EDGE = 16, k = EDGE / (W / 2) ** 2;   // Y — middle of the rope, its ends are EDGE higher
+      const y = (x: number) => Y - k * x * x, N = cards.length, ALL = N * 21;   // x — from the middle of the screen
+      box.style.setProperty('--card-w', cw + 'px'); track.style.width = W + step * (ALL - 1) + 'px';
+      track.querySelectorAll('.g-snap').forEach((s) => s.remove());
+      for (let n = 0; n < ALL; n++) { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = W / 2 + n * step + 'px'; track.append(s); }
+      if (place < 0) place = N * 10;
+      box.scrollLeft = place * step;
+      (svg as SVGElement).style.cssText = `width:${W}px;height:60px`; svg.querySelector('.bows')!.innerHTML = '';
+      svg.querySelector('.rope')!.setAttribute('d', `M-4 ${y(-W / 2 - 4)} Q${W / 2} ${2 * Y - y(W / 2 + 4)} ${W + 4} ${y(W / 2 + 4)}`);
+      track.style.height = Math.max(...cards.map((c) => c.offsetHeight)) + Y + 24 + 'px';
+      let raf = 0, last = box.scrollLeft, sway = 0;
+      // a card rides along the curve of the rope and leans back a little from the movement
+      const put = () => {
+        const s = box.scrollLeft, v = s - last, at = s / step; last = s; place = Math.round(at);
+        if (!reduce) sway += (Math.max(-5, Math.min(5, v * .35)) - sway) * .15;
+        cards.forEach((c, i) => {
+          const n = i + N * Math.round((at - i) / N), x = n * step - s;
+          c.style.transform = `translate(${W / 2 + n * step}px, ${y(Math.max(-W, Math.min(W, x))) + 16}px) rotate(${sway - x * .006}deg)`;
+          c.style.setProperty('--op', (1 - .7 * Math.max(0, Math.min(1, (Math.abs(x) / step - .15) / .6))).toFixed(2));   // text: 1 in the middle, .3 on the neighbour
+        });
+        raf = Math.abs(v) > .1 || Math.abs(sway) > .02 ? requestAnimationFrame(put) : 0;
+      };
+      const on = () => { if (!raf) raf = requestAnimationFrame(put); };
+      box.addEventListener('scroll', on, { passive: true });
+      offPhone = () => { box.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+      put();
+    };
+
     const build = () => {
+      offPhone?.(); offPhone = null; (svg as SVGElement).style.cssText = '';
+      if (innerWidth < 720) { rope = null; phone(); return; }
       const narrow = innerWidth < 1024, wrapW = box.clientWidth;
       const cw = narrow ? Math.min(300, Math.round(innerWidth * .78)) : Math.min(300, Math.round(wrapW * .27));
       box.style.setProperty('--card-w', cw + 'px');
@@ -191,6 +225,14 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
   .g-q :global(path) { vector-effect: non-scaling-stroke; }
   .g-q3 :global(svg) { rotate: 180deg; }
 
+  /* phone: from the heading to the top of the heart exactly --space-block (the heart starts 18 px lower than the strip).
+     The text of the neighbour card is pale until it reaches the middle; the paper stays solid, otherwise the rope shows through it */
+  @media (max-width: 719px) {
+    .quotes .sec__body.garland { margin-top: calc(var(--space-block) - 18px); }
+    .garland__rope { position: sticky; left: 0; display: block; }
+    .g-q { display: none; }
+    .g-card > q, .g-card > .g-who { opacity: var(--op, 1); }
+  }
   @media (max-width: 1023px) {
     .garland {
       overflow-x: auto; overflow-y: hidden; margin-inline: calc(-1 * var(--gutter)); scroll-snap-type: x mandatory;

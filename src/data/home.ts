@@ -61,19 +61,23 @@ export const pockets: Pocket[] = [
   { title: { uk: 'Скоро', en: 'Coming soon' }, tags: { uk: [], en: [] } },
 ];
 
-/** The badge on the hero: fields on the front, a line on the back. Painted on a canvas by the page. */
+/** The badge on the hero: fields on the front; a childhood photo, a line and a handwritten note (2 lines) on the back. tap — instead of pull on a phone, where there is no strap to pull. Painted on a canvas by the page. */
 export const badge = {
   uk: {
     title: 'ПОСВІДЧЕННЯ',
     fields: [['Ім\u02BCя', 'СТАСЯ АНТОЧ'], ['Спеціалізація', 'B2C · МОБІЛКА'], ['Статус', 'ВІДКРИТА ДО РОБОТИ']],
     pull: 'потягни мене ↓',
-    back: 'о, ти мене перевернула',
+    tap: 'тиць',
+    back: 'ура, мене знайшли!',
+    note: ['мавпочка', 'теж рада'],
   },
   en: {
     title: 'ID CARD',
     fields: [['Name', 'STACY ANTOCH'], ['Specialization', 'B2C · MOBILE'], ['Status', 'OPEN TO WORK']],
     pull: 'pull me ↓',
-    back: 'oh, you flipped me',
+    tap: 'tap me',
+    back: 'yay, you found me!',
+    note: ['the monkey', 'is happy too'],
   },
 };
 

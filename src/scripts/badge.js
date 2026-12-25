@@ -8,22 +8,8 @@ const root = document.documentElement;
 const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 const loadImg = (src) => new Promise((r) => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
-// pixel mini-Stacy for the back: black background removed, cropped
-async function loadBuddy(src) {
-  const img = await loadImg(src); if (!img) return null;
-  const t = document.createElement('canvas'); t.width = img.width; t.height = img.height;
-  const x = t.getContext('2d'); x.drawImage(img, 0, 0);
-  const d = x.getImageData(0, 0, t.width, t.height); let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
-  for (let y = 0; y < t.height; y++) for (let i = 0; i < t.width; i++) {
-    const k = (y * t.width + i) * 4;
-    if (d.data[k] + d.data[k + 1] + d.data[k + 2] < 70) d.data[k + 3] = 0;
-    else { x0 = Math.min(x0, i); y0 = Math.min(y0, y); x1 = Math.max(x1, i); y1 = Math.max(y1, y); }
-  }
-  x.putImageData(d, 0, 0);
-  const c = document.createElement('canvas'); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1;
-  c.getContext('2d').drawImage(t, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
-  return c;
-}
+// phone: the card floats, no strap — nothing to pull, a tap flips it (25.12)
+const isPhone = () => innerWidth < 720;
 
 // Card face 1024 × 728, shown ~402 px wide (× 0.39): 46 px handwriting on the card = 18 on screen.
 async function paintBadge(layer) {
@@ -35,7 +21,8 @@ async function paintBadge(layer) {
     document.fonts.load('700 32px "Fixel Text"'), document.fonts.load('400 24px "Fixel Text"'),
     document.fonts.load('500 32px "Fixel V"', T.fields.map((f) => f[1]).join('')), document.fonts.ready,
   ]).catch(() => {});
-  const [photo, buddy] = await Promise.all([loadImg(layer.dataset.photo), loadBuddy(layer.dataset.buddy)]);
+  const [photo, kid] = await Promise.all([loadImg(layer.dataset.photo), loadImg(layer.dataset.kid)]);
+  const hint = isPhone() ? T.tap : T.pull;
   const W = 1024, H = 728;
 
   const front = document.createElement('canvas'); front.width = W; front.height = H;
@@ -58,16 +45,23 @@ async function paintBadge(layer) {
   });
   // "pull me ↓" in the empty bottom right: grey + 1.4 stroke (no stroke is "pale", dark "shouts"), one stroke of the pen under it
   x.save(); x.translate(W - 110, H - 110); x.rotate(-0.07); x.font = `400 46px ${note}`; x.textAlign = 'right';
-  x.fillStyle = x.strokeStyle = muted; x.lineWidth = 1.4; x.lineJoin = 'round'; x.strokeText(T.pull, 0, 0); x.fillText(T.pull, 0, 0);
-  const w = x.measureText(T.pull).width; x.strokeStyle = css('--mark-color'); x.lineWidth = 6; x.lineCap = 'round';
+  x.fillStyle = x.strokeStyle = muted; x.lineWidth = 1.4; x.lineJoin = 'round'; x.strokeText(hint, 0, 0); x.fillText(hint, 0, 0);
+  const w = x.measureText(hint).width; x.strokeStyle = css('--mark-color'); x.lineWidth = 6; x.lineCap = 'round';
+  if (w < 200) x.translate(0, 9);   // under a short word the stroke steps lower, clear of the letters
   x.beginPath(); x.moveTo(-w, 14); x.bezierCurveTo(-w * .8, 8, -w * .66, 13, -w * .5, 8); x.bezierCurveTo(-w * .34, 5, -w * .18, 10, -w * .02, 5); x.stroke();
   x.restore();
 
-  // back: mini-Stacy
+  // back: a childhood photo in a thin frame, a handwritten note about the monkey with an arrow
   const back = document.createElement('canvas'); back.width = W; back.height = H;
   const b = back.getContext('2d'); b.fillStyle = card; b.fillRect(0, 0, W, H);
   b.setLineDash([18, 12]); b.lineWidth = 3; b.strokeStyle = line; b.beginPath(); b.roundRect(30, 30, W - 60, H - 60, 40); b.stroke(); b.setLineDash([]);
-  if (buddy) { b.imageSmoothingEnabled = false; const s = 420 / buddy.height; b.drawImage(buddy, (W - buddy.width * s) / 2, 150, buddy.width * s, 420); }
+  if (kid) {
+    b.drawImage(kid, 302, 76, 420, 480); b.strokeStyle = ink; b.lineWidth = 2; b.strokeRect(290, 64, 444, 504);
+    b.save(); b.translate(862, 236); b.rotate(-0.06); b.fillStyle = b.strokeStyle = muted; b.lineWidth = 1.2; b.lineJoin = 'round'; b.font = `400 38px ${note}`; b.textAlign = 'center';
+    T.note.forEach((l, i) => { b.strokeText(l, 0, i * 42); b.fillText(l, 0, i * 42); }); b.restore();
+    b.strokeStyle = css('--mark-color'); b.lineWidth = 6; b.lineCap = b.lineJoin = 'round';
+    b.beginPath(); b.moveTo(872, 306); b.bezierCurveTo(876, 352, 830, 384, 758, 384); b.moveTo(782, 364); b.lineTo(756, 384); b.lineTo(784, 402); b.stroke();
+  }
   b.fillStyle = b.strokeStyle = muted; b.lineWidth = 1.4; b.lineJoin = 'round'; b.font = `400 46px ${note}`; b.textAlign = 'center';
   b.strokeText(T.back, W / 2, 640); b.fillText(T.back, W / 2, 640);
   return { front: front.toDataURL('image/png'), back: back.toDataURL('image/png'), strap: css('--badge-strap'), card };
@@ -94,7 +88,8 @@ function badgeFrame(layer, spacer, text) {
   // The strap hangs from the middle of the menu pill. The header is fixed and the first screen starts at the top of the page, so the menu
   // position in the window is enough. Never subtract the current top of .stage: near the footer it has scrolled away (up to -562 px),
   // and a resize or zoom there put the anchor below the card: no strap, the card shakes (23.12)
-  const anchorTopPx = Math.round(m.top + m.height / 2) - Y0;
+  // Phone: no strap; the invisible one starts above the window, so the card only sways a little
+  const anchorTopPx = (isPhone() ? -20 : Math.round(m.top + m.height / 2)) - Y0;
   const screenH = screenHeight(), textH = text.offsetHeight, wide = innerWidth >= 720;
   // under the text: from 720 the row with the formula and "to cases" (136), on a phone the bottom padding of .stage
   const free = screenH - textH - (wide ? 136 : parseFloat(getComputedStyle(stage).paddingBottom));
@@ -105,15 +100,15 @@ function badgeFrame(layer, spacer, text) {
     card = Math.max(120, Math.min(Math.round(mix(195, 286, (screenH - 685) / 215)), free - top - gap));
     if (k >= 1) top = Math.max(168, Math.round(screenH / 2 - textH / 2 - gap - card));   // tall screen: the phrase sits in the middle
   } else {
-    const full = Math.min(286, (innerWidth - 48) / 1.406, Math.round(screenH * .337)), k = (free - full - 128) / 136;
-    top = Math.round(mix(104, 168, k)); gap = Math.round(mix(24, 96, k));
-    card = k > 0 ? full : Math.min(full, Math.max(120, free - 128));
+    // phone (25.12): the card is as wide as the content; the header ends at 72, then 24 of air
+    top = 96; const full = Math.min(286, (innerWidth - 32) / 1.406, Math.round(screenH * .4));
+    card = Math.max(120, Math.min(full, free - top - 32)); gap = Math.min(56, Math.max(32, Math.round(free - top - card)));
   }
   spacer.style.height = top + card + gap + 'px';
   stage.style.top = Math.min(0, screenH - stage.offsetHeight) + 'px';   // still taller than the window (tiny phones): scrolls to its own end before the sheet covers it
   const H = Math.max(screenH - Y0, top + card + gap + textH + 240 - Y0);
   layer.style.height = H + 'px';
-  return { size: card / H, strapLength: Math.min(1, Math.max(0, ((top - Y0) / H - 0.12) / 0.3)), anchorTopPx };
+  return { size: card / H, strapLength: Math.min(1, Math.max(0, ((top - Y0) / H - 0.05) / 0.37)), anchorTopPx, bare: !wide };
 }
 
 // The layer spans the full width so the card is never cut, but text and buttons under it stay clickable:
@@ -121,6 +116,8 @@ function badgeFrame(layer, spacer, text) {
 function routePointer(layer) {
   const gl = () => layer.querySelector('.lanyard-canvas');
   let dragging = false;
+  // only what really hit the first screen: under an open menu or the sheet the badge must not hear anything (25.12)
+  const onStage = (e) => !!e.target.closest?.('.stage');
   const probe = (x, y) => {
     const c = gl(); if (!c) return false;
     c.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse' }));
@@ -129,12 +126,12 @@ function routePointer(layer) {
   addEventListener('pointermove', (e) => {
     const c = gl(); if (!c || dragging || e.pointerType === 'touch') return;
     if (e.target === c) { if (!c.style.cursor) c.style.pointerEvents = 'none'; }
-    else c.style.pointerEvents = probe(e.clientX, e.clientY) ? 'auto' : 'none';
+    else c.style.pointerEvents = onStage(e) && probe(e.clientX, e.clientY) ? 'auto' : 'none';
   }, { passive: true });
   addEventListener('pointerdown', (e) => {   // a press (mouse without hover, or a finger) on the card → hand it to the component
     const c = gl(); if (!c) return;
     if (e.target === c) { dragging = true; return; }
-    if (probe(e.clientX, e.clientY)) {
+    if (onStage(e) && probe(e.clientX, e.clientY)) {
       c.style.pointerEvents = 'auto'; dragging = true; e.preventDefault();
       c.dispatchEvent(new PointerEvent('pointerdown', { clientX: e.clientX, clientY: e.clientY, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, isPrimary: true }));
     }
@@ -156,7 +153,7 @@ export async function initBadge() {
   host.className = 'lanyard';
   const lanyard = mountLanyard(host, {
     frontImage: face.front, backImage: face.back, cardColor: face.card, strapColor: face.strap,
-    orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, ...frame,
+    orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: !isPhone(), ...frame,
   });
   if (!lanyard) return;   // no WebGL: the hero simply has no badge
   routePointer(layer);
