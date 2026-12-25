@@ -116,12 +116,12 @@ const items = await Promise.all(pockets.map(async (p, i) => {
   /* the phone is cut 8 px above the bottom of the pocket, where the page colour already covers everything:
      right at the edge its dark frame showed as a 1 px line across the title at some browser zooms (110 %, 125 %) */
   .pocket__stage { position: absolute; inset: 0; z-index: 2; clip-path: inset(-400px -400px 8px -400px); }
-  /* phone: small and almost all in the pocket at rest; on hover it grows and climbs out */
+  /* phone: at rest .8 and .21 of the pocket above it (25.12, was .56); on hover it grows to full size and climbs out */
   .pocket__phone {
     --pw: clamp(260px, 32vw, 400px);
     position: absolute; left: 50%; top: calc(var(--bh) * -0.55); z-index: 2; width: var(--pw); aspect-ratio: 9 / 19; margin-left: calc(var(--pw) / -2);
     border-radius: 44px; overflow: hidden; border: 9px solid var(--phone-frame); background: var(--phone-frame); box-shadow: var(--shadow-soft);
-    transform-origin: 50% 0; transform: translateY(calc(var(--bh) * 0.61)) scale(.56); transition: transform .7s var(--ease);
+    transform-origin: 50% 0; transform: translateY(calc(var(--bh) * 0.34)) scale(.8); transition: transform .7s var(--ease);
   }
   .pocket__phone :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   /* the screenshot already has a phone frame (Lagom) — no frame of our own */
@@ -153,18 +153,25 @@ const items = await Promise.all(pockets.map(async (p, i) => {
   .pocket__tags span + span::before { content: " · "; }
 
   /* hover one pocket — it keeps its colour, the others go grey (mouse and keyboard only) */
-  @media (hover: hover) {
+  @media (hover: hover) and (min-width: 720px) {
     .pocket__box { transition: filter .4s var(--ease); }
     .pockets:has(.pocket:is(:hover, :focus-visible)) .pocket:not(:hover, :focus-visible) .pocket__box { filter: grayscale(1); }
   }
   @media (hover: none) { .pocket__phone { transform: translateY(calc(var(--bh) * 0.5)) scale(.7); } }
   /* touch: the phone never climbs, so no reserve for it between the pockets — closer than the next section */
-  @media (hover: none) and (max-width: 899px) { .pockets { row-gap: calc(var(--sp-160) - var(--wall)); padding-top: calc(var(--sp-96) - var(--space-block) - var(--wall)); } }
+  @media (hover: none) and (min-width: 720px) and (max-width: 899px) { .pockets { row-gap: calc(var(--sp-160) - var(--wall)); padding-top: calc(var(--sp-96) - var(--space-block) - var(--wall)); } }
 
   /* 2 × 2 from 900: exactly --space-section (200 laptop, 240 large) down to the wall, from the heading and from the row above (23.12). On hover the phone climbs .55 × --bh above the box, so do not make the gap smaller; lower pocket, the phone keeps its proportion (width = 0.8 × pocket height) */
   @media (min-width: 900px) {
     .pockets { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-40); --bh: min(clamp(280px, 22vw, 340px), calc(280px + 60 * var(--g))); row-gap: calc(var(--space-section) - var(--wall)); padding-top: calc(var(--space-section) - var(--space-block) - var(--wall)); }
     .pocket__phone { --pw: calc(var(--bh) * .8); border-radius: 32px; border-width: 7px; }
+  }
+  /* phone (25.12): always in the hover state — there is nothing to hover with; lower pockets, so the title and the tags fit under them.
+     --up: how far the phone climbs above its pocket */
+  @media (max-width: 719px) {
+    .pockets { --bh: clamp(220px, 40svh, 300px); --up: calc(var(--bh) * .55); padding-top: var(--up); row-gap: calc(var(--up) + var(--sp-80)); }
+    .pocket__phone { --pw: calc(var(--bh) * .85); transform: none; }
+    .pocket__front { transform: translateY(55%); }
   }
   @media (prefers-reduced-motion: reduce) { .pocket__phone, .pocket__front { transition: none; } }
 </style>

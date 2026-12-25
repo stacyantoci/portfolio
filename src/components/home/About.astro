@@ -1,7 +1,8 @@
 ---
 /**
  * Home · About (24.12): a mini photo printer drops Stacy's polaroids in a pile. Drag a photo or click it — it moves aside and the next one develops.
- * Pen drawings around it are facts about her. Below 720 px: the printer and a carousel. Photos and captions: src/data/home.ts.
+ * At rest four photos already lie there undeveloped and the fifth sticks out of the slot (25.12).
+ * Pen drawings around it are facts about her. Phone (25.12): the photos come out one by one, already developed; then a tap or a swipe puts the top one under the pile. The orange button prints from the start. Photos and captions: src/data/home.ts.
  */
 import { getImage } from 'astro:assets';
 import { type Lang, useTranslations } from '../../i18n/ui';
@@ -14,16 +15,17 @@ const data = await Promise.all(photos.map(async (p) => ({
   img: (await getImage({ src: p.img, width: 512, format: 'webp' })).src, alt: p.alt[lang], s: p.t[lang], g: p.g,
 })));
 const labels = {
-  photos: t('about.photos'), prev: t('about.prev'), next: t('about.next'),
   tap: `${t('about.tap1')}<br>${t('about.tap2')}`, move: `${t('about.move1')}<br>${t('about.move2')}`,
 };
+// "from the start" pressed into the orange button
+const again = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>';
 ---
 <section class="sec" id="about" data-photos={JSON.stringify(data)} data-l={JSON.stringify(labels)}>
   <div class="wrap">
     <div class="sec__head"><h2 class="t-h2">{t('about.title')}</h2></div>
     <div class="sec__body">
-      <div class="cs dev wait only-l"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go"></i><i class="seam"></i><i class="slot"></i></button></div>
-      <div class="cp dev wait only-s"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go"></i><i class="seam"></i><i class="slot"></i></button><div data-ca></div></div>
+      <div class="cs dev wait only-l"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go" set:html={again} /><i class="seam"></i><i class="slot"></i></button></div>
+      <div class="cp dev wait only-s"><button class="pr" type="button" aria-label={t('about.print')}><i class="grl"></i><i class="led"></i><i class="go" set:html={again} /><i class="seam"></i><i class="slot"></i></button><div class="st" tabindex="0" role="button" aria-label={t('about.next')}></div></div>
     </div>
   </div>
 </section>
@@ -32,22 +34,8 @@ const labels = {
 // @ts-nocheck — plain JS from the proba (base/_proba-pro-mene.html)
 const root = document.getElementById('about')!, L = JSON.parse(root.dataset.l!), D = JSON.parse(root.dataset.photos!);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const card = (d, c = '', st = '') => `<figure class="p ${c}" style="${st}"><div class="p__i t-caption" style="--g:${d.g}">${d.img ? `<img src="${d.img}" alt="${d.alt}">` : `<span>${d.ph}</span>`}</div><figcaption>${d.s}</figcaption></figure>`;
+const card = (d, c = '', st = '') => `<figure class="p ${c}" style="${st}"><div class="p__i t-caption" style="--g:${d.g}">${d.img ? `<img decoding="sync" src="${d.img}" alt="${d.alt}">` : `<span>${d.ph}</span>`}</div><figcaption>${d.s}</figcaption></figure>`;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 720px) and (hover: hover)');
-
-/* phone: a carousel that goes round */
-$$('[data-ca]').forEach(box => { box.innerHTML = `<div class="ca" role="group" aria-label="${L.photos}"></div><div class="ct"><button data-d="-1" aria-label="${L.prev}">←</button><button data-d="1" aria-label="${L.next}">→</button></div>`;
-  const ca = $('.ca', box); ca.innerHTML = D.map(d => card(d)).join(''); const ps = $$('.p', ca), n = ps.length; let cur = 0, s = null, dx = 0;
-  const lay = (off = 0) => ps.forEach((p, i) => { let k = ((i - cur) % n + n) % n; if (k > n / 2) k -= n; k += off; const a = Math.abs(k), w = p.offsetWidth, gap = Math.min(w * .88, ca.clientWidth * .36);
-    p.style.transform = `translateX(${Math.sign(k) * (Math.min(a, 1) * gap + Math.max(0, a - 1) * gap * .8)}px) scale(${Math.max(.6, 1 - a * .16)})`; p.style.zIndex = 10 - Math.round(a * 2); p.style.opacity = a > 2.4 ? 0 : 1; p.classList.toggle('on', a < .5); p.setAttribute('aria-hidden', a >= .5); });
-  const go = d => { cur = (cur + d + n) % n; lay(); };
-  $$('.ct button', box).forEach(b => b.onclick = () => go(+b.dataset.d));
-  ca.onpointerdown = e => { s = e.clientX; dx = 0; ca.setPointerCapture(e.pointerId); };
-  ca.onpointermove = e => { if (s === null) return; dx = e.clientX - s; if (Math.abs(dx) > 4) { ca.classList.add('drag'); lay(Math.max(-1, Math.min(1, dx / ps[0].offsetWidth))); } };
-  ca.onpointerup = ca.onpointercancel = e => { if (s === null) return; s = null; ca.classList.remove('drag');
-    if (e.type === 'pointerup' && Math.abs(dx) > 50) go(-Math.sign(dx));
-    else { lay(); if (Math.abs(dx) <= 4) { const c = ca.getBoundingClientRect(), m = e.clientX - c.left - c.width / 2, h = ps[cur].offsetWidth / 2; if (Math.abs(m) > h) go(Math.sign(m)); } } };   // a click on a neighbour photo
-  new ResizeObserver(() => lay()).observe(ca); lay(); });
 
 const pos = (d, [cx, y, w, r], c) => `<div class="pos" style="--cx:${cx};--y:${y}px;--w:${w};--r:${r}deg">${card(d, c)}</div>`;
 /* drag with the mouse, the photo glides on and never falls out of the area */
@@ -69,7 +57,7 @@ const draggable = (box, area, sel = '.pos') => $$(sel, box).forEach(p => { let x
 const R2 = (a, b) => a + Math.random() * (b - a);
 const once = (el, f, th) => new IntersectionObserver((es, io) => es.forEach(e => { if (e.isIntersecting) { f(); io.disconnect(); } }), { threshold: th }).observe(el);
 const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
-{ const cs = $('.cs'), cam = $('.pr', cs), P = [[596, 158, 240, -3], [612, 165, 240, 5], [585, 154, 240, -4], [578, 164, 240, 4], [606, 151, 240, -6], [584, 140, 240, -2]], order = [0, 1, 2, 3, 4, 5], who = [5, 4, 3, 2, 1, 0]; let run = 0;
+{ const cs = $('.cs'), cam = $('.pr', cs), P = [[596, 158, 240, -3], [612, 165, 240, 5], [585, 154, 240, -4], [578, 164, 240, 4], [606, 151, 240, -6], [584, 140, 240, -2]], who = [5, 4, 3, 2, 1, 0]; let run = 0;
   cam.insertAdjacentHTML('afterend', P.map((q, i) => pos(D[who[i]], q, 'sm')).join('')); const sheet = cs.closest('.sheet'), above = document.getElementById('quotes');
   const area = sheet && (y0 => { const S = sheet.getBoundingClientRect(), t = Math.max(above.getBoundingClientRect().top, Math.min(0, y0)); return { left: S.left, top: t, width: S.width, height: S.bottom - t }; }); draggable(cs, area); const it = $$('.pos', cs);
   /* only what is seen develops: at least 60 % of the photo is open (a 6 × 6 grid of points) */
@@ -82,22 +70,68 @@ const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classLi
   let side = 1; it.forEach(p => p.addEventListener('click', () => { if (!ready || p.moved > 4) return; p.classList.add('glide'); p.style.zIndex = ++z;
     if (p.away) { p.away = false; p.to(0, 0); } else { p.away = true; side = -side; p.to(side * R2(270, 330), R2(-20, 30)); }
     const t0 = performance.now(); (function f() { check(); if (performance.now() - t0 < 600) requestAnimationFrame(f); else p.classList.remove('glide'); })(); }));
-  const print = async () => { const me = ++run; ready = false; cs.classList.remove('wait');
-    it.forEach(p => { p.home(); p.away = false; p.classList.remove('glide'); p.getAnimations().forEach(a => a.cancel()); if (!calm) { p.classList.add('off'); p.firstElementChild.classList.add('raw'); } p.style.zIndex = 6 + it.indexOf(p); }); z = 20; if (calm) { ready = true; return; }
-    cam.classList.add('work'); await new Promise(r => setTimeout(r, 300));
-    for (const i of order) { if (me !== run) return;
-      const p = it[i], h = p.offsetHeight, dx = cam.offsetLeft + cam.offsetWidth / 2 - p.offsetLeft - p.offsetWidth / 2, dy = cam.offsetTop + 90 - p.offsetTop;   // 90 — the slot
-      p.busy = true; p.style.zIndex = ++z; p.classList.remove('off'); cls(cam, 'buzz');
-      const at = (y, cut) => ({ transform: `translate(${dx}px, ${dy + y}px)`, clipPath: `inset(${cut}px -40px -60px -40px)` });
-      const a = p.animate([at(-h, h), at(0, 0)], { duration: 480, easing: 'linear', fill: 'forwards' }); await a.finished.catch(() => {}); if (me !== run) return;
-      if (i === order.at(-1)) p.firstElementChild.classList.remove('raw');   // the portrait develops at once, the rest wait
-      const b = p.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(0deg)` }, { transform: getComputedStyle(p).getPropertyValue('--r') && `translate(0px, 0px) rotate(${getComputedStyle(p).getPropertyValue('--r')})` }], { duration: 480, easing: 'cubic-bezier(.3, 1.35, .5, 1)' }); a.cancel(); b.finished.then(() => { p.busy = false; }).catch(() => { p.busy = false; });
-      await new Promise(r => setTimeout(r, 60)); } cam.classList.remove('work'); ready = true; };
-  cam.onclick = print; once(cs, () => wide.media && cs.offsetWidth && print(), .45); }
-{ const cp = $('.cp'), cam = $('.pr', cp), ca = $('.ca', cp);
-  let busy = false; const print = async () => { cp.classList.remove('wait'); if (calm || busy) return; busy = true; const on = $('.on', ca), h = ca.offsetHeight; on.classList.add('raw'); cp.classList.add('solo'); cam.classList.add('work'); cls(cam, 'buzz');
-    await ca.animate([{ transform: `translateY(${8 - h}px)`, clipPath: `inset(${h}px -40px -60px -40px)` }, { transform: 'none', clipPath: 'inset(8px -40px -60px -40px)' }], { duration: 700, easing: 'linear' }).finished; cam.classList.remove('work'); on.classList.remove('raw'); cp.classList.remove('solo'); busy = false; };
-  cam.onclick = print; once(cp, print, .4); }
+  const OUT = 480, FALL = 480, GAP = 60, LIE = 4;   // ms: out of the slot, the fall, a pause
+  const reset = () => { ready = false; cs.classList.remove('wait'); it.forEach((p, i) => { p.busy = false; p.home(); p.away = false; p.classList.remove('glide'); p.getAnimations().forEach(a => a.cancel()); if (!calm) { p.classList.add('off'); p.firstElementChild.classList.add('raw'); } p.style.zIndex = 6 + i; }); z = 20; };
+  const slideOut = p => { const h = p.offsetHeight, dx = cam.offsetLeft + cam.offsetWidth / 2 - p.offsetLeft - p.offsetWidth / 2, dy = cam.offsetTop + 90 - p.offsetTop;   // 90 — the slot
+    p.busy = true; p.style.zIndex = ++z; p.classList.remove('off');
+    const at = (y, cut) => ({ transform: `translate(${dx}px, ${dy + y}px)`, clipPath: `inset(${cut}px -40px -60px -40px)` });
+    const a = p.animate([at(-h, h), at(0, 0)], { duration: OUT, easing: 'linear', fill: 'forwards' }); a.from = `translate(${dx}px, ${dy}px) rotate(0deg)`; return a; };
+  let held = null;
+  /* before it is seen: LIE photos already lie there undeveloped, the next one is out by a third and waits */
+  const prep = () => { reset(); if (calm) { ready = true; return; }
+    for (let i = 0; i < LIE; i++) it[i].classList.remove('off');
+    held = slideOut(it[LIE]); held.pause(); held.currentTime = OUT / 3; };
+  const print = async () => { const me = ++run, cont = held; held = null;
+    if (!cont) { reset(); if (calm) { ready = true; return; } }
+    cam.classList.add('work'); if (!cont) { await new Promise(r => setTimeout(r, 300)); if (me !== run) return; }
+    for (let i = cont ? LIE : 0; i < it.length; i++) { const p = it[i], a = cont && i === LIE ? cont : slideOut(p);
+      cls(cam, 'buzz'); a.play(); await a.finished.catch(() => {}); if (me !== run) return;
+      if (i === it.length - 1) p.firstElementChild.classList.remove('raw');   // the portrait develops at once
+      const b = p.animate([{ transform: a.from }, { transform: `translate(0px, 0px) rotate(${getComputedStyle(p).getPropertyValue('--r')})` }], { duration: FALL, easing: 'cubic-bezier(.3, 1.35, .5, 1)', fill: 'backwards' });
+      a.cancel(); b.finished.then(() => { p.busy = false; }).catch(() => {});
+      await new Promise(r => setTimeout(r, GAP)); if (me !== run) return; }
+    cam.classList.remove('work'); ready = true; };
+  if (cs.offsetWidth) prep();
+  cam.onclick = print; once(cs, () => cs.offsetWidth && !calm && (held || !run) && print(), .45)   /* the button was already pressed — do not start again */; }
+/* phone (25.12): photos drop in a pile by themselves, Dumbledore last; then you leaf through them (the top one goes under). The idea of leafing — Draggable Photo Stack (laziekiki, 21st.dev) and Stack (React Bits), own code */
+{ const cp = $('.cp'), cam = $('.pr', cp), st = $('.st', cp); st.innerHTML = D.map(d => card(d)).join('');
+  const ps = $$('.p', st), n = ps.length, OUT = 700, HOLD = 1400, AWAY = 260, BACK = 340;   // ms: out of the slot; how long a photo stays (to read the caption); aside; under the pile
+  const PILE = [[0, 52, -2], [3, 60, 5], [-5, 50, -4], [4, 56, 4], [-3, 50, -5], [2, 54, 3]];
+  const tr = p => { const a = PILE[ps.indexOf(p)]; return `translate(${a[0]}px, ${a[1]}px) rotate(${a[2]}deg)`; };
+  let pile = [], me = 0, printing = false, held = null, live = null, skip = null, wake = null, vis = false, inited = false, l = null, dx = 0, flicks = 0, busy = false, move = null;   // pile — from the bottom up
+  const ready = Promise.allSettled($$('img', st).map(i => i.decode()));   // print only when every photo is decoded, otherwise it blinks
+  const show = () => ps.forEach(p => { const k = pile.indexOf(p); p.classList.toggle('in', k >= 0); if (k >= 0) p.style.zIndex = k + 1; p.setAttribute('aria-hidden', p !== pile.at(-1)); });
+  const sleep = ms => new Promise(r => { skip = r; setTimeout(r, ms); });
+  const onScreen = () => vis ? null : new Promise(r => { wake = r; });
+  const slide = p => { const h = p.offsetHeight + 8; p.classList.add('in'); p.style.zIndex = n + 1;
+    return p.animate([{ transform: `translateY(${-h}px)`, clipPath: `inset(${h}px -40px -60px -40px)` }, { transform: 'none', clipPath: 'inset(0px -40px -60px -40px)' }], { duration: OUT, easing: 'linear', fill: 'both' }); };
+  /* before it is seen the first photo is already out by a third */
+  const prep = () => { me++; ps.forEach(p => { p.getAnimations().forEach(a => a.cancel()); p.classList.remove('drag'); p.style.transform = tr(p); }); cam.classList.remove('work'); live = move = held = null; busy = false; flicks = 0; skip?.();
+    pile = calm ? [...ps].reverse() : []; show(); if (calm) return; printing = true; held = slide(ps[0]); held.pause(); held.currentTime = OUT / 3; };
+  const start = async () => { if (!held) return; const id = me; let a = held; held = null; await ready; if (id !== me) return;
+    for (let i = 0; i < n; i++) { const p = ps[i]; if (i) { await sleep(HOLD); await onScreen(); if (id !== me) return; a = slide(p); }
+      live = a; cam.classList.add('work'); cls(cam, 'buzz'); a.play(); await a.finished.catch(() => {}); if (id !== me) return; live = null; cam.classList.remove('work');
+      pile.push(p); show(); p.animate([{ transform: 'none' }, { transform: tr(p) }], { duration: 480, easing: 'cubic-bezier(.3, 1.35, .5, 1)', fill: 'backwards' }); a.cancel(); }   // falls under the printer; backwards — so its final place does not flash for a frame between the two motions
+    printing = false; };
+  /* the top photo goes aside, past the pile, and back under it. Quick taps are not lost: the previous motion finishes at once */
+  const flick = async side => { if (busy) { flicks++; move?.finish(); return; } const id = me, p = pile.at(-1), from = p.style.transform; busy = true;
+    if (!calm) { const x = `translate(${side * (p.offsetWidth + 40)}px, 40px) rotate(${side * 10}deg)`;
+      move = p.animate([{ transform: from }, { transform: x }], { duration: AWAY, easing: 'ease-out', fill: 'forwards' }); const a = move; await a.finished.catch(() => {}); if (id !== me) return;
+      pile.unshift(pile.pop()); p.style.transform = tr(p); show();
+      move = p.animate([{ transform: x }, { transform: tr(p) }], { duration: BACK, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }); a.cancel(); await move.finished.catch(() => {}); if (id !== me) return; }
+    else { pile.unshift(pile.pop()); p.style.transform = tr(p); show(); }
+    busy = false; move = null; if (flicks) { flicks--; flick(side); } };
+  /* while printing, a tap on a photo calls the next one at once */
+  const touch = side => { if (held) start(); else if (printing) live ? live.finish() : skip?.(); else flick(side); };
+  /* the orange button: print from the start, at any moment */
+  cam.onclick = async () => { if (calm) return prep(); const id = ++me; skip?.(); await st.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).finished; if (id !== me) return; prep(); start(); };
+  const init = () => { if (!inited && cp.offsetWidth) { inited = true; cp.classList.remove('wait'); prep(); } };
+  init(); new IntersectionObserver(es => { vis = es.at(-1).isIntersecting; if (vis) { init(); start(); wake?.(); } }, { threshold: .4 }).observe(cp);
+  st.onpointerdown = e => { l = e.clientX; dx = 0; st.setPointerCapture(e.pointerId); };
+  st.onpointermove = e => { if (l === null) return; dx = e.clientX - l; if (printing || busy || Math.abs(dx) < 5) return; const p = pile.at(-1), a = PILE[ps.indexOf(p)]; p.style.transform = `translate(${a[0] + dx}px, ${a[1]}px) rotate(${a[2] + dx / 24}deg)`; };
+  st.onpointerup = st.onpointercancel = e => { if (l === null) return; l = null; if (e.type === 'pointerup' && (Math.abs(dx) > 50 || Math.abs(dx) < 5)) return touch(Math.sign(dx) || 1);
+    if (!printing && !busy) { const p = pile.at(-1), f = p.style.transform; p.style.transform = tr(p); if (!calm) p.animate([{ transform: f }, { transform: tr(p) }], { duration: 200, easing: 'ease-out', fill: 'backwards' }); } };
+  st.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); touch(1); } }; }
 /* drawings and hints: x — from the middle, y — from the top of the scene */
 { const cs = $('.cs');
   const hints = [
@@ -134,19 +168,6 @@ const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classLi
 .p__i img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; pointer-events: none; }
 .p figcaption { display: grid; place-items: center; height: var(--ph); text-align: center; font: 400 var(--note-size)/var(--note-lh) var(--font-note); color: var(--text-strong); text-wrap: balance; }
 .sm { --ph: 78px; padding: 10px 10px 0; }
-.ct { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
-.ct button { min-width: 48px; height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--bg-subtle); color: var(--text-strong); font: inherit; cursor: pointer; }
-.ct button:hover { background: var(--bg-sunken); }
-
-/* carousel: the middle one in colour, neighbours grey */
-.ca { position: relative; height: 412px; touch-action: pan-y; cursor: grab; }
-.ca.drag { cursor: grabbing; }
-.ca .p { position: absolute; left: 50%; top: 8px; margin-left: calc(var(--pw) / -2); transition: transform .55s var(--ease), opacity .4s; }
-.ca.drag .p { transition: none; }
-.ca .p__i { transition: filter .7s ease; }
-.ca .p:not(.on) .p__i { filter: grayscale(1) contrast(.6) brightness(1.15); }
-.ca .p figcaption { transition: opacity .4s; } .ca .p:not(.on) figcaption { opacity: .35; }
-
 .pos { position: absolute; top: var(--y); }
 .pos .p { --pw: calc(var(--w) * var(--s)); }
 /* mini printer, own drawing; character — Receipt Printer (Aakash Mehra, 21st.dev, MIT). 300 × 116, the slot 264 is wider than a photo 240 */
@@ -191,12 +212,19 @@ const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classLi
 @media (min-width: 1000px) { .nl--by { left: calc(50% + var(--x) * 1px); } }
 .nl--pen span { font: 400 var(--note-size)/var(--note-lh) var(--font-note); color: var(--text); white-space: nowrap; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .nl > *, .nl [pathLength] { transition: none !important; } }
-/* phone: the printer prints a photo, the carousel is under it; its top = the slot */
-.cp { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: clip; }   /* side photos are cut by the screen edge */ .cp .ca { margin-top: -34px; z-index: 5; } .cp.wait .ca { visibility: hidden; } .cp.solo .ca .p:not(.on) { opacity: 0 !important; }
+/* "from the start" pressed into the button: a dark stroke and a light lower edge */
+.pr .go svg { position: absolute; inset: 0; margin: auto; width: 22px; height: 22px; fill: none; stroke: #a8481a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 0 #ffc19b) drop-shadow(0 -.5px 0 #7d3210); }
+/* a layer of its own all the time: no repainting at the start and the end of a motion, it blinked */
+.cp .st .p, .cs .pos { will-change: transform; }
+/* phone: the pile starts right at the slot. On short phones the photos are smaller, so the whole section fits under the heading */
+.cp { --pw: clamp(190px, 100svh - 361px, 256px); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: clip; }
+.cp .pr { touch-action: manipulation; }
+.cp .st { position: relative; z-index: 5; height: calc(var(--pw) + 152px); margin-top: -34px; touch-action: pan-y; cursor: pointer; }
+.cp .st .p { --pw: inherit; position: absolute; left: 50%; top: 8px; margin-left: calc(var(--pw) / -2); visibility: hidden; }
+.cp .st .p.in { visibility: visible; }
 
 .only-s { display: none; }
 @media (max-width: 719px) { .only-l { display: none; } .only-s { display: block; } }
-@media (max-width: 719px) { .p { --pw: 256px; } .ca { height: 368px; } }
 @media (prefers-reduced-motion: reduce) { .p, .p * { transition: none !important; } }
 
 }

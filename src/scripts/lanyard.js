@@ -708,7 +708,7 @@ const stepSimulation = (sim, dt, physics, time) => {
 const normalize = (p) => ({
   cardColor: '#ffffff', orientation: 'portrait', finish: 'glossy', cornerRadius: 0.3, size: 0.6,
   anchor: 'center', strapLength: 0.5, strapColor: '#111111', strapWidth: 0.65, metal: 'silver', gravity: 1,
-  damping: 0.5, elasticity: 0.5, breeze: 0.5, interactive: true, intro: true, anchorTopPx: null, ...p,
+  damping: 0.5, elasticity: 0.5, breeze: 0.5, interactive: true, intro: true, anchorTopPx: null, bare: false, ...p,
   imageFit: p.imageFit === 'contain' ? 'contain' : 'cover',
 });
 
@@ -870,7 +870,7 @@ export function mountLanyard(container, props) {
       const s = settingsRef.current;
       const aspect = view.width / view.height;
       let viewHeight = layout.height / clamp(s.size, 0.15, 0.9);
-      const minimumWidth = layout.width / 0.72;
+      const minimumWidth = layout.width / 0.99;   // 25.12, was .72: on a phone the card fills the content width
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
       camera.aspect = aspect;
@@ -883,7 +883,7 @@ export function mountLanyard(container, props) {
       foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
       const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
       const anchorY = s.anchorTopPx == null ? viewHeight / 2 + 0.2 : viewHeight / 2 - (s.anchorTopPx / view.height) * viewHeight;
-      const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+      const cardTop = viewHeight / 2 - viewHeight * mix(0.05, 0.42, clamp(s.strapLength, 0, 1));
       const hangTop = cardTop + (layout.hangY - layout.height / 2);
       sim.anchor.set(anchorX, anchorY, 0);
       configureSimulation(sim, layout, anchorY - hangTop);
@@ -964,7 +964,9 @@ export function mountLanyard(container, props) {
         clampMesh.geometry.dispose();
         clampMesh.geometry = buildClampGeometry(strapScale);
       }
-      canvas.style.touchAction = s.interactive ? 'pan-y' : 'auto';
+      // bare (25.12): no strap, clip and ring; the card cannot be dragged, a short tap flips it and never blocks scrolling
+      band.visible = clampGroup.visible = ring.visible = !s.bare;
+      canvas.style.touchAction = s.interactive && !s.bare ? 'pan-y' : 'auto';
 
       applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
       start();
@@ -1147,6 +1149,11 @@ export function mountLanyard(container, props) {
       toPointer(event);
       const hit = pickCard();
       if (!hit) return;
+      if (settingsRef.current.bare) {
+        press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
+        canvas.setPointerCapture?.(event.pointerId);
+        return;
+      }
       sim.grab = {
         local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
         rotation: sim.body.quaternion.clone(),
@@ -1176,6 +1183,12 @@ export function mountLanyard(container, props) {
     };
 
     const onPointerUp = event => {
+      if (settingsRef.current.bare) {
+        const tap = press && event.type === 'pointerup' && performance.now() - press.time < 450 && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 10;
+        if (tap) { flip(press.point); start(); }
+        press = null;
+        return;
+      }
       if (!sim.grab) return;
       sim.grab = null;
       if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
@@ -1186,7 +1199,7 @@ export function mountLanyard(container, props) {
     };
 
     const onTouchStart = event => {
-      if (!settingsRef.current.interactive || event.touches.length !== 1) return;
+      if (!settingsRef.current.interactive || settingsRef.current.bare || event.touches.length !== 1) return;
       toPointer(event.touches[0]);
       if (pickCard()) event.preventDefault();
     };

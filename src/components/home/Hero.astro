@@ -5,6 +5,7 @@
  * "Продуктова дизайнерка" (display; letters get thinner under the mouse) · lead ·
  * handwritten "secret formula" ↙ and "to cases" ↘ in the bottom corners of the grid (from 720).
  * The whole screen fits the window height: sizes in tokens.css (--g), badge and gaps in badge.js.
+ * Phone (25.12): the badge floats without a strap, a tap flips it; the title fills the content width; no formula.
  */
 import { getImage } from 'astro:assets';
 import { type Lang, useTranslations } from '../../i18n/ui';
@@ -12,21 +13,24 @@ import { tie } from '../../i18n/tie';
 import { badge } from '../../data/home';
 import { under } from '../../data/pen';
 import me from '../../assets/home/me.png';
-import mini from '../../assets/home/mini-stasia.webp';
+import mala from '../../assets/home/mala.jpg';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const photo = await getImage({ src: me, width: 640, format: 'webp' });
+const kid = await getImage({ src: mala, width: 840, format: 'webp' });
+// a phone shows only the first words of the lead, up to the colon (25.12)
+const [leadShort, ...leadMore] = t('hero.lead1').split(':');
 ---
 <div class="stage canvas-dots" id="top">
   <div class="badge-layer" id="badge" aria-hidden="true"
-    data-text={JSON.stringify(badge[lang])} data-photo={photo.src} data-buddy={mini.src}></div>
+    data-text={JSON.stringify(badge[lang])} data-photo={photo.src} data-kid={kid.src}></div>
   <section class="wrap hero">
     <div class="hero__badge" aria-hidden="true"></div>
     <div class="hero__text">
       <h1 class="t-display hero__title" id="hero"><span class="hero__line">{t('hero.title1')}</span> <span class="hero__line">{t('hero.title2')}</span></h1>
-      <p class="hero__lead t-body-lg">{tie(t('hero.lead1'))} {tie(t('hero.lead2'))}</p>
+      <p class="hero__lead t-body-lg">{tie(leadShort)}<span class="hero__dot">.</span><span class="hero__more">:{tie(leadMore.join(':'))} {tie(t('hero.lead2'))}</span></p>
       <p class="formula">{tie(t('hero.formula1'))}<br /><b>{tie(t('hero.formula2'))} <span class="mark mark--under">{tie(t('hero.formula3'))}<Fragment set:html={under} /></span></b></p>
     </div>
   </section>
@@ -41,7 +45,10 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   const lead = document.querySelector<HTMLElement>('.hero__lead')!;
 
   // the lead is as wide as the title (not narrower than 680: a 2-line title would make a 4-line lead)
-  const fit = () => { lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(h.getBoundingClientRect().width)) + 'px'; };
+  const fit = () => {
+    if (innerWidth < 720) { lead.style.maxWidth = ''; return; }   // phone: the width is in CSS
+    lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(h.getBoundingClientRect().width)) + 'px';
+  };
   addEventListener('resize', fit); fit();
 
   // the formula draws its wave 1 s after opening (the hero stands still, so it never "arrives" on screen)
@@ -83,8 +90,7 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   .formula b { display: block; margin-top: var(--sp-4); font-weight: var(--fw-regular); }
   .formula .mark :global(.m-under), .formula .m-under { display: block; left: -3%; top: calc(100% + .1em); width: 106%; height: .5em; }
   @media (min-width: 720px) { .formula { max-width: none; } .formula b { white-space: nowrap; } }
-  @media (max-width: 719px) { .formula { position: static; margin: var(--sp-24) auto 0; text-align: center; } }
-  @media (max-width: 719px) { .formula .mark { display: inline-block; white-space: normal; max-width: 100%; } }
+  @media (max-width: 719px) { .formula { display: none; } }   /* phone: too much text on one screen (25.12) */
 
   /* "to cases" (was "scroll", 23.12): handwritten word + a little line a stroke runs down */
   .scroll-cue { position: absolute; left: 50%; bottom: var(--sp-24); display: grid; justify-items: center; gap: var(--sp-8); transform: translateX(-50%); color: var(--text-muted); text-decoration: none; }
@@ -106,14 +112,16 @@ const photo = await getImage({ src: me, width: 640, format: 'webp' });
   }
   /* from a window height of 900 the notes slowly step away from the bottom edge (24.12) */
   @media (min-width: 720px) { .formula, .scroll-cue { bottom: calc(var(--sp-24) + clamp(0px, (100svh - 900px) * .16, 96px)); } }
-  /* phone: tighter bottom; on a short one "to cases" gives its place to the badge */
+  .hero__dot { display: none; }
+  /* phone (25.12): one short phrase under the title and only a line instead of "to cases" (24 high, 8 from the bottom, 16 to the text) */
   @media (max-width: 719px) {
-    .stage { padding-bottom: var(--sp-96); }
-    .scroll-cue { bottom: var(--sp-16); }
+    .stage { padding-bottom: var(--sp-48); }
+    .hero__more, .scroll-cue__word { display: none; }
+    .hero__dot { display: inline; }
+    .hero__lead { max-width: 300px; }   /* narrow phones: exactly 2 lines */
+    .scroll-cue { bottom: var(--sp-8); }
     .scroll-cue__line { height: var(--sp-24); }
   }
-  @media (max-width: 719px) and (max-height: 699px) {
-    .stage { padding-bottom: var(--sp-24); }
-    .scroll-cue { display: none; }
-  }
+  /* from 390 the phrase is always one line: 22.9 = its width in font sizes */
+  @media (min-width: 390px) and (max-width: 719px) { .hero__lead { max-width: none; white-space: nowrap; font-size: min(var(--body-lg-size), calc((100vw - 2 * var(--gutter)) / 22.9)); } }
 </style>

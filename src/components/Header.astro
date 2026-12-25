@@ -4,7 +4,7 @@
  * Menu: a thin outline slides to the section you are in (home: by scroll; case pages: "Cases").
  * Language: only the OTHER language is shown, as grey text (third-level action).
  * CV: main action — blue sticker with a white outline and a hard shadow.
- * Phone (< 720): logo · CV + burger; sections and language drop down as a card.
+ * Phone (< 720): logo · CV + burger; sections and language open over the whole screen (25.12).
  */
 import { languages, type Lang, type Section, useTranslations, contacts } from '../i18n/ui';
 import { url, switchLangUrl } from '../i18n/utils';
@@ -144,26 +144,30 @@ const items: [Section, string][] = [
     .top__logo svg { width: 32px; height: 22px; }
     .top__lang { display: none; }
     .top__cv { width: var(--ctl-s); padding: 0; }
-    .top__burger {
-      display: grid; place-content: center; gap: 6px; width: var(--top-h); padding: 0; border: 0;
-      box-shadow: var(--shadow-hard); cursor: pointer;
-    }
+    /* menu = two bare lines at the right edge of the content, no white circle (25.12) */
+    .top__burger { display: grid; place-content: center end; gap: 6px; width: 34px; padding: 0; border: 0; background: none; cursor: pointer; }
     .top__burger span { display: block; width: 18px; height: 1.5px; border-radius: 1px; background: var(--text-strong); transition: transform .25s var(--ease); }
     .top.is-open .top__burger span:first-child { transform: translateY(3.75px) rotate(45deg); }
     .top.is-open .top__burger span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
 
+    /* the menu covers the whole screen (25.12): white like the sheet, opens as a circle from the burger, the header stays above it */
+    :global(html:has(.top.is-open)) { overflow: hidden; }
     .top__menu {
-      display: none; position: absolute; top: calc(100% + var(--sp-12)); left: var(--gutter); right: var(--gutter);
-      height: auto; flex-direction: column; align-items: stretch; padding: var(--sp-8);
-      border-radius: var(--radius-md); box-shadow: var(--shadow-soft);
+      --from: calc(100% - 25px) 48px;   /* middle of the burger */
+      position: fixed; z-index: -1; inset: 0; width: auto; height: 100vh; height: 100dvh; padding: var(--sp-96) var(--gutter) var(--sp-24);
+      flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--sp-8);
+      border-radius: 0; background: var(--bg-page); box-shadow: none; overflow: hidden; overscroll-behavior: contain;
+      visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path .4s cubic-bezier(.5, 0, .3, 1), visibility 0s .4s;
     }
-    .top.is-open .top__menu { display: flex; }
-    .top__menu a { padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-sm); font-size: 20px; line-height: 28px; color: var(--text-strong); }
-    .top__menu a.on { background: var(--paper-2); }   /* current section: quiet fill instead of the outline */
+    .top.is-open .top__menu { visibility: visible; clip-path: circle(150vmax at var(--from)); transition: clip-path .7s cubic-bezier(.4, 0, .2, 1), visibility 0s; }
+    .top__menu a { padding: 0; border-radius: 0; color: var(--text-strong); font: var(--fw-display) calc(var(--display-size) * .9)/1.25 var(--font-display); font-feature-settings: var(--ff-display); letter-spacing: var(--display-ls); }
+    /* where you are: the same stroke as under the names in the testimonials */
+    .top__menu a.on::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - .16em); height: 12px; background: var(--mark-color); -webkit-mask: var(--wave-mask); mask: var(--wave-mask); }
     .top__ind { display: none; }
     .top__menu .top__menu-lang {
-      display: block; margin-top: var(--sp-8); padding: var(--sp-12) var(--sp-16) var(--sp-8); border-top: 1px solid var(--border);
-      border-radius: 0; font: var(--fw-regular) 16px/24px var(--font-sans); color: var(--text-muted);
+      display: block; position: absolute; left: var(--gutter); bottom: max(var(--sp-24), env(safe-area-inset-bottom));
+      font: var(--fw-regular) 16px/24px var(--font-sans); letter-spacing: 0; color: var(--text-muted);
     }
   }
+  @media (max-width: 719px) and (prefers-reduced-motion: reduce) { .top__menu, .top.is-open .top__menu { transition: none; } }
 </style>

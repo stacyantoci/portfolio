@@ -4,21 +4,26 @@
  * then one line — logo · handwritten "Created with ~~Claude~~ love and lots of coffee" · © year.
  * "love" is written above the crossed-out word, like a correction by hand, in the accent line colour.
  *
- * Home (`home`, "big finale" 23.12): full-screen pair of the first screen, lies under the sheet and is uncovered at the end.
- * A mailbox (tap → an email) on a cord hanging from under the menu, like the badge; the question, then "Let's talk." in display size;
- * the stickers sit around the box: CV above its roof on the left, LinkedIn on the left, Telegram on the right, 48 higher.
+ * Home (`home`, "big finale" 23.12, rebuilt 25.12): lies under the sheet and is uncovered at the end.
+ * A mailbox (tap → an email) on a cord hanging from under the menu, like the badge; the question, then one big word: letters pushed under the canvas,
+ * the dots run over them; then the ways to write: Telegram, email, LinkedIn. CV is always in the header.
+ * Mailbox: 4 frames, opens under the mouse; on a phone by itself, once the footer is uncovered.
  */
 import { Image } from 'astro:assets';
 import { type Lang, useTranslations, contacts } from '../i18n/ui';
 import { url } from '../i18n/utils';
-import boxClosed from '../assets/home/skrynka-zakryta.png';
-import boxOpen from '../assets/home/skrynka-vidkryta.png';
+import box0 from '../assets/home/skrynka/0-zakryta.webp';
+import box1 from '../assets/home/skrynka/1-prychynena.webp';
+import box2 from '../assets/home/skrynka/2-napiv.webp';
+import box3 from '../assets/home/skrynka/3-lysty.webp';
+import flag from '../assets/home/skrynka/ruchka.webp';
 
 interface Props { lang: Lang; home?: boolean }
 const { lang, home = false } = Astro.props;
 const t = useTranslations(lang);
 const year = new Date().getFullYear();
 const linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>';
+const mailIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
 const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.497.497 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
 ---
 <footer class:list={['foot', { 'foot--home canvas-dots': home }]} id={home ? 'contact-box' : undefined}>
@@ -28,16 +33,18 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
       <div class="fin__hang"><div class="mb"><div class="mb__swing">
         <span class="mb__cord" aria-hidden="true"></span>
         <a class="mb__box" href={`mailto:${contacts.email}`} aria-label={`${t('contact.email')} ${contacts.email}`}>
-          <Image class="mb__closed" src={boxClosed} alt="" widths={[300, 600, 800]} sizes="(min-height: 901px) 400px, 312px" loading="lazy" />
-          <Image class="mb__open" src={boxOpen} alt="" widths={[300, 600, 800]} sizes="(min-height: 901px) 400px, 312px" loading="lazy" />
+          {[box0, box1, box2, box3].map((f) => <Image class="mb__f" src={f} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={86} decoding="sync" loading="eager" />)}
+          <Image class="mb__flag" src={flag} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={88} decoding="sync" loading="eager" />
           <span class="mb__knot" aria-hidden="true"></span>
         </a>
       </div></div></div>
       <p class="fin__q t-body-lg">{t('contact.q')}</p>
       <p class="fin__a t-display">{t('contact.a')}</p>
-      {contacts.linkedin && <a class="foot__icon fin__li stk stk--secondary" href={contacts.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" set:html={linkedinIcon} />}
-      {contacts.cv && <a class="foot__icon foot__cv fin__cv stk stk--secondary t-button" href={contacts.cv} target="_blank" rel="noopener" aria-label="CV">CV</a>}
-      {contacts.telegram && <a class="foot__icon fin__tg stk stk--secondary" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Telegram" set:html={telegramIcon} />}
+      <div class="fin__icons">
+        {contacts.telegram && <a class="foot__icon stk stk--secondary" href={contacts.telegram} target="_blank" rel="noopener" aria-label="Telegram" set:html={telegramIcon} />}
+        <a class="foot__icon stk stk--secondary" href={`mailto:${contacts.email}`} aria-label={t('contact.email')} set:html={mailIcon} />
+        {contacts.linkedin && <a class="foot__icon stk stk--secondary" href={contacts.linkedin} target="_blank" rel="noopener" aria-label="LinkedIn" set:html={linkedinIcon} />}
+      </div>
     </div>
   ) : null}
   <div class="wrap">
@@ -70,6 +77,31 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
     if (box && space) {
       const fit = () => { space.style.height = box.offsetHeight + 'px'; };
       new ResizeObserver(fit).observe(box); fit();
+    }
+
+    // the mailbox opens frame by frame. A new frame appears at once, the old one goes 2 screen frames later: no gap between them, it blinked
+    const mb = document.querySelector<HTMLElement>('.mb__box');
+    if (mb) {
+      const frames = [...mb.querySelectorAll<HTMLImageElement>('.mb__f')], flag = mb.querySelector<HTMLImageElement>('.mb__flag')!, STEP = 90;   // ms per frame
+      const calm = matchMedia('(prefers-reduced-motion: reduce)'), phone = matchMedia('(max-width: 719px)'), sheet = document.querySelector('.sheet');
+      let now = 0, to = 0, timer = 0, seen = false;
+      const show = (i: number) => {
+        now = i; frames[i].classList.add('on'); flag.classList.toggle('on', i > 0);   // the flag lies above the ring, so the cord is held behind it
+        requestAnimationFrame(() => requestAnimationFrame(() => frames.forEach((f, n) => f.classList.toggle('on', n === now))));
+      };
+      const tick = () => { timer = 0; if (now === to) return; show(calm.matches ? to : now + Math.sign(to - now)); if (now !== to) timer = window.setTimeout(tick, STEP); };
+      const ready = Promise.all([...frames, flag].map((f) => f.decode().catch(() => {})));
+      const go = (i: number) => { to = i; ready.then(() => { if (!timer) tick(); }); };
+      const last = frames.length - 1;
+      ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach((e) => mb.addEventListener(e, () => requestAnimationFrame(() => { if (!phone.matches) go(mb.matches(':hover, :focus-visible') ? last : 0); })));
+      // phone: nothing to hover with — opens when the footer is uncovered and stays; closes when the sheet covers it again
+      const look = () => {
+        if (!phone.matches || !sheet) return;
+        const b = sheet.getBoundingClientRect().bottom;
+        if (!seen && b < innerHeight * .3) { seen = true; setTimeout(() => { if (seen) go(last); }, 300); } else if (seen && b > innerHeight * .95) { seen = false; go(0); }
+      };
+      addEventListener('scroll', look, { passive: true }); look();
+      show(0); mb.classList.add('js');
     }
   </script>
 
@@ -105,21 +137,27 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   }
 
   /* ───────── home: under the sheet, uncovered at the end ───────── */
-  .foot--home { position: fixed; inset: auto 0 0; z-index: 0; margin: 0; }
+  /* Layers: canvas colour → the big word → dots → everything else. So the dots run over the letters, as if they were pushed under the canvas.
+     The grid of dots counts from the bottom, so the line always lies on a row of dots: 72 px from the line to the edge on a phone, 92 above 720.
+     Change a gap there → check that they still meet */
+  .foot--home { position: fixed; inset: auto 0 0; z-index: 0; margin: 0; display: flex; flex-direction: column; min-height: var(--foot-h); background-image: none; }
+  .foot--home::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--canvas-dots) left calc(var(--canvas-step) / 2) bottom 1px / var(--canvas-step) var(--canvas-step); }
+  .foot--home .foot__bar { border-top: 2px solid var(--border-canvas); }
 
   /* footer height, one rule for all screens (24.12): the whole window; on a monitor taller than 1160 it is 1000, and the edge of the sheet stays in view.
-     --foot-over: how far the sheet travels past the window edge, so no shadow is left. Everything below counts from --foot-h */
+     Phone (25.12): the edge of the sheet stays 16 under the header (72). --foot-over: how far the sheet travels past the window edge, so no shadow is left. Everything below counts from --foot-h */
   :global(:root) { --foot-h: 100svh; --foot-over: 24px; }
   @media (min-height: 1160px) { :global(:root) { --foot-h: 1000px; --foot-over: 0px; } }
-  .foot--home { display: flex; flex-direction: column; min-height: var(--foot-h); }
+  @media (max-width: 719px) { :global(:root) { --foot-h: calc(100svh - 72px - var(--gutter)); --foot-over: 0px; } }
 
-  /* --free: the height left above the phrase and the bottom line; --hang: cord + box. The cord is at most 26 % of the window,
-     the phrase stands right above the bottom line (40), on tall screens at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).
+  /* --s: size of the big word (its capital = .7). --free: the height left for the mailbox above the word, the question and the gaps; --hang: cord + box.
+     The cord is at most 26 % of the window; on tall screens the question is at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).
      Images 1200 × 924, one frame; the cord holds the roof at 60 % of the width, 8 % of the height */
   .fin {
-    --below: 163px; --cord-min: 146px; --pin-x: .6; --pin-y: .08;
+    --cord-min: 146px; --pin-x: .6; --pin-y: .08;
     --grow: clamp(0px, var(--foot-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
-    --free: max(200px, var(--foot-h) - var(--body-lg-lh) - var(--display-lh) - var(--below));
+    --s: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11));
+    --free: max(200px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 237px);
     --mb-w: min(312px + .88 * var(--grow), 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
     --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--foot-h), var(--cord-min)) + .46 * var(--grow)));
     --cord: calc(var(--hang) - var(--mb-w) * .77);
@@ -127,42 +165,43 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   }
   .fin__hang { flex: none; align-self: stretch; height: var(--hang); }
   .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--foot-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
-  .fin__a { margin: var(--sp-8) 0 0; text-wrap: balance; }
-  @media (min-width: 720px) {
-    .fin__a { white-space: nowrap; font-size: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11)); }   /* UA phrase = 10.7 × size */
-  }
+  /* line-height .7 = the height of a capital: no empty strip above and below such a big word */
+  .fin__a { position: relative; z-index: -2; margin: var(--sp-8) 0 0; white-space: nowrap; font-size: var(--s); line-height: .7; color: var(--bg-subtle); text-shadow: var(--shadow-relief); }
+  .fin__icons { position: relative; display: flex; justify-content: center; gap: var(--sp-24); margin-top: var(--sp-24); }
+
   .mb { position: relative; left: calc(50% - var(--mb-w) * var(--pin-x)); width: var(--mb-w); }   /* the cord is dead centre of the page */
   .mb__swing { transform-origin: calc(var(--pin-x) * 100%) 0; animation: mb-swing 4.5s ease-in-out infinite; }
   .mb:hover .mb__swing { animation-play-state: paused; }
   @keyframes mb-swing { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-  /* twisted cord, grey like the garland: slanted stripes + a side shadow */
+  /* twisted cord, grey like the garland: slanted stripes + a side shadow. Starts behind the menu (48), like the badge strap.
+     --up: where the footer is lower than the window, the cord goes on above it, under the sheet, so it never comes off the edge of the sheet */
   .mb__cord {
-    display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 3px; height: calc(var(--cord) + var(--mb-w) * .77 * var(--pin-y)); border-radius: 2px;
+    --up: max(0px, 100dvh - var(--foot-h)); --tuck: calc(var(--mb-w) * .77 * var(--pin-y));
+    position: relative; top: calc(-1 * var(--up)); margin-bottom: calc(-1 * var(--up) - var(--tuck));   /* collapses with the margin of the box: the larger one counts, the box stays in place */
+    display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 3px; height: calc(var(--up) + var(--cord) + var(--tuck)); border-radius: 2px; clip-path: inset(var(--sp-48) -2px 0);
     background: repeating-linear-gradient(160deg, var(--string) 0 4px, color-mix(in srgb, var(--string) 62%, #fff) 4px 8px);
     box-shadow: inset -1px 0 0 rgb(17 17 17 / .18), inset 1px 0 0 #ffffff59;
   }
-  .mb__box { position: relative; display: block; margin-top: calc(var(--mb-w) * -.77 * var(--pin-y)); aspect-ratio: 1200 / 924; }
-  /* the flag in the photo is red (hue 0°) → turned into the palette's action blue */
-  .mb__box :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity .15s ease; filter: hue-rotate(var(--flag-hue)) drop-shadow(var(--shadow-soft)); }
-  .mb__box :global(.mb__open) { opacity: 0; }
-  .mb__box:is(:hover, :focus-visible) :global(.mb__open) { opacity: 1; }
-  .mb__box:is(:hover, :focus-visible) :global(.mb__closed) { opacity: 0; }
+  .mb__box { position: relative; display: block; margin-top: calc(var(--mb-w) * -.77 * var(--pin-y)); aspect-ratio: 1200 / 924; filter: drop-shadow(var(--shadow-soft)); }   /* one shadow for the whole box: one per frame doubled and blinked */
+  .mb__box :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; opacity: 0; will-change: opacity; }
+  .mb__box :global(.mb__flag) { z-index: 2; }
+  .mb__box :global(img.on), .mb__box:not(.js) :global(.mb__f:first-child) { opacity: 1; }
   .mb__knot { position: absolute; left: calc(var(--pin-x) * 100% - 6px); top: calc(var(--pin-y) * 100% - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--metal); box-shadow: inset -2px -2px 0 #0003, 0 1px 2px #0003; }   /* the ring the cord holds on to */
   @media (prefers-reduced-motion: reduce) { .mb__swing { animation: none; } }
 
-  @media (min-width: 720px) { .mb__cord { clip-path: inset(max(0px, var(--sp-48) - (100svh - var(--foot-h))) -2px 0); } }   /* starts behind the menu pill, like the badge strap */
-
-  /* stickers around the box */
-  .fin .foot__icon { position: absolute; }
-  .fin__li { top: calc(var(--cord) + var(--mb-w) * .38 - 24px); left: calc(50% - var(--mb-w) * .6 - 72px); }
-  .fin__cv { top: calc(var(--cord) - 52px); left: calc(50% - var(--mb-w) * .6 - 36px); }
-  .fin__tg { top: calc(var(--cord) + var(--mb-w) * .38 - 72px); left: calc(50% + var(--mb-w) * .4 + 24px); }
-
   @media (max-width: 719px) {
-    .fin { --below: 259px; --cord-min: 112px; }
-    .fin__li { left: calc(50% - var(--mb-w) * .6 - 56px); }
-    .fin__tg { left: calc(50% + var(--mb-w) * .4 + 8px); }
+    /* the word fills the content width, up to 76: --fin-fit = its width in font sizes, UA «Поговорімо», EN "Let’s talk" */
+    .fin {
+      --fin-fit: 5.88; --cord-min: 56px;
+      --s: min(76px, calc((100vw - 2 * var(--gutter)) / var(--fin-fit)));
+      --free: max(200px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 208px);   /* 24 + 8 + 24 + 48 buttons + 32 + 2 line + 24 + 22 phrase + 24 */
+      --mb-w: min(52vw, calc((var(--free) - var(--cord-min)) * 1.065));
+    }
+    :global(:root:lang(en)) .fin { --fin-fit: 4.42; }
     .foot--home { padding-bottom: var(--sp-24); }
-    .foot--home .foot__bar { margin-top: var(--sp-24); }
+    /* only the handwritten phrase, always one line: the logo is in the header, the year bothered (25.12) */
+    .foot--home .foot__bar { display: block; margin-top: var(--sp-32); text-align: center; }
+    .foot--home .foot__logo, .foot--home .foot__bar > :last-child { display: none; }
+    .foot--home .foot__love { padding-top: 0; white-space: nowrap; font-size: min(var(--note-size), calc((100vw - 2 * var(--gutter)) / 21)); }
   }
 </style>

@@ -13,7 +13,7 @@
    ===================================================================== */
 :root {
   /* palette, two levels (24.12): the name here says WHAT the colour is; what it is FOR — in the roles below. One colour = one name */
-  --paper-1: #FBFAF7; --paper-2: #F2F0EB; --paper-3: #E6E2DA; --white: #FFFFFF;
+  --paper-1: #FBFAF7; --paper-2: #F2F0EB; --paper-3: #E6E2DA; --paper-4: #CFCBC2; --white: #FFFFFF;
   --ink-900: #111111; --ink-700: #2B2B2B; --ink-500: #5E5E5E; --ink-300: #A6A6A6;
   --line: #E3E0D9;
   --green: #2E9B63;
@@ -23,7 +23,6 @@
   --peach-dark: #F8B48A;
   --orange: #EE7A33;         /* accent 1 lines: ovals, waves */
   --sky: #D3E0FB;                /* accent 2 — plates */
-  --canvas-dot: #CFCBC2;   /* dots of the "desk": FigJam-like dotted canvas under the sheet */
 
   /* materials (home objects, not palette roles): cords, phone frame, metal ring, wooden clothespins */
   --raw-string: #8C8880;
@@ -65,7 +64,9 @@
    ===================================================================== */
 :root {
   /* text: size / line / weight / tracking (step 1.25) */
-  --display-size: 31px; --display-lh: 36px; --display-w: var(--fw-display); --display-ls: var(--ls-tight);
+  /* phone: display fills the whole content width, logo → burger, up to 76 (25.12). --display-fit = width of the longest line in font sizes: UA «дизайнерка», EN "designer" */
+  --display-fit: 5.98;
+  --display-size: min(76px, calc((100vw - 2 * var(--gutter)) / var(--display-fit))); --display-lh: calc(var(--display-size) * 1.1); --display-w: var(--fw-display); --display-ls: var(--ls-tight);
   --h1-size: 25px;      --h1-lh: 30px;      --h1-w: var(--fw-display);      --h1-ls: var(--ls-tight);
   --h2-size: 25px;      --h2-lh: 30px;      --h2-w: var(--fw-display);      --h2-ls: var(--ls-snug);
   --h3-size: 20px;      --h3-lh: 26px;      --h3-w: var(--fw-strong);       --h3-ls: var(--ls-snug);
@@ -74,10 +75,10 @@
   --body-sm-size: 16px; --body-sm-lh: 24px;
   --caption-size: 13px; --caption-lh: 20px;
   --button-size: 16px;  --button-lh: 20px;
-  --note-size: 18px;    --note-lh: 26px;    /* handwriting: one size on every screen (24.12) */
+  --note-size: 16px;    --note-lh: 22px;    /* handwriting: 16/22 on a phone, 18/26 elsewhere (25.12) */
 
   /* spacing roles */
-  --space-section: var(--sp-120);
+  --space-section: var(--sp-80);
   --space-section-tint: var(--sp-80);
   --space-block: var(--sp-40);       /* section heading → content */
   --space-item: var(--sp-16);        /* between cards */
@@ -98,6 +99,8 @@
   --bg-subtle: var(--paper-2);
   --bg-sunken: var(--paper-3);
   --border: var(--line);
+  --border-canvas: var(--paper-4);   /* a line on the dotted canvas: 2 px like the dots, always lies on a row of them (25.12) */
+  --canvas-dot: var(--paper-4);      /* dots of the "desk": FigJam-like dotted canvas under the sheet */
   --focus-ring: var(--ink-900);
   --action-bg: var(--blue);
   --action-bg-hover: var(--blue-dark);
@@ -117,13 +120,14 @@
   --wood-1: var(--raw-wood-1); --wood-2: var(--raw-wood-2); --wood-3: var(--raw-wood-3); --wood-4: var(--raw-wood-4);
   --badge-card: var(--peach);                /* the badge is an accent-1 object */
   --badge-strap: var(--peach-dark);          /* fabric strap, peach in tone with the badge */
-  --flag-hue: 220deg;                     /* mailbox flag: red in the photo → action blue */
   --canvas-step: 20px;
   --canvas-dots: radial-gradient(circle, var(--canvas-dot) 0.75px, transparent 1.25px);
 
-  /* shadows: only two (24.12) */
-  --shadow-soft: 0 6px 18px rgb(17 17 17 / .14);    /* a thing lies or hangs above the paper */
+  /* shadows of things: only two (24.12) */
+  --shadow-soft: 0 6px 18px rgb(0 0 0 / .132);      /* a thing lies or hangs above the paper. Pure black: with #111 the browser rounds the colour and a faint outline shows (25.12) */
   --shadow-hard: 1px 2.5px 0 rgb(17 17 17 / .24);   /* sticker shadow without outline (menu) */
+  /* relief (25.12): not a shadow of a thing but the canvas itself bulging, letters pushed under it, the dots run over them. text-shadow, only one big word at the end of a page */
+  --shadow-relief: 0 -1px 2px #fff, 0 1px 2px rgb(0 0 0 / .28), 0 4px 7px rgb(0 0 0 / .13);
 
   /* stickers: OUTLINE + HARD SHADOW = CLICKABLE.
      --stk itself is built on the element (.stk), so --stk-line / --stk-w can change on hover. */
@@ -140,9 +144,7 @@
   --ease: cubic-bezier(.22, 1, .36, 1);
   --dur-fast: 200ms; --dur-base: 400ms; --dur-slow: 800ms;
 }
-@media (max-width: 399px) {
-  :root { --top-h: 44px; }
-}
+:root:lang(en) { --display-fit: 4.3; }
 /* Laptop and large (23.12). Three size sets: phone (above) · laptop · large. Laptop = every size one step down the same 1.25 scale.
    --g: 0 px = laptop, 1 px = large. Grows with width 1140 → 1440 and height 780 → 900, the smaller of the two, so nothing jumps. */
 @media (min-width: 720px) {
@@ -158,6 +160,7 @@
     --fact-size: calc(31px + 8 * var(--g));    --fact-lh: calc(32px + 8 * var(--g));
     --body-lg-size: calc(16px + 4 * var(--g)); --body-lg-lh: calc(24px + 4 * var(--g));
 
+    --note-size: 18px; --note-lh: 26px;
     --space-section: var(--sp-160);
     --space-section-tint: calc(96px + 24 * var(--g));
     --space-block: calc(48px + 16 * var(--g));
