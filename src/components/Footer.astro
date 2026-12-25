@@ -149,6 +149,8 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   :global(:root) { --foot-h: 100svh; --foot-over: 24px; }
   @media (min-height: 1160px) { :global(:root) { --foot-h: 1000px; --foot-over: 0px; } }
   @media (max-width: 719px) { :global(:root) { --foot-h: calc(100svh - 72px - var(--gutter)); --foot-over: 0px; } }
+  /* dvh: the browser bar hides while scrolling and the window grows; the footer grows with it, otherwise the sheet stayed 57 px too low (Pixel, 26.12) */
+  @supports (height: 100dvh) { @media (max-width: 719px) { :global(:root) { --foot-h: calc(100dvh - 72px - var(--gutter)); } } }
 
   /* --s: size of the big word (its capital = .7). --free: the height left for the mailbox above the word, the question and the gaps; --hang: cord + box.
      The cord is at most 26 % of the window; on tall screens the question is at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).

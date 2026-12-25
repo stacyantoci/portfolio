@@ -84,7 +84,7 @@ const { lang } = Astro.props;
     :global(:root) { --stop-y: 33px; }
     :global(.is-home .sheet > :is(#cases, #about).sec) { scroll-margin-top: calc(var(--stop-y) - var(--space-section)); }
     :global(.is-home .sheet .sec__head h2) { font-size: min(var(--h2-size), 6.2vw); }   /* they stand between the logo and CV: a little smaller below 403 px, so the longest one does not touch CV */
-    :global(.is-home .sheet > #about.sec) { min-height: calc(100svh - var(--stop-y) + var(--sp-64)); }   /* one screen tall: when its heading is on the line, the edge of the sheet is 64 below the window */
+    :global(.is-home .sheet > #about.sec) { min-height: calc(100svh - var(--stop-y) + var(--sp-64)); min-height: calc(100lvh - var(--stop-y) + var(--sp-64)); }   /* one screen tall: when its heading is on the line, the edge of the sheet is at least 64 below the window. lvh — also with the browser bar hidden */
   }
 
   /* the sticker label: white, action-blue outline 2 px, white rim and hard shadow, slightly tilted, just below the arrow's tail */
