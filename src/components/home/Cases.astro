@@ -172,7 +172,6 @@ const items = await Promise.all(pockets.map(async (p, i) => {
     .pockets { --bh: clamp(220px, 40svh, 300px); --up: calc(var(--bh) * .55); padding-top: var(--up); row-gap: calc(var(--up) + var(--sp-80)); }
     .pocket__phone { --pw: calc(var(--bh) * .85); transform: none; }
     .pocket__front { transform: translateY(55%); }
-    .pocket:nth-child(n + 2) { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: calc(var(--up) + 88px); }   /* the next case stops with its phone 16 under the header (72) */
   }
   @media (prefers-reduced-motion: reduce) { .pocket__phone, .pocket__front { transition: none; } }
 </style>
