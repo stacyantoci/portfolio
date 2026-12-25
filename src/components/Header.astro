@@ -154,7 +154,7 @@ const items: [Section, string][] = [
     :global(html:has(.top.is-open)) { overflow: hidden; }
     .top__menu {
       --from: calc(100% - 25px) 48px;   /* middle of the burger */
-      position: fixed; z-index: -1; inset: 0; width: auto; height: 100vh; height: 100dvh; padding: var(--sp-96) var(--gutter) var(--sp-24);
+      position: fixed; z-index: -1; inset: 0; width: auto; height: 100vh; height: 100dvh; padding: var(--sp-96) var(--gutter);   /* the same above and below: the sections stand in the middle of the window (26.12) */
       flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--sp-8);
       border-radius: 0; background: var(--bg-page); box-shadow: none; overflow: hidden; overscroll-behavior: contain;
       visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path .4s cubic-bezier(.5, 0, .3, 1), visibility 0s .4s;
