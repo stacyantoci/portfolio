@@ -1,15 +1,13 @@
 // @ts-nocheck
 /*
- * Phone: soft settling at the blocks of the home page (25.12). CSS scroll-snap was too hard on a Pixel and its easing cannot be tuned.
+ * Phone: one swipe = one block of the home page (25.12, chosen by Stacy on her Pixel). CSS scroll-snap was too hard and its easing cannot be tuned.
+ * The native fling is stopped at the end of a swipe and the page glides to the next stop, so nothing is skipped.
  * Stops: the top · every section heading on the header line (33) · every next case, its phone 16 under the header (88) · the open footer.
- *   a (default) — scrolling is entirely native; when it has stopped near a block, the page glides to it.
- *   b (?scroll=b, on trial) — one swipe = one block: the native fling is stopped, the page glides to the next stop, so nothing is skipped.
- * One of the two stays after Stacy tries them on her phone.
+ * Where a block does not fit the window (very low screen, enlarged text) scrolling stays entirely native, otherwise a part of it could not be reached.
  */
 export function settle() {
   const phone = matchMedia('(max-width: 719px)'), calm = matchMedia('(prefers-reduced-motion: reduce)'), root = document.documentElement;
-  const mode = new URLSearchParams(location.search).get('scroll') === 'b' ? 'b' : 'a';
-  const LINE = 33, CASE = 88, NEAR = .3;   // NEAR — how close to a stop, in window heights, the page starts to glide to it
+  const LINE = 33, CASE = 88;
   const heads = [...document.querySelectorAll('.sheet .sec__head')], cases = [...document.querySelectorAll('.pocket .pocket__phone')].filter((e) => e.getClientRects().length).slice(1);
   const end = () => root.scrollHeight - innerHeight;
   const stops = () => {
@@ -17,7 +15,8 @@ export function settle() {
     return [0, ...heads.map(at(LINE)), ...cases.map(at(CASE)), end()].sort((a, b) => a - b);
   };
   const nearest = (y) => stops().reduce((a, b) => (Math.abs(b - y) < Math.abs(a - y) ? b : a));
-  const off = () => !phone.matches || document.querySelector('.top.is-open');
+  const fits = () => innerHeight >= 540 && stops().every((s, i, S) => !i || s - S[i - 1] < innerHeight * 1.35);
+  const off = () => !phone.matches || document.querySelector('.top.is-open') || !fits();
 
   let raf = 0, touching = false;
   const halt = () => { cancelAnimationFrame(raf); raf = 0; };
@@ -40,17 +39,16 @@ export function settle() {
   addEventListener('wheel', halt, { passive: true });
 
   let timer = 0;
-  const rest = () => {   // the page has stopped by itself
+  const rest = () => {   // the page has stopped between the blocks: a slow drag, a tap in the middle of a glide
     if (off() || touching || raf) return;
-    const y = scrollY, to = nearest(y), d = Math.abs(to - y);
-    if (d > 2 && d < innerHeight * NEAR) glide(to, 420 + d, inOut);
+    const to = nearest(scrollY); glide(to, Math.min(800, 420 + Math.abs(to - scrollY)), inOut);
   };
   const wait = (ms) => { clearTimeout(timer); timer = setTimeout(rest, ms); };
   addEventListener('scroll', () => { if (!raf) wait(140); }, { passive: true });
 
   const lift = (e) => {
     touching = e.touches.length > 0; if (touching) return; wait(140);
-    if (mode !== 'b' || e.type !== 'touchend' || off()) return;
+    if (e.type !== 'touchend' || off()) return;
     const p = e.changedTouches[0], dy = ty - p.clientY, [t, y] = trail[0], v = (y - p.clientY) / Math.max(1, e.timeStamp - t);   // px per ms, + down the page
     if (Math.abs(p.clientX - tx) > Math.abs(dy) || Math.abs(dy) < 12) return;   // sideways (testimonials, photos) or a tap
     const S = stops(), dir = Math.sign(dy), flick = Math.abs(v) > .25 || Math.abs(dy) > innerHeight * .2;
