@@ -14,6 +14,8 @@ const loadImg = (src) => new Promise((r) => { if (!src) return r(null); const i 
 
 // phone: the card floats, no strap — nothing to pull, a tap flips it (25.12)
 const isPhone = () => innerWidth < 720;
+// wide screens: when the 3D card takes over from the picture, it sways a little on its strap — alive, and can be pulled (27.12). Speed of the push
+const NUDGE = .8;   // tilts it by about 6°, calm again in under 3 s
 
 // Card face 1024 × 728, shown ~402 px wide (× 0.39): 46 px handwriting on the card = 18 on screen.
 async function paintBadge(layer, withKid) {
@@ -169,7 +171,7 @@ export async function initBadge() {
       orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: false, ...place(),
     });
     if (!lanyard) { host.remove(); return; }   // no WebGL: the picture stays
-    setTimeout(() => { host.style.opacity = ''; still.classList.add('off'); }, 400);   // the 3D card has its face on by now
+    setTimeout(() => { host.style.opacity = ''; still.classList.add('off'); if (!isPhone()) setTimeout(() => lanyard.nudge(NUDGE), 200); }, 400);   // the 3D card has its face on by now
     routePointer(layer);
     const refresh = () => lanyard.update(place());
     document.fonts.ready.then(refresh);   // the text height may have changed
