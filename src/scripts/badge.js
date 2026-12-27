@@ -2,8 +2,11 @@
 /*
  * Hero badge (home): the card face is painted on a canvas here, the strap and physics come from lanyard.js (three.js).
  * Ported from the home proba (base/_proba-komponenty.js, 18–22.12). Texts and images come from data-* on #badge.
- * three.js loads separately, after the page is shown (dynamic import → its own file).
+ * three.js loads separately (dynamic import → its own file), at once and in parallel with everything else.
+ * Phone: until it is here, a ready picture of the same badge stands in its place (src/assets/home/bejdzh-*.webp, shot from the live 3D; text or photo of the badge changed → shoot again).
  */
+import { afterHero, heroDone } from './after-hero.js';
+
 const root = document.documentElement;
 const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 const loadImg = (src) => new Promise((r) => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
@@ -12,16 +15,16 @@ const loadImg = (src) => new Promise((r) => { if (!src) return r(null); const i 
 const isPhone = () => innerWidth < 720;
 
 // Card face 1024 × 728, shown ~402 px wide (× 0.39): 46 px handwriting on the card = 18 on screen.
-async function paintBadge(layer) {
+async function paintBadge(layer, withKid) {
   const T = JSON.parse(layer.dataset.text);
   const ink = css('--ink-900'), card = css('--badge-card'), line = ink + '99', muted = css('--text-muted');
   const note = '"Retrievse NC", "Note Fallback", sans-serif', mono = '"Fixel Text", system-ui, sans-serif';
   await Promise.all([
     document.fonts.load('400 40px "Retrievse NC"'), document.fonts.load('400 40px "Note Fallback"', '↓ʼ'),
     document.fonts.load('700 32px "Fixel Text"'), document.fonts.load('400 24px "Fixel Text"'),
-    document.fonts.load('500 32px "Fixel V"', T.fields.map((f) => f[1]).join('')), document.fonts.ready,
+    document.fonts.load('500 32px "Fixel N"', T.fields.map((f) => f[1]).join('')),
   ]).catch(() => {});
-  const [photo, kid] = await Promise.all([loadImg(layer.dataset.photo), loadImg(layer.dataset.kid)]);
+  const [photo, kid] = await Promise.all([loadImg(layer.dataset.photo), withKid ? loadImg(layer.dataset.kid) : null]);
   const hint = isPhone() ? T.tap : T.pull;
   const W = 1024, H = 728;
 
@@ -34,11 +37,11 @@ async function paintBadge(layer) {
   x.strokeStyle = ink; x.lineWidth = 2; x.strokeRect(px - 12, py - 12, pw + 24, ph + 24);
   if (photo) { const s = Math.min(photo.width / pw, photo.height / ph); x.drawImage(photo, (photo.width - pw * s) * .3, (photo.height - ph * s) * .2, pw * s, ph * s, px, py, pw, ph); }
   x.fillStyle = ink; x.font = `bold 62px ${mono}`; x.fillText(T.title, 400, 150);
-  // fields: labels 28 px (≈ 11 on screen), values Fixel V 500 caps; 3 rows × 100 = bottom of the photo
+  // fields: labels 28 px (≈ 11 on screen), values Fixel 500 narrow caps (Fixel N); 3 rows × 100 = bottom of the photo
   let y = 190; x.lineWidth = 2;
   T.fields.forEach(([label, value], i) => {
     x.strokeRect(400, y, 560, 100); x.font = `28px ${mono}`; x.fillText(label, 418, y + 36);
-    x.font = `500 32px "Fixel V", ${mono}`; x.fontStretch = 'condensed';
+    x.font = `500 32px "Fixel N", ${mono}`;
     if (i === T.fields.length - 1) { x.fillStyle = css('--state-success'); x.beginPath(); x.arc(428, y + 70, 9, 0, 7); x.fill(); x.fillStyle = ink; x.fillText(value, 448, y + 80); }
     else x.fillText(value, 418, y + 80);
     y += 100;
@@ -105,6 +108,8 @@ function badgeFrame(layer, spacer, text) {
     card = Math.max(120, Math.min(full, free - top - 32)); gap = Math.min(56, Math.max(32, Math.round(free - top - card)));
   }
   spacer.style.height = top + card + gap + 'px';
+  const still = layer.querySelector('.badge-still');   // the picture stands exactly where the 3D card will hang
+  if (still) { still.style.top = top + card * .0315 - card * .007 + 'px'; still.style.width = card * 1.423 + 'px'; }
   stage.style.top = Math.min(0, screenH - stage.offsetHeight) + 'px';   // still taller than the window (tiny phones): scrolls to its own end before the sheet covers it
   const H = Math.max(screenH - Y0, top + card + gap + textH + 240 - Y0);
   layer.style.height = H + 'px';
@@ -145,18 +150,28 @@ function routePointer(layer) {
 
 export async function initBadge() {
   const layer = document.getElementById('badge'), spacer = document.querySelector('.hero__badge'), text = document.querySelector('.hero__text');
-  if (!layer || !spacer || !text) return;
-  let frame = badgeFrame(layer, spacer, text);
-  const [{ mountLanyard }, face] = await Promise.all([import('./lanyard.js'), paintBadge(layer)]);
-  frame = badgeFrame(layer, spacer, text);   // fonts are in by now: the text height may have changed
-  const host = layer.appendChild(document.createElement('div'));
-  host.className = 'lanyard';
-  const lanyard = mountLanyard(host, {
-    frontImage: face.front, backImage: face.back, cardColor: face.card, strapColor: face.strap,
-    orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: !isPhone(), ...frame,
-  });
-  if (!lanyard) return;   // no WebGL: the hero simply has no badge
-  routePointer(layer);
-  let t;
-  addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => lanyard.update(badgeFrame(layer, spacer, text)), 150); });
+  if (!layer || !spacer || !text) return heroDone();
+  const place = () => badgeFrame(layer, spacer, text);
+  place();   // the room for the badge and its picture are there from the very start
+  document.fonts.ready.then(place);
+  try {
+    const [{ mountLanyard }, face] = await Promise.all([import('./lanyard.js'), paintBadge(layer)]);
+    const still = layer.querySelector('.badge-still'), host = layer.appendChild(document.createElement('div'));
+    host.className = 'lanyard';
+    const swap = still && isPhone();
+    if (swap) host.style.opacity = '0';
+    const lanyard = mountLanyard(host, {
+      frontImage: face.front, backImage: face.back, cardColor: face.card, strapColor: face.strap,
+      orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: !isPhone(), ...place(),
+    });
+    if (!lanyard) { host.remove(); return; }   // no WebGL: a phone keeps the picture, a wide screen has no badge
+    if (swap) setTimeout(() => { host.style.opacity = ''; still.classList.add('off'); }, 400);   // the 3D card has its face on by now
+    routePointer(layer);
+    const refresh = () => lanyard.update(place());
+    document.fonts.ready.then(refresh);   // the text height may have changed
+    let t;
+    addEventListener('resize', () => { clearTimeout(t); t = setTimeout(refresh, 150); });
+    // the photo on the back is seen only after a flip, so it comes last
+    afterHero.then(() => paintBadge(layer, true)).then((full) => lanyard.update({ backImage: full.back }));
+  } finally { heroDone(); }
 }

@@ -19,6 +19,19 @@
   font-weight: 700; font-display: swap;
   ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
 }
+/* Fixel Display 800 cut out of the variable file: 14 KB instead of 121, the same letters and widths. Shows first; the variable one comes later, only for the letters that get thinner (scripts/thin-letters.js) */
+@font-face {
+  font-family: 'Fixel D';
+  src: url('../assets/fonts/FixelDisplay-800.woff2') format('woff2');
+  font-weight: 800; font-display: swap;
+  ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
+}
+/* width 75, weight 500, capitals only: the fields of the badge */
+@font-face {
+  font-family: 'Fixel N';
+  src: url('../assets/fonts/FixelNarrow-500.woff2') format('woff2');
+  font-weight: 500; font-display: swap;
+}
 @font-face {
   font-family: 'Fixel V';
   src: url('../assets/fonts/FixelVariable.woff2') format('woff2');

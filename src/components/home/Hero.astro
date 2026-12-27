@@ -14,6 +14,8 @@ import { badge } from '../../data/home';
 import { under } from '../../data/pen';
 import me from '../../assets/home/me.png';
 import mala from '../../assets/home/mala.jpg';
+import stillUk from '../../assets/home/bejdzh-uk.webp';
+import stillEn from '../../assets/home/bejdzh-en.webp';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -25,7 +27,10 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
 ---
 <div class="stage canvas-dots" id="top">
   <div class="badge-layer" id="badge" aria-hidden="true"
-    data-text={JSON.stringify(badge[lang])} data-photo={photo.src} data-kid={kid.src}></div>
+    data-text={JSON.stringify(badge[lang])} data-photo={photo.src} data-kid={kid.src}>
+    {/* phone: the badge as a picture until the 3D one is loaded; wide screens get an empty pixel */}
+    <picture><source media="(max-width: 719px)" srcset={(lang === 'uk' ? stillUk : stillEn).src} /><img class="badge-still" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="814" height="581" fetchpriority="high" /></picture>
+  </div>
   <section class="wrap hero">
     <div class="hero__badge" aria-hidden="true"></div>
     <div class="hero__text">
@@ -56,7 +61,8 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
 
   thinLetters([...h.querySelectorAll('.hero__line')]);
 
-  document.fonts?.ready.then(() => { fit(); initBadge(); });
+  initBadge();
+  document.fonts?.ready.then(fit);
 </script>
 
 <style>
@@ -64,6 +70,9 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
   .stage { position: sticky; top: 0; z-index: 1; min-height: 100vh; min-height: 100svh; padding-bottom: var(--sp-120); }
   .badge-layer { position: absolute; z-index: 6; top: 0; left: 0; width: 100%; pointer-events: none; }
   .badge-layer :global(.lanyard) { position: absolute; inset: 0; overflow: hidden; }
+  .badge-still { position: absolute; left: 50%; translate: -50% 0; max-width: none; height: auto; transition: opacity .2s; }
+  .badge-still.off { opacity: 0; }
+  @media (min-width: 720px) { .badge-still { display: none; } }
   .badge-layer :global(.lanyard-canvas) { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 
   .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: unsafe center; padding-top: var(--sp-80); text-align: center; }

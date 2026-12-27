@@ -32,7 +32,7 @@
 
   /* fonts and weights (18.12, headings and handwriting 21.12) */
   --font-sans: 'Fixel Text', system-ui, -apple-system, 'Segoe UI', sans-serif;   /* text, h3, everything clickable */
-  --font-display: 'Fixel V', system-ui, sans-serif;                           /* display, h1, h2. Not Fixel Text as a spare: there ss01… mean other letters */
+  --font-display: 'Fixel D', 'Fixel V', system-ui, sans-serif;                           /* display, h1, h2. Not Fixel Text as a spare: there ss01… mean other letters */
   --font-note: 'Retrievse NC', 'Note Fallback', 'Fixel Text', sans-serif;          /* handwriting: only what is not clickable */
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --fw-regular: 400;

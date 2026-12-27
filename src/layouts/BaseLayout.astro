@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import fixelV from '../assets/fonts/FixelVariable.woff2?url';
+import fixelD from '../assets/fonts/FixelDisplay-800.woff2?url';
 import fixelText from '../assets/fonts/FixelText-Regular.woff2?url';
 import retrievse from '../assets/fonts/RetrievseNC.woff2?url';
 import Header from '../components/Header.astro';
@@ -44,7 +44,8 @@ const site = Astro.site ?? new URL('https://stacyantoci.github.io');
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {/* fonts of the first screen start loading at once, so no other font shows in their place */}
-    {[fixelV, fixelText, ...(home ? [retrievse] : [])].map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
+    {[fixelD, fixelText].map((f) => <link rel="preload" as="font" type="font/woff2" href={f} crossorigin />)}
+    {home && <link rel="preload" as="font" type="font/woff2" href={retrievse} media="(min-width: 720px)" crossorigin />}
     <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     {Object.keys(languages).map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(switchLangUrl(Astro.url.pathname, l as Lang), site)} />
