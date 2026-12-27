@@ -3,7 +3,8 @@
  * Hero badge (home): the card face is painted on a canvas here, the strap and physics come from lanyard.js (three.js).
  * Ported from the home proba (base/_proba-komponenty.js, 18–22.12). Texts and images come from data-* on #badge.
  * three.js loads separately (dynamic import → its own file), at once and in parallel with everything else.
- * Phone: until it is here, a ready picture of the same badge stands in its place (src/assets/home/bejdzh-*.webp, shot from the live 3D; text or photo of the badge changed → shoot again).
+ * Until it is here, a ready picture of the same badge stands in its place (src/assets/home/bejdzh-*.webp, shot from the live 3D; text or photo of the badge changed → shoot again).
+ * Phone — the card alone; wide screens — with a long strap, cut off behind the menu.
  */
 import { afterHero, heroDone } from './after-hero.js';
 
@@ -109,7 +110,11 @@ function badgeFrame(layer, spacer, text) {
   }
   spacer.style.height = top + card + gap + 'px';
   const still = layer.querySelector('.badge-still');   // the picture stands exactly where the 3D card will hang
-  if (still) { still.style.top = top + card * .0315 - card * .007 + 'px'; still.style.width = card * 1.423 + 'px'; }
+  if (still) {   // both pictures were shot at a card 286 high, 2 px of the file = 1 px, and touch its bottom edge with a margin of 2 px
+    const k = card / 286, [w, h] = wide ? [816, 1061] : [814, 581], y = top + card * 1.0332 + 2 * k - h / 2 * k;
+    still.style.top = y + 'px'; still.style.width = w / 2 * k + 'px';
+    still.style.clipPath = wide ? `inset(${Math.max(0, m.top + m.height / 2 - y)}px 0 0)` : '';
+  }
   stage.style.top = Math.min(0, screenH - stage.offsetHeight) + 'px';   // still taller than the window (tiny phones): scrolls to its own end before the sheet covers it
   const H = Math.max(screenH - Y0, top + card + gap + textH + 240 - Y0);
   layer.style.height = H + 'px';
@@ -158,14 +163,13 @@ export async function initBadge() {
     const [{ mountLanyard }, face] = await Promise.all([import('./lanyard.js'), paintBadge(layer)]);
     const still = layer.querySelector('.badge-still'), host = layer.appendChild(document.createElement('div'));
     host.className = 'lanyard';
-    const swap = still && isPhone();
-    if (swap) host.style.opacity = '0';
+    host.style.opacity = '0';
     const lanyard = mountLanyard(host, {
       frontImage: face.front, backImage: face.back, cardColor: face.card, strapColor: face.strap,
-      orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: !isPhone(), ...place(),
+      orientation: 'landscape', finish: 'matte', metal: 'silver', breeze: 0.3, cornerRadius: 0.35, intro: false, ...place(),
     });
-    if (!lanyard) { host.remove(); return; }   // no WebGL: a phone keeps the picture, a wide screen has no badge
-    if (swap) setTimeout(() => { host.style.opacity = ''; still.classList.add('off'); }, 400);   // the 3D card has its face on by now
+    if (!lanyard) { host.remove(); return; }   // no WebGL: the picture stays
+    setTimeout(() => { host.style.opacity = ''; still.classList.add('off'); }, 400);   // the 3D card has its face on by now
     routePointer(layer);
     const refresh = () => lanyard.update(place());
     document.fonts.ready.then(refresh);   // the text height may have changed
