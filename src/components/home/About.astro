@@ -32,9 +32,10 @@ const again = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 
 
 <script>
 // @ts-nocheck — plain JS from the proba (base/_proba-pro-mene.html)
+import { wakeImages } from '../../scripts/after-hero.js';
 const root = document.getElementById('about')!, L = JSON.parse(root.dataset.l!), D = JSON.parse(root.dataset.photos!);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const card = (d, c = '', st = '') => `<figure class="p ${c}" style="${st}"><div class="p__i t-caption" style="--g:${d.g}">${d.img ? `<img decoding="sync" src="${d.img}" alt="${d.alt}">` : `<span>${d.ph}</span>`}</div><figcaption>${d.s}</figcaption></figure>`;
+const card = (d, c = '', st = '') => `<figure class="p ${c}" style="${st}"><div class="p__i t-caption" style="--g:${d.g}">${d.img ? `<img decoding="sync" data-src="${d.img}" alt="${d.alt}">` : `<span>${d.ph}</span>`}</div><figcaption>${d.s}</figcaption></figure>`;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 720px) and (hover: hover)');
 
 const pos = (d, [cx, y, w, r], c) => `<div class="pos" style="--cx:${cx};--y:${y}px;--w:${w};--r:${r}deg">${card(d, c)}</div>`;
@@ -59,7 +60,7 @@ const once = (el, f, th) => new IntersectionObserver((es, io) => es.forEach(e =>
 const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); };
 { const cs = $('.cs'), cam = $('.pr', cs), P = [[596, 158, 240, -3], [612, 165, 240, 5], [585, 154, 240, -4], [578, 164, 240, 4], [606, 151, 240, -6], [584, 140, 240, -2]], who = [5, 4, 3, 2, 1, 0]; let run = 0;
   cam.insertAdjacentHTML('afterend', P.map((q, i) => pos(D[who[i]], q, 'sm')).join('')); const sheet = cs.closest('.sheet'), above = document.getElementById('quotes');
-  const area = sheet && (y0 => { const S = sheet.getBoundingClientRect(), t = Math.max(above.getBoundingClientRect().top, Math.min(0, y0)); return { left: S.left, top: t, width: S.width, height: S.bottom - t }; }); draggable(cs, area); const it = $$('.pos', cs);
+  const area = sheet && (y0 => { const S = sheet.getBoundingClientRect(), t = Math.max(above.getBoundingClientRect().top, Math.min(0, y0)); return { left: S.left, top: t, width: S.width, height: S.bottom - t }; }); draggable(cs, area); const it = $$('.pos', cs); wakeImages($$('img', cs));   // the same files as on the phone, so nothing is loaded twice
   /* only what is seen develops: at least 60 % of the photo is open (a 6 × 6 grid of points) */
   const check = () => { const R = it.map(p => p.getBoundingClientRect());
     it.forEach((p, i) => { const c = p.firstElementChild; if (p.busy || !c.classList.contains('raw') || p.classList.contains('off')) return; const a = R[i]; let free = 0;
@@ -94,12 +95,12 @@ const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classLi
   if (cs.offsetWidth) prep();
   cam.onclick = print; once(cs, () => cs.offsetWidth && !calm && (held || !run) && print(), .45)   /* the button was already pressed — do not start again */; }
 /* phone (25.12): photos drop in a pile by themselves, Dumbledore last; then you leaf through them (the top one goes under). The idea of leafing — Draggable Photo Stack (laziekiki, 21st.dev) and Stack (React Bits), own code */
-{ const cp = $('.cp'), cam = $('.pr', cp), st = $('.st', cp); st.innerHTML = D.map(d => card(d)).join('');
+{ const cp = $('.cp'), cam = $('.pr', cp), st = $('.st', cp); st.innerHTML = D.map(d => card(d)).join(''); const awake = wakeImages($$('img', st));
   const ps = $$('.p', st), n = ps.length, OUT = 700, HOLD = 1400, AWAY = 260, BACK = 340;   // ms: out of the slot; how long a photo stays (to read the caption); aside; under the pile
   const PILE = [[0, 52, -2], [3, 60, 5], [-5, 50, -4], [4, 56, 4], [-3, 50, -5], [2, 54, 3]];
   const tr = p => { const a = PILE[ps.indexOf(p)]; return `translate(${a[0]}px, ${a[1]}px) rotate(${a[2]}deg)`; };
   let pile = [], me = 0, printing = false, held = null, live = null, skip = null, wake = null, vis = false, inited = false, l = null, dx = 0, flicks = 0, busy = false, move = null;   // pile — from the bottom up
-  const ready = Promise.allSettled($$('img', st).map(i => i.decode()));   // print only when every photo is decoded, otherwise it blinks
+  const ready = awake.then(() => Promise.allSettled($$('img', st).map(i => i.decode())));   // print only when every photo is decoded, otherwise it blinks
   const show = () => ps.forEach(p => { const k = pile.indexOf(p); p.classList.toggle('in', k >= 0); if (k >= 0) p.style.zIndex = k + 1; p.setAttribute('aria-hidden', p !== pile.at(-1)); });
   const sleep = ms => new Promise(r => { skip = r; setTimeout(r, ms); });
   const onScreen = () => vis ? null : new Promise(r => { wake = r; });
@@ -165,6 +166,7 @@ const cls = (el, c) => { el.classList.remove(c); void el.offsetWidth; el.classLi
 /* polaroid */
 .p { --pw: 300px; --ph: 78px; width: var(--pw); margin: 0; padding: 14px 14px 0; background: #fff; border-radius: 3px; box-shadow: var(--shadow-soft); user-select: none; -webkit-user-select: none; }
 .p__i { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--g); display: grid; place-items: center; text-align: center; color: var(--text-strong); }
+.p__i img:not([src]) { visibility: hidden; }   /* still in the queue: no alt text on the photo */
 .p__i img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; pointer-events: none; }
 .p figcaption { display: grid; place-items: center; height: var(--ph); text-align: center; font: 400 var(--note-size)/var(--note-lh) var(--font-note); color: var(--text-strong); text-wrap: balance; }
 .sm { --ph: 78px; padding: 10px 10px 0; }

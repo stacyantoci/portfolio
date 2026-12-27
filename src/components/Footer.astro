@@ -9,7 +9,7 @@
  * the dots run over them; then the ways to write: Telegram, email, LinkedIn. CV is always in the header.
  * Mailbox: 4 frames, opens under the mouse; on a phone by itself, once the footer is uncovered.
  */
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { type Lang, useTranslations, contacts } from '../i18n/ui';
 import { url } from '../i18n/utils';
 import box0 from '../assets/home/skrynka/0-zakryta.webp';
@@ -21,6 +21,8 @@ import flag from '../assets/home/skrynka/ruchka.webp';
 interface Props { lang: Lang; home?: boolean }
 const { lang, home = false } = Astro.props;
 const t = useTranslations(lang);
+// the mailbox waits in the queue after the first screen (scripts/after-hero.js); the last one is the flag, a layer above the ring
+const frames = home ? await Promise.all([box0, box1, box2, box3, flag].map((src) => getImage({ src, widths: [300, 600, 900, 1200], quality: 86, format: 'webp' }))) : [];
 const year = new Date().getFullYear();
 const linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>';
 const mailIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
@@ -33,8 +35,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
       <div class="fin__hang"><div class="mb"><div class="mb__swing">
         <span class="mb__cord" aria-hidden="true"></span>
         <a class="mb__box" href={`mailto:${contacts.email}`} aria-label={`${t('contact.email')} ${contacts.email}`}>
-          {[box0, box1, box2, box3].map((f) => <Image class="mb__f" src={f} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={86} decoding="sync" loading="eager" />)}
-          <Image class="mb__flag" src={flag} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={88} decoding="sync" loading="eager" />
+          {frames.map((f, i) => <img class={i < 4 ? 'mb__f' : 'mb__flag'} data-src={f.src} data-srcset={f.srcSet.attribute} sizes="(max-width: 719px) 52vw, 400px" width="1200" height="924" alt="" decoding="sync" />)}
           <span class="mb__knot" aria-hidden="true"></span>
         </a>
       </div></div></div>
@@ -70,6 +71,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
 
   <script>
     import { thinLetters } from '../scripts/thin-letters.js';
+    import { wakeImages } from '../scripts/after-hero.js';
     thinLetters([...document.querySelectorAll<HTMLElement>('.fin__a')]);
 
     // the empty space at the end of the page is as tall as the footer, so the sheet travels far enough to uncover it whole
@@ -90,7 +92,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
         requestAnimationFrame(() => requestAnimationFrame(() => frames.forEach((f, n) => f.classList.toggle('on', n === now))));
       };
       const tick = () => { timer = 0; if (now === to) return; show(calm.matches ? to : now + Math.sign(to - now)); if (now !== to) timer = window.setTimeout(tick, STEP); };
-      const ready = Promise.all([...frames, flag].map((f) => f.decode().catch(() => {})));
+      const ready = wakeImages([...frames, flag]).then(() => Promise.all([...frames, flag].map((f) => f.decode().catch(() => {}))));
       const go = (i: number) => { to = i; ready.then(() => { if (!timer) tick(); }); };
       const last = frames.length - 1;
       ['pointerenter', 'pointerleave', 'focus', 'blur'].forEach((e) => mb.addEventListener(e, () => requestAnimationFrame(() => { if (!phone.matches) go(mb.matches(':hover, :focus-visible') ? last : 0); })));
@@ -149,6 +151,8 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   :global(:root) { --foot-h: 100svh; --foot-over: 24px; }
   @media (min-height: 1160px) { :global(:root) { --foot-h: 1000px; --foot-over: 0px; } }
   @media (max-width: 719px) { :global(:root) { --foot-h: calc(100svh - 72px - var(--gutter)); --foot-over: 0px; } }
+  /* dvh: the browser bar hides while scrolling and the window grows; the footer grows with it, otherwise the sheet stayed 57 px too low (Pixel, 26.12) */
+  @supports (height: 100dvh) { @media (max-width: 719px) { :global(:root) { --foot-h: calc(100dvh - 72px - var(--gutter)); } } }
 
   /* --s: size of the big word (its capital = .7). --free: the height left for the mailbox above the word, the question and the gaps; --hang: cord + box.
      The cord is at most 26 % of the window; on tall screens the question is at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).

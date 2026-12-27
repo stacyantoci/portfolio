@@ -1235,6 +1235,10 @@ export function mountLanyard(container, props) {
     resize();
 
   return {
+
+    // a light push sideways, as if somebody brushed against the badge (27.12)
+
+    nudge(speed) { if (!reducedMotion && !sim.grab) { sim.body.velocity.x += speed; start(); } },
     update(next) {
       raw = { ...raw, ...next };
       settingsRef.current = normalize(raw);

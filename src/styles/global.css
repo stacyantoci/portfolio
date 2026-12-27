@@ -24,6 +24,7 @@ body {
 }
 .t-display { font-weight: var(--display-w); font-size: var(--display-size); line-height: var(--display-lh); letter-spacing: var(--display-ls); }
 /* letters that get thinner under the mouse (scripts/thin-letters.js) */
+@media (hover: hover) and (pointer: fine) { .t-display { font-kerning: none; } }   /* split into letters it has no kerning anyway: this way nothing shifts when the effect turns on */
 .t-display .w { display: inline-block; white-space: nowrap; }
 .t-display .w span { display: inline-block; transition: font-weight .25s; }
 h1, .t-h1  { font-weight: var(--h1-w); font-size: var(--h1-size); line-height: var(--h1-lh); letter-spacing: var(--h1-ls); }

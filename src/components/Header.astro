@@ -57,10 +57,10 @@ const items: [Section, string][] = [
     let raf = 0;
     // The pill itself on whole pixels too (words have fractional widths, and it is centred), so the gap around the outline is exactly 4 on every side.
     const snap = () => {
-      links.forEach((a) => { a.style.width = ''; }); menu.style.translate = '';
+      links.forEach((a) => { a.style.minWidth = ''; }); menu.style.translate = '';
       if (matchMedia('(max-width: 719px)').matches) return;
       const ws = links.map((a) => Math.ceil(a.getBoundingClientRect().width));
-      links.forEach((a, i) => { a.style.width = `${ws[i]}px`; });
+      links.forEach((a, i) => { a.style.minWidth = `${ws[i]}px`; });   // min: a font that comes later may be wider, then the words must not overlap
       const left = menu.getBoundingClientRect().left;
       menu.style.translate = `${Math.round(left) - left}px`;
     };
@@ -90,6 +90,7 @@ const items: [Section, string][] = [
     else { addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(check); }, { passive: true }); check(); }
     addEventListener('resize', () => { snap(); place(); });
     document.fonts?.ready.then(() => { snap(); place(); });
+    document.fonts?.addEventListener('loadingdone', () => { snap(); place(); });
 
     // Burger (phone): opens / closes the menu; closes after a tap on a section, a tap outside and Esc.
     const btn = top.querySelector<HTMLButtonElement>('.top__burger')!;
@@ -154,7 +155,7 @@ const items: [Section, string][] = [
     :global(html:has(.top.is-open)) { overflow: hidden; }
     .top__menu {
       --from: calc(100% - 25px) 48px;   /* middle of the burger */
-      position: fixed; z-index: -1; inset: 0; width: auto; height: 100vh; height: 100dvh; padding: var(--sp-96) var(--gutter) var(--sp-24);
+      position: fixed; z-index: -1; inset: 0; width: auto; height: 100vh; height: 100dvh; padding: var(--sp-96) var(--gutter);   /* the same above and below: the sections stand in the middle of the window (26.12) */
       flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--sp-8);
       border-radius: 0; background: var(--bg-page); box-shadow: none; overflow: hidden; overscroll-behavior: contain;
       visibility: hidden; clip-path: circle(0 at var(--from)); transition: clip-path .4s cubic-bezier(.5, 0, .3, 1), visibility 0s .4s;

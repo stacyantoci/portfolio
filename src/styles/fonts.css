@@ -1,5 +1,6 @@
 /*
  * Fonts (kit, 21.12). Files and licenses: src/assets/fonts/.
+ * All files are cut to the letters the site uses (27.12): 1.56 MB → 0.23 MB, so on a weak connection the right letters come in time. Full files and the script: base/_lib/safari in Stacy's folder.
  * Fixel (MacPaw, Ukraine) — OFL. Text 400 / 700 for text, h3, everything clickable;
  * the variable file gives Display ExtraBold (800, width 100) for display, h1, h2.
  * Retrievse NC (Jayvee D. Enaguas, dafont "100% Free") — handwriting, one weight, only for what is not clickable.
@@ -18,16 +19,30 @@
   font-weight: 700; font-display: swap;
   ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
 }
+/* block for the title and the handwriting: they come in the first second, and no other font flashes before them (27.12).
+   Fixel Display 800 cut out of the variable file: 14 KB instead of 121, the same letters and widths. Shows first; the variable one comes later, only for the letters that get thinner (scripts/thin-letters.js) */
+@font-face {
+  font-family: 'Fixel D';
+  src: url('../assets/fonts/FixelDisplay-800.woff2') format('woff2');
+  font-weight: 800; font-display: block;
+  ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
+}
+/* width 75, weight 500, capitals only: the fields of the badge */
+@font-face {
+  font-family: 'Fixel N';
+  src: url('../assets/fonts/FixelNarrow-500.woff2') format('woff2');
+  font-weight: 500; font-display: swap;
+}
 @font-face {
   font-family: 'Fixel V';
-  src: url('../assets/fonts/FixelVariable.ttf') format('truetype');
+  src: url('../assets/fonts/FixelVariable.woff2') format('woff2');
   font-weight: 100 900; font-stretch: 75% 100%; font-display: swap;
   ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Retrievse NC';
-  src: url('../assets/fonts/RetrievseNC.ttf') format('truetype');
-  font-weight: 400; font-display: swap;
+  src: url('../assets/fonts/RetrievseNC.woff2') format('woff2');
+  font-weight: 400; font-display: block;
 }
 @font-face {
   font-family: 'Note Fallback';
