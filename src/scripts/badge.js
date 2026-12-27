@@ -15,7 +15,7 @@ const isPhone = () => innerWidth < 720;
 async function paintBadge(layer) {
   const T = JSON.parse(layer.dataset.text);
   const ink = css('--ink-900'), card = css('--badge-card'), line = ink + '99', muted = css('--text-muted');
-  const note = '"Retrievse NC", "Note Fallback", cursive', mono = '"Fixel Text", system-ui, sans-serif';
+  const note = '"Retrievse NC", "Note Fallback", sans-serif', mono = '"Fixel Text", system-ui, sans-serif';
   await Promise.all([
     document.fonts.load('400 40px "Retrievse NC"'), document.fonts.load('400 40px "Note Fallback"', '↓ʼ'),
     document.fonts.load('700 32px "Fixel Text"'), document.fonts.load('400 24px "Fixel Text"'),

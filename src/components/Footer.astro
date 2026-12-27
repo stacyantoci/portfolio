@@ -33,8 +33,8 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
       <div class="fin__hang"><div class="mb"><div class="mb__swing">
         <span class="mb__cord" aria-hidden="true"></span>
         <a class="mb__box" href={`mailto:${contacts.email}`} aria-label={`${t('contact.email')} ${contacts.email}`}>
-          {[box0, box1, box2, box3].map((f) => <Image class="mb__f" src={f} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={86} decoding="sync" loading="eager" />)}
-          <Image class="mb__flag" src={flag} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={88} decoding="sync" loading="eager" />
+          {[box0, box1, box2, box3].map((f) => <Image class="mb__f" src={f} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={86} decoding="sync" loading="eager" fetchpriority="low" />)}
+          <Image class="mb__flag" src={flag} alt="" widths={[300, 600, 900, 1200]} sizes="(max-width: 719px) 52vw, 400px" quality={88} decoding="sync" loading="eager" fetchpriority="low" />
           <span class="mb__knot" aria-hidden="true"></span>
         </a>
       </div></div></div>

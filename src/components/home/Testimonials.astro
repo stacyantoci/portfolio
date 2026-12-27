@@ -23,7 +23,6 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
   <div class="wrap">
     <div class="sec__head"><h2 class="t-h2">{t('testimonials.title')}</h2></div>
     <div class="sec__body garland" id="garland">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="4" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" /></filter></svg>
       <div class="garland__track">
         <svg class="garland__rope" aria-hidden="true"><path class="rope" /><g class="bows" /></svg>
         <i class="g-q g-q1" aria-hidden="true" set:html={quote} /><i class="g-q g-q3" aria-hidden="true" set:html={quote} />
@@ -101,12 +100,11 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
       rope = { path: svg.querySelector('.rope')!, at: FR.map((v) => Math.round((N - 1) * v)), pts, N, seg: (bx - ax) / (N - 1) * 1.035, mouse: null };
       // The strip is exactly as tall as the garland at rest (rope settled, lowest corner of the lowest card),
       // so the gap below it is the same in both languages, whatever the length of the quotes.
-      const start = pts.map((p) => ({ ...p }));
       for (let i = 0; i < 600; i++) tick(rope);
       hang(rope);
-      const low = Math.max(...cards.map((c) => c.querySelector('.g-sheet')!.getBoundingClientRect().bottom));
+      const low = Math.max(...cards.map((c) => c.getBoundingClientRect().bottom));
       track.style.height = Math.round(low - track.getBoundingClientRect().top) + 'px';
-      if (!reduce) rope.pts = start;   // on screen it still falls into place
+      pts.forEach((p) => { p.px = p.x; p.py = p.y; });   // already settled when it is first seen
     };
 
     // the mouse catches the rope softly
@@ -140,10 +138,10 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
         c.style.transform = `translate(${p.x}px,${p.y + 16}px) rotate(${tilt + swing}deg)`;
       });
     };
-    const step = () => {
-      if (rope) { tick(rope); hang(rope); }
-      requestAnimationFrame(step);
-    };
+    // the rope lives only while it is on screen: weak phones have better things to do
+    let raf = 0, seen = false;
+    const step = () => { raf = 0; if (!seen || !rope) return; tick(rope); hang(rope); raf = requestAnimationFrame(step); };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
 
     // quote marks on the background stand still: placed once, when the rope has calmed down (≈ 2 s after building)
     const Q1 = track.querySelector<HTMLElement>('.g-q1')!, Q3 = track.querySelector<HTMLElement>('.g-q3')!;
@@ -155,14 +153,14 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
       Q3.style.transform = `translate(${Math.round(c.right - T.left + 60 - Q3.offsetWidth)}px,${Math.round(c.bottom - T.top + 58 - Q3.offsetHeight)}px)`;   // and the bottom right of the third
       Q1.classList.add('on'); Q3.classList.add('on');
     };
-    const rebuild = () => { build(); [Q1, Q3].forEach((q) => q.classList.remove('on')); clearTimeout(qt); qt = window.setTimeout(placeQuotes, reduce ? 50 : 2000); };
+    const rebuild = () => { build(); if (rope) { hang(rope); wake(); } [Q1, Q3].forEach((q) => q.classList.remove('on')); clearTimeout(qt); qt = window.setTimeout(placeQuotes, reduce ? 50 : 2000); };
+    new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }, { rootMargin: '200px' }).observe(box);
     new IntersectionObserver((es) => { if (es[0].isIntersecting) { clearTimeout(qt); qt = window.setTimeout(placeQuotes, 300); } }).observe(box);
     rebuild();
     // only when the width changes: on phones the address bar hiding also fires "resize", and the rope would start over mid-scroll
     let rt = 0, lastW = innerWidth;
     addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = window.setTimeout(rebuild, 150); });
     document.fonts?.ready.then(rebuild);
-    requestAnimationFrame(step);
   }
 </script>
 
@@ -202,11 +200,12 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
   .g-who :global(.m-under) { display: block; left: -3%; top: calc(100% - 2px); width: 106%; height: .5em; }   /* the same stroke as in the formula, but still */
   .g-who small { display: block; margin-top: var(--sp-4); color: var(--text-muted); }
 
-  /* torn paper: white with fine grain, torn edges (SVG filter #torn: noise + 9 px displacement), the shadow follows the edge */
+  /* torn paper: a picture (27.12) — white with fine grain, torn edges, 8 px of empty margin around. It used to be drawn live by SVG filters: Safari cut its shadow into a rectangle and jerked while scrolling.
+     The shadow is the usual soft one and follows the torn edge */
   .g-sheet {
-    position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px, var(--white);
-    filter: url(#torn) drop-shadow(var(--shadow-soft));
+    position: absolute; inset: -8px; z-index: -1; pointer-events: none;
+    background: url('../../assets/home/papir.webp') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(var(--shadow-soft));
   }
 
   /* clothespin: wood with a sheen 16 × 38, a spring, a heart — accent-1 pastel with the accent line outline */
