@@ -12,6 +12,7 @@ import { type Lang, useTranslations } from '../../i18n/ui';
 import { tie } from '../../i18n/tie';
 import { badge } from '../../data/home';
 import { under } from '../../data/pen';
+import placeHero from '../../scripts/place-hero.js?raw';
 import me from '../../assets/home/me.png';
 import mala from '../../assets/home/mala.jpg';
 import phoneUk from '../../assets/home/bejdzh-uk-telefon.webp';
@@ -44,19 +45,13 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
   <a class="scroll-cue" href="#cases" aria-label={t('hero.scrollLabel')}><span class="scroll-cue__word">{t('hero.scroll')}</span><span class="scroll-cue__line"></span></a>
 </div>
 
+<script is:inline set:html={placeHero}></script>
+
 <script>
   import { initBadge } from '../../scripts/badge.js';
   import { thinLetters } from '../../scripts/thin-letters.js';
 
   const h = document.getElementById('hero')!;
-  const lead = document.querySelector<HTMLElement>('.hero__lead')!;
-
-  // the lead is as wide as the title (not narrower than 680: a 2-line title would make a 4-line lead)
-  const fit = () => {
-    if (innerWidth < 720) { lead.style.maxWidth = ''; return; }   // phone: the width is in CSS
-    lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(h.getBoundingClientRect().width)) + 'px';
-  };
-  addEventListener('resize', fit); fit();
 
   // the formula draws its wave 1 s after opening (the hero stands still, so it never "arrives" on screen)
   setTimeout(() => document.querySelectorAll('.formula .mark').forEach((m) => m.classList.add('drawn')), 1000);
@@ -64,7 +59,6 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
   thinLetters([...h.querySelectorAll('.hero__line')]);
 
   initBadge();
-  document.fonts?.ready.then(fit);
 </script>
 
 <style>
@@ -74,7 +68,7 @@ const [leadShort, ...leadMore] = t('hero.lead1').split(':');
   .badge-layer :global(.lanyard) { position: absolute; inset: 0; overflow: hidden; }
   .badge-still { position: absolute; left: 50%; translate: -50% 0; max-width: none; height: auto; transition: opacity .2s; }
   .badge-still.off { opacity: 0; }
-  .badge-still:not([style]) { visibility: hidden; }   /* until badge.js gives it its place and size */
+  .badge-still:not([style]) { visibility: hidden; }   /* until place-hero.js gives it its place and size */
   .badge-layer :global(.lanyard-canvas) { display: block; width: 100%; height: 100%; max-width: none; pointer-events: none; }
 
   .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: unsafe center; padding-top: var(--sp-80); text-align: center; }

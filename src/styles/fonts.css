@@ -19,11 +19,12 @@
   font-weight: 700; font-display: swap;
   ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
 }
-/* Fixel Display 800 cut out of the variable file: 14 KB instead of 121, the same letters and widths. Shows first; the variable one comes later, only for the letters that get thinner (scripts/thin-letters.js) */
+/* block for the title and the handwriting: they come in the first second, and no other font flashes before them (27.12).
+   Fixel Display 800 cut out of the variable file: 14 KB instead of 121, the same letters and widths. Shows first; the variable one comes later, only for the letters that get thinner (scripts/thin-letters.js) */
 @font-face {
   font-family: 'Fixel D';
   src: url('../assets/fonts/FixelDisplay-800.woff2') format('woff2');
-  font-weight: 800; font-display: swap;
+  font-weight: 800; font-display: block;
   ascent-override: 85.16%; descent-override: 14.84%; line-gap-override: 0%;
 }
 /* width 75, weight 500, capitals only: the fields of the badge */
@@ -41,7 +42,7 @@
 @font-face {
   font-family: 'Retrievse NC';
   src: url('../assets/fonts/RetrievseNC.woff2') format('woff2');
-  font-weight: 400; font-display: swap;
+  font-weight: 400; font-display: block;
 }
 @font-face {
   font-family: 'Note Fallback';
