@@ -5,7 +5,18 @@ import { afterHero } from './after-hero.js';
 
 const BASE = 800, TO = 100;
 // the phrase stands in the light static font; the variable one replaces it unnoticed (same letters, same widths) and makes the effect possible
-const variable = (lines) => afterHero.then(() => document.fonts.load('800 40px "Fixel V"')).then((f) => { if (!f.length) throw 0; lines.forEach((l) => { l.style.fontFamily = '"Fixel V", "Fixel D", sans-serif'; }); });
+const variable = (lines) => afterHero.then(loadVariable).then(() => { lines.forEach((l) => { l.style.fontFamily = '"Fixel V", "Fixel D", sans-serif'; }); });
+// Safari does not ask again for a font lost on the way (27.12), so we do: two more tries, 1 s and 3 s later. One loading for all the phrases.
+let loading;
+const loadVariable = () => (loading ??= document.fonts.load('800 40px "Fixel V"').then((f) => { if (!f.length) throw 0; }).catch(() => again(1000).catch(() => again(3000))));
+const again = async (ms) => {
+  await new Promise((r) => setTimeout(r, ms));
+  const rule = [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+    .find((r) => r instanceof CSSFontFaceRule && /Fixel V/.test(r.style.getPropertyValue('font-family')));
+  const url = new URL(rule.style.getPropertyValue('src').match(/url\(["']?([^"')]+)/)[1], rule.parentStyleSheet.href || location.href);
+  const face = new FontFace('Fixel V', `url("${url}")`, { weight: '100 900', stretch: '75% 100%', ascentOverride: '85.16%', descentOverride: '14.84%', lineGapOverride: '0%' });
+  document.fonts.add(await face.load());
+};
 const split = (l) => { l.innerHTML = l.textContent.split(' ').map((w) => `<span class="w">${[...w].map((c) => `<span>${c}</span>`).join('')}</span>`).join(' '); };
 const lettersOf = (lines) => lines.flatMap((l) => [...l.querySelectorAll('.w span')]);
 const far = (s, x, y) => { const r = s.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)); };
