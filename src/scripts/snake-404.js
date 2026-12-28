@@ -1,0 +1,156 @@
+/**
+ * 404: the snake (28.12, proba base/_proba-404.html). It eats the dots of the canvas, never the ones on the digits.
+ * A mix of Snake 1997 and Snake II: edges are open, biting itself ends the game, +1 cell for every 8 dots,
+ * a spark for a few seconds takes a whole circle of dots. Layers from below: snake → 404 (relief) → dots → texts.
+ * Control: swipe or tap · arrows, WASD, click. Light: one step 7 times a second, dots are drawn once and only wiped.
+ */
+const $ = (s) => document.querySelector(s);
+const hint = $('.nf__hint'), again = $('.nf__again'), words = JSON.parse($('.nf__lang').dataset.words);
+
+const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, SPARK_EVERY = 9, SPARK_LIFE = 7, SPARK_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
+const spark = $('.nf__spark'), cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const speed = 7;                                 // steps per second
+let W, H, cols, rows, dots, total, eaten, grow, spk, spkAt, won, body, dir, queue, target, best = 0, state, timer = 0;
+try { best = +localStorage.getItem('404-best-pct') || 0; } catch {}
+
+const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
+const say = () => {
+  const fill = (x) => x.replace('{n}', pct()).replace('{best}', best);
+  hint.setAttribute('aria-live', state === 'play' ? 'off' : 'polite');       // the counter is not read out at every step
+  hint.textContent = state === 'end' ? (won ? words.win : fill(words.over)) : state === 'play' ? fill(words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
+  again.hidden = state !== 'end';
+};
+const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
+const wipe = (p) => d.clearRect(p.x - STEP / 2, p.y - STEP / 2, STEP, STEP);
+
+function setup() {
+  clearInterval(timer); timer = 0;
+  W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
+  const k = Math.min(devicePixelRatio || 1, 2);
+  for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
+  state = 'wait'; eaten = 0; total = 1; grow = 0; spk = null; won = false; say();
+  $('.nf__ghost').style.height = $('.nf__text').offsetHeight + 'px';   // 404 lies in the back layer, the text in the front one: the same place in both
+  // which dots lie on the digits
+  const num = $('.nf__num'), r = num.getBoundingClientRect(), st = getComputedStyle(num), f = parseFloat(st.fontSize);
+  const g = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d', { willReadFrequently: true });
+  g.font = `800 ${st.fontSize} 'Fixel D'`; if ('letterSpacing' in g) g.letterSpacing = st.letterSpacing;
+  g.fillText('404', r.left, r.top + r.height / 2 - f / 2 + f * .8516);   // Fixel: ascent 85.16 %
+  const px = g.getImageData(0, 0, W, H).data;
+  dots = [];
+  for (let y = 0; y <= H; y += STEP) for (let x = 0; x <= W; x += STEP) dots.push({ x, y, on: true, own: x < W && y < H && px[(y * W + x) * 4 + 3] > 100 });
+  d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
+  total = dots.filter((p) => !p.own).length;
+  body = Array.from({ length: START }, (_, i) => ({ x: START + 1 - i, y: 5 })); dir = { x: 1, y: 0 }; queue = []; target = null;
+  say(); draw();
+}
+const same = (a, b) => a.x === b.x && a.y === b.y;
+const wrap = (c) => ({ x: (c.x + cols) % cols, y: (c.y + rows) % rows });
+const inside = (c) => c.x >= 0 && c.y >= 0 && c.x < cols && c.y < rows;
+function bite(x, y) {                          // dots on the digits are never eaten
+  const c = wrap({ x, y }), p = dots[c.y * cols + c.x]; if (!p.on || p.own) return 0;
+  p.on = false; wipe(p); eaten++; return 1;
+}
+function hatch() {                             // the spark from the polaroids in "About": 6–14 steps from the head, not under the text, the digits or the snake
+  const h = body[0], shut = ['.nf__text', '.top__row'].map((q) => $(q).getBoundingClientRect());
+  const free = dots.map((p) => ({ x: p.x / STEP, y: p.y / STEP, p })).filter((c) => {
+    const far = Math.abs(c.x - h.x) + Math.abs(c.y - h.y);
+    return !dots.some((q) => q.own && Math.abs(q.x - c.p.x) <= STEP && Math.abs(q.y - c.p.y) <= STEP) && far >= 6 && far <= 14 && c.x > 0 && c.y > 0 && c.p.x < W - 20 && c.p.y < H - 20 && !body.some((b) => same(b, c))
+      && !shut.some((r) => c.p.x > r.left - 20 && c.p.x < r.right + 20 && c.p.y > r.top - 20 && c.p.y < r.bottom + 20);
+  });
+  if (free.length) { const c = free[Math.floor(Math.random() * free.length)]; spk = { x: c.x, y: c.y, t: SPARK_LIFE }; }
+}
+// 8 bit: a cell = 10 × 10 "pixels" of 2 px
+function draw() {
+  s.clearRect(0, 0, W, H);
+  spark.toggleAttribute('hidden', !(spk && (spk.t > 2 || Math.floor(spk.t * 5) % 2)));          // blinks for the last 2 s
+  if (spk) spark.style.transform = `translate(${spk.x * STEP - 12}px, ${spk.y * STEP - 12}px)`;
+  body.forEach((c, i) => {
+    const X = c.x * STEP - 10, Y = c.y * STEP - 10, near = [body[i - 1], body[i + 1]].filter(Boolean);
+    const open = (dx, dy) => near.some((b) => (b.x - c.x + cols + 1) % cols - 1 === dx && (b.y - c.y + rows + 1) % rows - 1 === dy);
+    const L = open(-1, 0), R = open(1, 0), U = open(0, -1), D = open(0, 1);
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
+      const l = x === 0, r = x === 9, u = y === 0, b = y === 9;
+      if ((l || r) && (u || b)) continue;
+      if ((l && !L) || (r && !R) || (u && !U) || (b && !D)) continue;
+      const edge = (x === 1 && !L) || (x === 8 && !R) || (y === 1 && !U) || (y === 8 && !D);
+      const spot = i % 2 === 1 && x > 3 && x < 6 && y > 3 && y < 6;
+      s.fillStyle = edge || spot ? DARK : PEACH; s.fillRect(X + x * PX, Y + y * PX, PX, PX);
+    }
+  });
+  const h = body[0], cx = h.x * STEP, cy = h.y * STEP;
+  s.fillStyle = INK;
+  for (const k of [-1, 1]) s.fillRect(cx + dir.x * 3 + (dir.y ? k * 4 : 0) - 2, cy + dir.y * 3 + (dir.x ? k * 4 : 0) - 2, 4, 4);
+  if (state === 'play' && target && !(spk && same(spk, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
+}
+const busy = (c) => body.slice(0, -1).some((b) => same(b, c));
+function aim() {                               // to the place of the click, around itself
+  const h = body[0]; if (same(h, target)) { target = null; return; }
+  const far = (c) => Math.abs(c.x - target.x) + Math.abs(c.y - target.y);
+  const ways = [dir, { x: dir.y, y: dir.x }, { x: -dir.y, y: -dir.x }].map((v) => ({ v, c: { x: h.x + v.x, y: h.y + v.y } })).filter(({ c }) => inside(c) && !busy(c));
+  if (ways.length) dir = ways.reduce((a, b) => (far(b.c) < far(a.c) ? b : a)).v;
+}
+function tick() {
+  if (document.hidden || $('.top.is-open')) return;   // waits while the tab is hidden or the phone menu is open
+  if (queue.length) { const q = queue.shift(); if (q.x !== -dir.x || q.y !== -dir.y) dir = q; } else if (target) aim();
+  const h = wrap({ x: body[0].x + dir.x, y: body[0].y + dir.y });            // over the edge: comes out on the other side
+  if (busy(h)) return over();
+  body.unshift(h);
+  // the mouth takes 3 dots: its own and one on each side
+  grow += bite(h.x, h.y) + bite(h.x + dir.y, h.y + dir.x) + bite(h.x - dir.y, h.y - dir.x);
+  if (grow >= GROW) grow -= GROW; else body.pop();
+  if (spk) {
+    if (same(h, spk)) { for (let y = -SPARK_R; y <= SPARK_R; y++) for (let x = -SPARK_R; x <= SPARK_R; x++) if (x * x + y * y <= SPARK_R * SPARK_R + 1 && inside({ x: spk.x + x, y: spk.y + y })) bite(spk.x + x, spk.y + y); spk = null; spkAt = SPARK_EVERY; }
+    else if ((spk.t -= 1 / speed) <= 0) { spk = null; spkAt = SPARK_EVERY; }
+  } else if ((spkAt -= 1 / speed) <= 0) hatch();
+  if (eaten / total >= FULL) { won = true; return over(); }
+  draw(); say();
+}
+function over() {
+  clearInterval(timer); state = 'end'; target = null; queue = []; spk = null; spark.setAttribute('hidden', '');
+  if (pct() > best) { best = pct(); try { localStorage.setItem('404-best-pct', best); } catch {} }
+  say();
+  // the dots of 404 stay as they are. Won: the rest of the background goes, only 404 is left
+  const list = won ? dots.filter((p) => p.on && !p.own) : [], show = wipe;
+  if (still) { s.clearRect(0, 0, W, H); list.forEach(show); return; }
+  let n = 0; timer = setInterval(() => {       // as on the Nokia: blinks and is gone
+    if (++n % 2) s.clearRect(0, 0, W, H); else draw();
+    if (n < 7) return;
+    clearInterval(timer); timer = 0;
+    const t0 = performance.now(), left = list.slice();
+    (function go(t) { if (state !== 'end') return; for (let i = left.length - 1; i >= 0; i--) if (left[i].x / W * 800 <= t - t0) { show(left[i]); left.splice(i, 1); } if (left.length) requestAnimationFrame(go); })(t0);
+  }, 160);
+}
+function start() {
+  if (state === 'end') return false;
+  if (state === 'wait') { state = 'play'; spkAt = 5; timer = setInterval(tick, 1000 / speed); say(); draw(); }
+  return true;
+}
+const turn = (x, y) => { if (!start()) return; target = null; if (queue.length < 2) queue.push({ x, y }); };
+
+const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
+addEventListener('keydown', (e) => { const k = KEYS[e.code]; if (!k || $('.top.is-open') || e.metaKey || e.ctrlKey || e.altKey) return; e.preventDefault(); if (!e.repeat) turn(...k); });
+
+// finger or mouse: slide = turn (no need to lift the finger), tap = crawl here
+const field = $('.nf__field'); let from = null, moved = false;
+field.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; moved = false; field.setPointerCapture(e.pointerId); });
+field.addEventListener('pointermove', (e) => {
+  if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1];
+  if (Math.max(Math.abs(x), Math.abs(y)) < 16) return;
+  moved = true; from = [e.clientX, e.clientY];
+  const v = Math.abs(x) > Math.abs(y) ? [Math.sign(x), 0] : [0, Math.sign(y)], last = queue.at(-1) || dir;
+  if (state === 'wait' || last.x !== v[0] || last.y !== v[1]) turn(...v);
+});
+field.addEventListener('pointerup', (e) => {
+  if (from && !moved && start()) { queue = []; target = { x: Math.min(cols - 1, Math.round(e.clientX / STEP)), y: Math.min(rows - 1, Math.round(e.clientY / STEP)) }; }
+  from = null;
+});
+field.addEventListener('pointercancel', () => { from = null; });
+
+again.onclick = setup;
+addEventListener('keydown', (e) => { if (e.code === 'Space' && state === 'end' && !timer && e.target === document.body) { e.preventDefault(); setup(); } });
+let w0 = innerWidth, h0 = innerHeight;
+addEventListener('resize', () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; setup(); });   // the address bar of a phone does not reset the game
+Promise.all(["800 100px 'Fixel D'", "16px 'Fixel Text'", "700 16px 'Fixel Text'", "16px 'Retrievse NC'"].map((f) => document.fonts.load(f, '404 aя'))).finally(setup);
