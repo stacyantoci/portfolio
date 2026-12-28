@@ -141,7 +141,7 @@ function start() {
   return true;
 }
 /** The white button and Space: pause · resume · play again */
-const toggle = () => { if (state === 'end') return timer || setup(); if (state === 'play') { paused = !paused; say(); } };
+const toggle = () => { if (state === 'end') { setup(); start(); return; } if (state === 'play') { paused = !paused; say(); } };
 const turn = (x, y) => { if (!start()) return; target = null; if (queue.length < 2) queue.push({ x, y }); };
 
 const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
