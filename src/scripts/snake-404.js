@@ -5,7 +5,7 @@
  * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: one step 7 times a second, dots are drawn once and only wiped.
  */
 const $ = (s) => document.querySelector(s);
-const mood = $('.nf__mood'), hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
+const mood = $('.nf__mood'), face = $('.nf__face'), hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
 const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7, BUG_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
@@ -19,6 +19,7 @@ const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 10
 const say = () => {
   const fill = (x) => x.replace('{n}', pct());
   hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
+  face.style.display = state === 'wait' || won ? '' : 'none';
   mood.textContent = won ? words.full : words.hungry;
   hint.textContent = state === 'end' ? (won ? words.win : fill(words.score)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
   again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;

@@ -28,7 +28,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__space" aria-hidden="true"></div>
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
-            <p class="t-body-lg nf__hint"><span class="nf__mood"></span>{' '}<span class="nf__say"></span></p>
+            <p class="t-body-lg nf__hint"><span class="nf__mood"></span>{' '}<span><span class="nf__say"></span><svg class="nf__face" viewBox="0 0 22 31" aria-hidden="true"><path d="M6 2v6M14 3l1.5 6M1.5 19C4 26 8 29.5 11.5 29.5S18 27 21 22" /></svg></span></p>
             <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
           </div>
         </div>
@@ -68,8 +68,9 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
   .nf__ghost { flex: none; }
   .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: var(--body-lg-lh); color: var(--text); font-variant-numeric: tabular-nums; }
+  .nf__face { display: inline; position: absolute; width: 22px; height: 31px; margin: -1px 0 0 10px; overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; filter: url(#ruchka); }   /* Stacy's smiley, drawn with the pen; not shown while the game runs */
   /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
-  @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint span { display: block; } }
+  @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
   @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
