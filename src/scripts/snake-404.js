@@ -7,7 +7,7 @@
 const $ = (s) => document.querySelector(s);
 const mood = $('.nf__mood'), face = $('.nf__face'), hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
-const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7, BUG_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
+const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
@@ -120,7 +120,8 @@ function tick() {
   grow += bite(h.x, h.y) + bite(h.x + dir.y, h.y + dir.x) + bite(h.x - dir.y, h.y - dir.x);
   if (grow >= GROW) grow -= GROW; else body.pop();
   if (bug) {
-    if (same(h, bug)) { caught++; for (let y = -BUG_R; y <= BUG_R; y++) for (let x = -BUG_R; x <= BUG_R; x++) if (x * x + y * y <= BUG_R * BUG_R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
+    if (same(h, bug)) { caught++; const R = total < 1500 ? 3 : 5;   // dots a bug clears: up to 37 on a small field (a phone), up to 89 on a big one
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= R * R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
     else if ((bug.t -= 1 / speed) <= 0) { bug = null; bugAt = BUG_EVERY; }
   } else if ((bugAt -= 1 / speed) <= 0) hatch();
   if (eaten / total >= FULL) { won = true; return over(); }
