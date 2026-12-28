@@ -12,7 +12,7 @@ import { url } from '../i18n/utils';
 
 const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   const t = useTranslations(lang);
-  const words = { keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), over: t('404.over'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
+  const words = { keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
   return { lang, t, words: JSON.stringify(words), title: `404 — ${t('404.title')}` };
 });
 ---

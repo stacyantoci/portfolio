@@ -13,14 +13,13 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, body, dir, queue, target, best = 0, state, timer = 0;
-try { best = +localStorage.getItem('404-best-pct') || 0; } catch {}
+let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
 const say = () => {
-  const fill = (x) => x.replace('{n}', pct()).replace('{best}', best);
+  const fill = (x) => x.replace('{n}', pct());
   hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
-  hint.textContent = state === 'end' ? (won ? words.win : fill(words.over)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
+  hint.textContent = state === 'end' ? (won ? words.win : fill(words.score)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
   enjoy.hidden = state !== 'wait'; again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
@@ -121,7 +120,6 @@ function tick() {
 }
 function over() {
   clearInterval(timer); state = 'end'; target = null; queue = []; bug = null;
-  if (pct() > best) { best = pct(); try { localStorage.setItem('404-best-pct', best); } catch {} }
   say();
   // the dots of 404 stay as they are. Won: the rest of the background goes, only 404 is left
   const list = won ? dots.filter((p) => p.on && !p.own) : [], show = wipe;
