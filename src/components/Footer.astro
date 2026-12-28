@@ -12,6 +12,7 @@
 import { getImage } from 'astro:assets';
 import { type Lang, useTranslations, contacts } from '../i18n/ui';
 import { url } from '../i18n/utils';
+import { strike } from '../data/pen';
 import box0 from '../assets/home/skrynka/0-zakryta.webp';
 import box1 from '../assets/home/skrynka/1-prychynena.webp';
 import box2 from '../assets/home/skrynka/2-napiv.webp';
@@ -24,6 +25,7 @@ const t = useTranslations(lang);
 // the mailbox waits in the queue after the first screen (scripts/after-hero.js); the last one is the flag, a layer above the ring
 const frames = home ? await Promise.all([box0, box1, box2, box3, flag].map((src) => getImage({ src, widths: [300, 600, 900, 1200], quality: 86, format: 'webp' }))) : [];
 const year = new Date().getFullYear();
+const up = false;   // "to the top" is ready but put off until the case pages (Stacy, 28.12): on a phone it did not look right. Then: !Astro.url.pathname.includes('404')
 const linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>';
 const mailIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
 const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.497.497 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
@@ -58,15 +60,24 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
     )}
 
     <div class="foot__bar t-caption">
-      <a class="foot__logo" href={url(lang)} aria-label={t('nav.home')}>
+      {up && <a class="foot__up cue cue--up tap" href="#" aria-label={t('footer.upLabel')}><span class="cue__line"></span><span class="cue__word">{t('footer.up')}</span></a>}
+      <a class="foot__logo tap" href={url(lang)} aria-label={t('nav.home')}>
         <svg viewBox="0 0 63 44" width="32" height="22" aria-hidden="true" fill="currentColor"><path d="M38 33.4L58 33.4001L62.2383 44.0001H33.7539L38 33.4Z"/><path d="M48 9.5L54.0602 24.07H41.9482L48 9.5Z"/><path d="M12.9893 29.1006C12.9893 30.0726 13.1866 30.897 13.582 31.5732C14.0216 32.2072 14.8133 32.6931 15.9561 33.0312C17.0989 33.3694 18.7914 33.5391 21.0332 33.5391C22.9031 33.5391 24.3908 33.4606 25.4971 33.3076L21 43.999C20.989 43.999 20.9778 44 20.9668 44C16.9669 44 13.3845 43.5353 10.2197 42.6055C7.09885 41.6333 4.61569 40.0687 2.76953 37.9131C0.967404 35.7152 0.0664062 32.7777 0.0664062 29.1006H12.9893Z"/><path d="M21.0332 0C25.0329 1.90045e-05 28.5932 0.485976 31.7139 1.45801C34.0488 2.14406 36.0122 3.16529 37.6055 4.51855L33.29 14.7783L29.2998 14.7529C29.2998 13.7809 28.7911 13.0607 28.3516 12.4268C27.956 11.7928 27.1867 11.3069 26.0439 10.9688C24.9011 10.6306 23.2086 10.4609 20.9668 10.4609C18.7691 10.4609 17.0764 10.567 15.8896 10.7783C14.7472 10.9896 13.9561 11.3697 13.5166 11.9189C13.121 12.4261 12.9229 13.1665 12.9229 14.1387C12.9229 14.8148 13.1211 15.3645 13.5166 15.7871C13.9123 16.1674 14.6816 16.4838 15.8242 16.7373C16.9671 16.9909 18.6596 17.2242 20.9014 17.4355L27.165 17.9424C28.8371 18.0837 30.3478 18.2921 31.6973 18.5664L27.915 27.5576C27.5355 27.3559 27.0228 27.1923 26.374 27.0723C25.2751 26.8187 23.5162 26.5863 21.0986 26.375L14.835 25.8037C10.8351 25.4656 7.75829 24.7685 5.60449 23.7119C3.45065 22.613 1.97773 21.2604 1.18652 19.6543C0.395376 18.0483 5.44206e-05 16.2308 0 14.2021C0 11.4971 0.505623 9.23545 1.5166 7.41797C2.57149 5.60058 4.04362 4.16311 5.93359 3.10645C7.8237 2.0075 10.0443 1.22568 12.5938 0.760742C15.1871 0.253582 18.0004 0 21.0332 0Z"/></svg>
       </a>
       <!-- English in both versions; only "Claude" is crossed out -->
-      <p class="foot__love" lang="en">Created with <span class="foot__fix"><s>Claude</s><ins>love</ins></span> and lots of coffee</p>
+      <p class="foot__love" lang="en">Created with <span class="foot__fix"><s class="mark drawn">Claude<Fragment set:html={strike} /></s><ins>love</ins></span> and lots of coffee</p>
       <span>© {year}</span>
     </div>
   </div>
 </footer>
+
+<script>
+  // "to the top": a smooth way up on every page
+  document.querySelector('.foot__up')?.addEventListener('click', (e) => {
+    e.preventDefault(); history.replaceState(null, '', location.pathname + location.search);
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+</script>
 
 
   <script>
@@ -126,9 +137,15 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
     margin-top: var(--sp-40); padding-top: var(--sp-24); border-top: 1px solid var(--border); color: var(--text-muted);
   }
   .foot__bar > :last-child { justify-self: end; }
+  /* "to the top" (28.12), the pair of "to cases": above the line, at the right edge, where "to cases" stands on the first screen */
+  .foot__bar { position: relative; }
+  .foot__up { position: absolute; right: 0; bottom: calc(100% + var(--sp-24)); }
+  @media (max-width: 719px) { .foot__up { bottom: calc(100% + var(--sp-8)); } .foot__up .cue__word { white-space: pre-line; text-align: center; } }   /* next to the buttons: EN in two lines, the break is in ui.ts */
+  @media (max-width: 349px) { .foot__up .cue__word { display: none; } }   /* no room next to the buttons: only the line, as on the first screen */
   .foot__logo { justify-self: start; display: flex; color: var(--text-strong); }
   .foot__love { font: var(--fw-regular) var(--note-size)/var(--note-lh) var(--font-note); color: var(--text-muted); }
-  .foot__love s { text-decoration-thickness: 1px; }   /* thin, so "Claude" stays readable (23.12) */
+  .foot__love s { text-decoration: none; }   /* struck out with the pen, the same orange as "love": one hand corrected it (28.12) */
+  .foot__love :global(.m-strike) { left: -5%; top: 22%; width: 110%; height: 56%; stroke-width: 1px; }   /* thinner than the pen (2): over such small letters 2 px shouted */
   .foot__fix { position: relative; display: inline-block; }
   .foot__fix ins { position: absolute; left: 50%; bottom: 72%; transform: translateX(-50%) rotate(-6deg); text-decoration: none; color: var(--mark-color); white-space: nowrap; }
 
@@ -153,22 +170,26 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   @media (max-width: 719px) { :global(:root) { --foot-h: calc(100svh - 72px - var(--gutter)); --foot-over: 0px; } }
   /* dvh: the browser bar hides while scrolling and the window grows; the footer grows with it, otherwise the sheet stayed 57 px too low (Pixel, 26.12) */
   @supports (height: 100dvh) { @media (max-width: 719px) { :global(:root) { --foot-h: calc(100dvh - 72px - var(--gutter)); } } }
+  /* phone: everything inside is measured from the window WITH the browser bar (svh) and stands on the bottom, so when the bar hides only the cord gets longer.
+     Measured from --foot-h the words and buttons jumped 24–30 px up at that moment (Pixel, 28.12) */
+  .foot--home { --fin-h: var(--foot-h); }
+  @media (max-width: 719px) { .foot--home { --fin-h: calc(100svh - 72px - var(--gutter)); } .fin { justify-content: flex-end; } }
 
   /* --s: size of the big word (its capital = .7). --free: the height left for the mailbox above the word, the question and the gaps; --hang: cord + box.
      The cord is at most 26 % of the window; on tall screens the question is at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).
      Images 1200 × 924, one frame; the cord holds the roof at 60 % of the width, 8 % of the height */
   .fin {
     --cord-min: 146px; --pin-x: .6; --pin-y: .08;
-    --grow: clamp(0px, var(--foot-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
+    --grow: clamp(0px, var(--fin-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
     --s: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11));
-    --free: max(200px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 237px);
+    --free: max(200px, var(--fin-h) - .7 * var(--s) - var(--body-lg-lh) - 237px);
     --mb-w: min(312px + .88 * var(--grow), 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
-    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--foot-h), var(--cord-min)) + .46 * var(--grow)));
+    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--fin-h), var(--cord-min)) + .46 * var(--grow)));
     --cord: calc(var(--hang) - var(--mb-w) * .77);
     position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding-inline: var(--gutter); text-align: center;
   }
   .fin__hang { flex: none; align-self: stretch; height: var(--hang); }
-  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--foot-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
+  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--fin-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
   /* line-height .7 = the height of a capital: no empty strip above and below such a big word */
   .fin__a { position: relative; z-index: -2; margin: var(--sp-8) 0 0; white-space: nowrap; font-size: var(--s); line-height: .7; color: var(--bg-subtle); text-shadow: var(--shadow-relief); }
   .fin__icons { position: relative; display: flex; justify-content: center; gap: var(--sp-24); margin-top: var(--sp-24); }
@@ -180,7 +201,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   /* twisted cord, grey like the garland: slanted stripes + a side shadow. Starts behind the menu (48), like the badge strap.
      --up: where the footer is lower than the window, the cord goes on above it, under the sheet, so it never comes off the edge of the sheet */
   .mb__cord {
-    --up: max(0px, 100dvh - var(--foot-h)); --tuck: calc(var(--mb-w) * .77 * var(--pin-y));
+    --up: max(0px, 100dvh - var(--fin-h)); --tuck: calc(var(--mb-w) * .77 * var(--pin-y));
     position: relative; top: calc(-1 * var(--up)); margin-bottom: calc(-1 * var(--up) - var(--tuck));   /* collapses with the margin of the box: the larger one counts, the box stays in place */
     display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 3px; height: calc(var(--up) + var(--cord) + var(--tuck)); border-radius: 2px; clip-path: inset(var(--sp-48) -2px 0);
     background: repeating-linear-gradient(160deg, var(--string) 0 4px, color-mix(in srgb, var(--string) 62%, #fff) 4px 8px);
@@ -198,7 +219,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
     .fin {
       --fin-fit: 5.88; --cord-min: 56px;
       --s: min(76px, calc((100vw - 2 * var(--gutter)) / var(--fin-fit)));
-      --free: max(170px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 208px);   /* 24 + 8 + 24 + 48 buttons + 32 + 2 line + 24 + 22 phrase + 24 */
+      --free: max(170px, var(--fin-h) - .7 * var(--s) - var(--body-lg-lh) - 208px);   /* 24 + 8 + 24 + 48 buttons + 32 + 2 line + 24 + 22 phrase + 24 */
       --mb-w: min(52vw, calc((var(--free) - var(--cord-min)) * 1.065));
     }
     :global(:root:lang(en)) .fin { --fin-fit: 4.42; }

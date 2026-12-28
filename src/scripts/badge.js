@@ -13,7 +13,7 @@ const css = (name) => getComputedStyle(root).getPropertyValue(name).trim();
 const loadImg = (src) => new Promise((r) => { if (!src) return r(null); const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
 // phone: the card floats, no strap — nothing to pull, a tap flips it (25.12)
-const isPhone = () => innerWidth < 720;
+const isPhone = () => matchMedia('(max-width: 719px)').matches;
 // wide screens: when the 3D card takes over from the picture, it sways a little on its strap — alive, and can be pulled (27.12). Speed of the push
 const NUDGE = .8;   // tilts it by about 6°, calm again in under 3 s
 

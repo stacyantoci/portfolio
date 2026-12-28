@@ -7,3 +7,6 @@ const OVALS = [
 export const oval = (i = 0) => `<svg class="m-oval" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="${OVALS[i % OVALS.length]}"/></svg>`;
 /** Underline: one stroke, no way back. */
 export const under = '<svg class="m-under" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M2 7C22 3 44 8 62 5 76 3 88 5 98 3"/></svg>';
+
+/** Strike-through (28.12): one quick stroke over a word, a little uphill, sticks out on both sides. The word stays readable. */
+export const strike = '<svg class="m-strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M1 13C16 10 27 13.5 43 10.5 58 7.5 71 11 99 5.5"/></svg>';
