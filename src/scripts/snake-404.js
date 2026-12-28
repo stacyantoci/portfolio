@@ -2,10 +2,10 @@
  * 404: the snake (28.12, proba base/_proba-404.html). It eats the dots of the canvas, never the ones on the digits.
  * A mix of Snake 1997 and Snake II: edges are open, biting itself ends the game, +1 cell for every 8 dots,
  * a spark for a few seconds takes a whole circle of dots. Layers from below: snake → 404 (relief) → dots → texts.
- * Control: swipe or tap · arrows, WASD, click. Light: one step 7 times a second, dots are drawn once and only wiped.
+ * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: one step 7 times a second, dots are drawn once and only wiped.
  */
 const $ = (s) => document.querySelector(s);
-const hint = $('.nf__hint'), again = $('.nf__again'), words = JSON.parse($('.nf__lang').dataset.words);
+const hint = $('.nf__hint'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
 const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, SPARK_EVERY = 9, SPARK_LIFE = 7, SPARK_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const spark = $('.nf__spark'), cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
@@ -13,15 +13,15 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let W, H, cols, rows, dots, total, eaten, grow, spk, spkAt, won, body, dir, queue, target, best = 0, state, timer = 0;
+let W, H, cols, rows, dots, total, eaten, grow, spk, spkAt, won, paused, body, dir, queue, target, best = 0, state, timer = 0;
 try { best = +localStorage.getItem('404-best-pct') || 0; } catch {}
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
 const say = () => {
   const fill = (x) => x.replace('{n}', pct()).replace('{best}', best);
-  hint.setAttribute('aria-live', state === 'play' ? 'off' : 'polite');       // the counter is not read out at every step
-  hint.textContent = state === 'end' ? (won ? words.win : fill(words.over)) : state === 'play' ? fill(words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
-  again.hidden = state !== 'end';
+  hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
+  hint.textContent = state === 'end' ? (won ? words.win : fill(words.over)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
+  again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
 const wipe = (p) => d.clearRect(p.x - STEP / 2, p.y - STEP / 2, STEP, STEP);
@@ -31,7 +31,7 @@ function setup() {
   W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
-  state = 'wait'; eaten = 0; total = 1; grow = 0; spk = null; won = false; say();
+  state = 'wait'; eaten = 0; total = 1; grow = 0; spk = null; won = false; paused = false; say();
   $('.nf__ghost').style.height = $('.nf__text').offsetHeight + 'px';   // 404 lies in the back layer, the text in the front one: the same place in both
   // which dots lie on the digits
   const num = $('.nf__num'), r = num.getBoundingClientRect(), st = getComputedStyle(num), f = parseFloat(st.fontSize);
@@ -93,7 +93,7 @@ function aim() {                               // to the place of the click, aro
   if (ways.length) dir = ways.reduce((a, b) => (far(b.c) < far(a.c) ? b : a)).v;
 }
 function tick() {
-  if (document.hidden || $('.top.is-open')) return;   // waits while the tab is hidden or the phone menu is open
+  if (document.hidden || paused || $('.top.is-open')) return;   // waits while the tab is hidden or the phone menu is open
   if (queue.length) { const q = queue.shift(); if (q.x !== -dir.x || q.y !== -dir.y) dir = q; } else if (target) aim();
   const h = wrap({ x: body[0].x + dir.x, y: body[0].y + dir.y });            // over the edge: comes out on the other side
   if (busy(h)) return over();
@@ -126,8 +126,11 @@ function over() {
 function start() {
   if (state === 'end') return false;
   if (state === 'wait') { state = 'play'; spkAt = 5; timer = setInterval(tick, 1000 / speed); say(); draw(); }
+  if (paused) { paused = false; say(); }       // a turn or a tap goes on with the game
   return true;
 }
+/** The white button and Space: pause · resume · play again */
+const toggle = () => { if (state === 'end') return timer || setup(); if (state === 'play') { paused = !paused; say(); } };
 const turn = (x, y) => { if (!start()) return; target = null; if (queue.length < 2) queue.push({ x, y }); };
 
 const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
@@ -149,8 +152,8 @@ field.addEventListener('pointerup', (e) => {
 });
 field.addEventListener('pointercancel', () => { from = null; });
 
-again.onclick = setup;
-addEventListener('keydown', (e) => { if (e.code === 'Space' && state === 'end' && !timer && e.target === document.body) { e.preventDefault(); setup(); } });
+button.onclick = toggle;
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !$('.top.is-open') && !e.target.closest('a, button')) { e.preventDefault(); toggle(); } });
 let w0 = innerWidth, h0 = innerHeight;
 addEventListener('resize', () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; setup(); });   // the address bar of a phone does not reset the game
 Promise.all(["800 100px 'Fixel D'", "16px 'Fixel Text'", "700 16px 'Fixel Text'", "16px 'Retrievse NC'"].map((f) => document.fonts.load(f, '404 aя'))).finally(setup);

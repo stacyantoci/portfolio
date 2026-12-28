@@ -12,7 +12,7 @@ import { url } from '../i18n/utils';
 
 const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   const t = useTranslations(lang);
-  const words = { keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), over: t('404.over'), win: t('404.win') };
+  const words = { keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), over: t('404.over'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
   return { lang, t, words: JSON.stringify(words), title: `404 — ${t('404.title')}` };
 });
 ---
@@ -31,7 +31,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
             <h1>{t('404.title')}</h1>
             <p>{t('404.text')}</p>
             <p class="t-note nf__hint"></p>
-            <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.again')}</Button></span></div>
+            <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
           </div>
         </div>
       </div>
