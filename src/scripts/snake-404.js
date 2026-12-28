@@ -19,8 +19,8 @@ const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 10
 const say = () => {
   const fill = (x) => x.replace('{n}', pct());
   hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
-  face.style.display = state === 'play' ? 'none' : ''; face.classList.toggle('is-sad', state === 'end' && !won);
-  mood.textContent = won ? words.full : words.hungry;
+  face.style.display = state === 'wait' || won ? '' : 'none';
+  mood.textContent = won ? words.full : state === 'end' ? words.good : state === 'play' ? '' : words.hungry;
   hint.textContent = state === 'end' ? (won ? words.win : fill(words.score)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
   again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
 };
