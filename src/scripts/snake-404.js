@@ -31,7 +31,10 @@ function setup() {
   W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
-  state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false; say();
+  state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false;
+  again.hidden = false; button.style.minWidth = '';                          // one width for all three words, so the buttons do not shift
+  button.style.minWidth = Math.max(...[words.pause, words.go, words.again].map((x) => { button.textContent = x; return Math.ceil(button.getBoundingClientRect().width); })) + 'px';
+  say();
   $('.nf__ghost').style.height = $('.nf__text').offsetHeight + 'px';   // 404 lies in the back layer, the text in the front one: the same place in both
   // which dots lie on the digits
   const num = $('.nf__num'), r = num.getBoundingClientRect(), st = getComputedStyle(num), f = parseFloat(st.fontSize);

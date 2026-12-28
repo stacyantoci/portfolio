@@ -28,7 +28,6 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__space" aria-hidden="true"></div>
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
-            <p>{t('404.text')}</p>
             <p class="t-note nf__hint"></p>
             <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
           </div>
@@ -68,10 +67,9 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__num, .nf__space { flex: none; height: calc(var(--num) * .74); margin-bottom: calc(var(--num) * .09 + var(--sp-16)); }
   .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
   .nf__ghost { flex: none; }
-  .nf h1 { margin-bottom: var(--stack-h1); }
   .nf__hint { margin-block: var(--sp-16); min-height: var(--note-lh); rotate: -2deg; }
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
   @media (max-width: 400px) { .nf__hint { min-height: calc(2 * var(--note-lh)); } }   /* two lines here: a constant place, so 404 does not move */
-  @media (max-height: 520px) { .nf__text p:not(.nf__hint) { display: none; } .nf__hint { margin-block: 0 var(--sp-8); } .nf h1 { margin-bottom: var(--sp-4); } }
+  @media (max-height: 520px) { .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>
