@@ -12,7 +12,7 @@ import { url } from '../i18n/utils';
 
 const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   const t = useTranslations(lang);
-  const words = { keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
+  const words = { hungry: t('404.hungry'), full: t('404.full'), keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
   return { lang, t, words: JSON.stringify(words), title: `404 — ${t('404.title')}` };
 });
 ---
@@ -28,7 +28,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__space" aria-hidden="true"></div>
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
-            <p class="t-body-lg nf__hint"><span class="nf__say"></span></p>
+            <p class="t-body-lg nf__hint"><span class="nf__mood"></span><span class="nf__say"></span></p>
             <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
           </div>
         </div>
@@ -67,8 +67,10 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__num, .nf__space { flex: none; height: calc(var(--num) * .74); margin-bottom: calc(var(--num) * .012 + var(--space-block)); }
   .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
   .nf__ghost { flex: none; }
-  .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: var(--body-lg-lh); color: var(--text); font-variant-numeric: tabular-nums; }
-  @media (max-width: 400px) and (pointer: fine) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } }   /* the longer line for a keyboard takes two lines here: a constant place, so 404 does not move */
+  /* two lines: how the snake feels, then the control or the score. Constant height */
+  .nf__hint span { display: block; }
+  .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: calc(2 * var(--body-lg-lh)); color: var(--text); font-variant-numeric: tabular-nums; }
+  @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
   @media (max-height: 520px) { .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
