@@ -21,17 +21,20 @@
   const layer = document.getElementById('badge'), spacer = document.querySelector('.hero__badge'), text = document.querySelector('.hero__text');
   const title = document.getElementById('hero'), lead = document.querySelector('.hero__lead');
   window.placeHero = () => {
+    // width of the page, not innerWidth: on Android that one is sometimes wider for a moment while the page opens (anything that sticks out counts), and the badge
+    // with the text came one frame too big and too low (Stacy's Pixel, 28.12)
+    const W = document.documentElement.clientWidth;
     // the lead is as wide as the title (not narrower than 680: a 2-line title would make a 4-line lead); phone: the width is in CSS
     lead.style.maxWidth = '';
-    if (innerWidth >= 720) { lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(title.getBoundingClientRect().width)) + 'px'; }
+    if (W >= 720) { lead.style.maxWidth = 'none'; lead.style.maxWidth = Math.max(680, Math.round(title.getBoundingClientRect().width)) + 'px'; }
     const Y0 = layer.offsetTop, stage = layer.closest('.stage');
     const m = document.querySelector('.top__menu').getBoundingClientRect();
     // The strap hangs from the middle of the menu pill. The header is fixed and the first screen starts at the top of the page, so the menu
     // position in the window is enough. Never subtract the current top of .stage: near the footer it has scrolled away (up to -562 px),
     // and a resize or zoom there put the anchor below the card: no strap, the card shakes (23.12)
     // Phone: no strap; the invisible one starts above the window, so the card only sways a little
-    const anchorTopPx = (innerWidth < 720 ? -20 : Math.round(m.top + m.height / 2)) - Y0;
-    const screenH = screenHeight(), textH = text.offsetHeight, wide = innerWidth >= 720;
+    const anchorTopPx = (W < 720 ? -20 : Math.round(m.top + m.height / 2)) - Y0;
+    const screenH = screenHeight(), textH = text.offsetHeight, wide = W >= 720;
     // under the text: from 720 the row with the formula and "to cases" (136), on a phone the bottom padding of .stage
     const free = screenH - textH - (wide ? 136 : parseFloat(getComputedStyle(stage).paddingBottom));
     let top, gap, card;   // top of the card · card → title · card height
@@ -42,7 +45,7 @@
       if (k >= 1) top = Math.max(168, Math.round(screenH / 2 - textH / 2 - gap - card));   // tall screen: the phrase sits in the middle
     } else {
       // phone (25.12): the card is as wide as the content; the header ends at 72, then 24 of air
-      top = 96; const full = Math.min(286, (innerWidth - 32) / 1.406, Math.round(screenH * .4));
+      top = 96; const full = Math.min(286, (W - 32) / 1.406, Math.round(screenH * .4));
       card = Math.max(120, Math.min(full, free - top - 32)); gap = Math.min(56, Math.max(32, Math.round(free - top - card)));
     }
     spacer.style.height = top + card + gap + 'px';

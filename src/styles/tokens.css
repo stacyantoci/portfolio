@@ -14,8 +14,7 @@
 :root {
   /* palette, two levels (24.12): the name here says WHAT the colour is; what it is FOR — in the roles below. One colour = one name */
   --paper-1: #FBFAF7; --paper-2: #F2F0EB; --paper-3: #E6E2DA; --paper-4: #CFCBC2; --white: #FFFFFF;
-  --ink-900: #111111; --ink-700: #2B2B2B; --ink-500: #5E5E5E; --ink-300: #A6A6A6;
-  --line: #E3E0D9;
+  --ink-900: #111111; --ink-700: #2B2B2B; --ink-500: #5E5E5E;
   --green: #2E9B63;
   --blue: #2F5BEA;        /* action colour: white text 5.5:1 */
   --blue-dark: #2549D6;
@@ -92,14 +91,13 @@
   --text-strong: var(--ink-900);
   --text: var(--ink-700);
   --text-muted: var(--ink-500);
-  --text-faint: var(--ink-300);
   --text-link: var(--ink-900);
   --bg-page: var(--paper-1);
   --bg-card: var(--white);
   --bg-subtle: var(--paper-2);
   --bg-sunken: var(--paper-3);
-  --border: var(--line);
-  --border-canvas: var(--paper-4);   /* a line on the dotted canvas: 2 px like the dots, always lies on a row of them (25.12) */
+  --border: var(--paper-3);
+  --border-canvas: var(--canvas-dot);   /* a line on the dotted canvas: 2 px like the dots, always lies on a row of them (25.12) */
   --canvas-dot: var(--paper-4);      /* dots of the "desk": FigJam-like dotted canvas under the sheet */
   --focus-ring: var(--ink-900);
   --action-bg: var(--blue);
@@ -117,6 +115,9 @@
   --string: var(--raw-string);            /* all cords: badge strap rope, garland */
   --phone-frame: var(--raw-phone-frame);
   --metal: var(--raw-metal);
+  /* devices (28.12): the photo printer and whatever is drawn like it. No greys of their own, only the paper, the cord and the ink of the site */
+  --device-1: var(--paper-2); --device-2: var(--paper-3); --device-3: var(--paper-4);   /* body: top, middle, lower edge and small parts */
+  --device-holes: var(--raw-string); --device-dark-1: var(--ink-900); --device-dark-2: var(--ink-700);
   --wood-1: var(--raw-wood-1); --wood-2: var(--raw-wood-2); --wood-3: var(--raw-wood-3); --wood-4: var(--raw-wood-4);
   --badge-card: var(--peach);                /* the badge is an accent-1 object */
   --badge-strap: var(--peach-dark);          /* fabric strap, peach in tone with the badge */

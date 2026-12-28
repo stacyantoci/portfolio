@@ -25,7 +25,7 @@ const t = useTranslations(lang);
 // the mailbox waits in the queue after the first screen (scripts/after-hero.js); the last one is the flag, a layer above the ring
 const frames = home ? await Promise.all([box0, box1, box2, box3, flag].map((src) => getImage({ src, widths: [300, 600, 900, 1200], quality: 86, format: 'webp' }))) : [];
 const year = new Date().getFullYear();
-const up = !Astro.url.pathname.includes('404');   // "to the top" everywhere except the 404 page: nothing to scroll there
+const up = false;   // "to the top" is ready but put off until the case pages (Stacy, 28.12): on a phone it did not look right. Then: !Astro.url.pathname.includes('404')
 const linkedinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>';
 const mailIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>';
 const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.497.497 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>';
@@ -170,22 +170,26 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   @media (max-width: 719px) { :global(:root) { --foot-h: calc(100svh - 72px - var(--gutter)); --foot-over: 0px; } }
   /* dvh: the browser bar hides while scrolling and the window grows; the footer grows with it, otherwise the sheet stayed 57 px too low (Pixel, 26.12) */
   @supports (height: 100dvh) { @media (max-width: 719px) { :global(:root) { --foot-h: calc(100dvh - 72px - var(--gutter)); } } }
+  /* phone: everything inside is measured from the window WITH the browser bar (svh) and stands on the bottom, so when the bar hides only the cord gets longer.
+     Measured from --foot-h the words and buttons jumped 24–30 px up at that moment (Pixel, 28.12) */
+  .foot--home { --fin-h: var(--foot-h); }
+  @media (max-width: 719px) { .foot--home { --fin-h: calc(100svh - 72px - var(--gutter)); } .fin { justify-content: flex-end; } }
 
   /* --s: size of the big word (its capital = .7). --free: the height left for the mailbox above the word, the question and the gaps; --hang: cord + box.
      The cord is at most 26 % of the window; on tall screens the question is at most 11 % of the window lower than the box. Box: up to 312 (400 on a large screen), on low screens 82 % of what would fit (1.065 = .82 / .77).
      Images 1200 × 924, one frame; the cord holds the roof at 60 % of the width, 8 % of the height */
   .fin {
     --cord-min: 146px; --pin-x: .6; --pin-y: .08;
-    --grow: clamp(0px, var(--foot-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
+    --grow: clamp(0px, var(--fin-h) - 900px, 100px);   /* 0 on a laptop and a phone, 100 on a large screen */
     --s: min(var(--display-size), calc((100vw - 2 * var(--gutter)) / 11));
-    --free: max(200px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 237px);
+    --free: max(200px, var(--fin-h) - .7 * var(--s) - var(--body-lg-lh) - 237px);
     --mb-w: min(312px + .88 * var(--grow), 54vw, calc((var(--free) - var(--cord-min)) * 1.065));
-    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--foot-h), var(--cord-min)) + .46 * var(--grow)));
+    --hang: min(var(--free), calc(var(--mb-w) * .77 + max(.26 * var(--fin-h), var(--cord-min)) + .46 * var(--grow)));
     --cord: calc(var(--hang) - var(--mb-w) * .77);
     position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding-inline: var(--gutter); text-align: center;
   }
   .fin__hang { flex: none; align-self: stretch; height: var(--hang); }
-  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--foot-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
+  .fin__q { margin: calc(var(--sp-24) + clamp(0px, var(--free) - var(--hang), .11 * var(--fin-h) - .6 * var(--grow))) 0 0; color: var(--text-muted); }
   /* line-height .7 = the height of a capital: no empty strip above and below such a big word */
   .fin__a { position: relative; z-index: -2; margin: var(--sp-8) 0 0; white-space: nowrap; font-size: var(--s); line-height: .7; color: var(--bg-subtle); text-shadow: var(--shadow-relief); }
   .fin__icons { position: relative; display: flex; justify-content: center; gap: var(--sp-24); margin-top: var(--sp-24); }
@@ -197,7 +201,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
   /* twisted cord, grey like the garland: slanted stripes + a side shadow. Starts behind the menu (48), like the badge strap.
      --up: where the footer is lower than the window, the cord goes on above it, under the sheet, so it never comes off the edge of the sheet */
   .mb__cord {
-    --up: max(0px, 100dvh - var(--foot-h)); --tuck: calc(var(--mb-w) * .77 * var(--pin-y));
+    --up: max(0px, 100dvh - var(--fin-h)); --tuck: calc(var(--mb-w) * .77 * var(--pin-y));
     position: relative; top: calc(-1 * var(--up)); margin-bottom: calc(-1 * var(--up) - var(--tuck));   /* collapses with the margin of the box: the larger one counts, the box stays in place */
     display: block; margin-left: calc(var(--pin-x) * 100% - 2px); width: 3px; height: calc(var(--up) + var(--cord) + var(--tuck)); border-radius: 2px; clip-path: inset(var(--sp-48) -2px 0);
     background: repeating-linear-gradient(160deg, var(--string) 0 4px, color-mix(in srgb, var(--string) 62%, #fff) 4px 8px);
@@ -215,7 +219,7 @@ const telegramIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5
     .fin {
       --fin-fit: 5.88; --cord-min: 56px;
       --s: min(76px, calc((100vw - 2 * var(--gutter)) / var(--fin-fit)));
-      --free: max(170px, var(--foot-h) - .7 * var(--s) - var(--body-lg-lh) - 208px);   /* 24 + 8 + 24 + 48 buttons + 32 + 2 line + 24 + 22 phrase + 24 */
+      --free: max(170px, var(--fin-h) - .7 * var(--s) - var(--body-lg-lh) - 208px);   /* 24 + 8 + 24 + 48 buttons + 32 + 2 line + 24 + 22 phrase + 24 */
       --mb-w: min(52vw, calc((var(--free) - var(--cord-min)) * 1.065));
     }
     :global(:root:lang(en)) .fin { --fin-fit: 4.42; }
