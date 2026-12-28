@@ -28,7 +28,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__space" aria-hidden="true"></div>
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
-            <p class="t-note nf__hint"></p>
+            <p class="t-body-lg nf__hint"><span class="nf__say"></span><span class="t-note nf__enjoy">{t('404.enjoy')}</span></p>
             <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
           </div>
         </div>
@@ -67,9 +67,11 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__num, .nf__space { flex: none; height: calc(var(--num) * .74); margin-bottom: calc(var(--num) * .09 + var(--sp-16)); }
   .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
   .nf__ghost { flex: none; }
-  .nf__hint { margin-block: var(--sp-16); min-height: var(--note-lh); rotate: -2deg; }
+  .nf__hint { position: relative; width: fit-content; margin: var(--sp-16) auto var(--sp-24); min-height: var(--body-lg-lh); color: var(--text); font-variant-numeric: tabular-nums; }
+  .nf__enjoy { position: absolute; left: calc(100% + var(--sp-12)); top: 0; rotate: -6deg; white-space: nowrap; }   /* handwriting: only the mood, until the game starts */
+  @media (max-width: 719px) { .nf__hint { margin-bottom: var(--sp-48); } .nf__enjoy { left: auto; right: 0; top: calc(100% + var(--sp-4)); } }
+  @media (max-width: 400px) and (pointer: fine) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } }   /* the longer line for a keyboard takes two lines here: a constant place, so 404 does not move */
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
-  @media (max-width: 400px) { .nf__hint { min-height: calc(2 * var(--note-lh)); } }   /* two lines here: a constant place, so 404 does not move */
   @media (max-height: 520px) { .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>
