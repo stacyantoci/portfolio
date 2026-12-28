@@ -1,19 +1,19 @@
 /**
  * 404: the snake (28.12, proba base/_proba-404.html). It eats the dots of the canvas, never the ones on the digits.
  * A mix of Snake 1997 and Snake II: edges are open, biting itself ends the game, +1 cell for every 8 dots,
- * a spark for a few seconds takes a whole circle of dots. Layers from below: snake → 404 (relief) → dots → texts.
+ * a bug that sits for a few seconds takes a whole circle of dots. Layers from below: snake → 404 (relief) → dots → texts.
  * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: one step 7 times a second, dots are drawn once and only wiped.
  */
 const $ = (s) => document.querySelector(s);
 const hint = $('.nf__hint'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
-const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, SPARK_EVERY = 9, SPARK_LIFE = 7, SPARK_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
-const spark = $('.nf__spark'), cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
+const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7, BUG_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
+const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let W, H, cols, rows, dots, total, eaten, grow, spk, spkAt, won, paused, body, dir, queue, target, best = 0, state, timer = 0;
+let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, body, dir, queue, target, best = 0, state, timer = 0;
 try { best = +localStorage.getItem('404-best-pct') || 0; } catch {}
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
@@ -31,7 +31,7 @@ function setup() {
   W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
-  state = 'wait'; eaten = 0; total = 1; grow = 0; spk = null; won = false; paused = false; say();
+  state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false; say();
   $('.nf__ghost').style.height = $('.nf__text').offsetHeight + 'px';   // 404 lies in the back layer, the text in the front one: the same place in both
   // which dots lie on the digits
   const num = $('.nf__num'), r = num.getBoundingClientRect(), st = getComputedStyle(num), f = parseFloat(st.fontSize);
@@ -53,20 +53,22 @@ function bite(x, y) {                          // dots on the digits are never e
   const c = wrap({ x, y }), p = dots[c.y * cols + c.x]; if (!p.on || p.own) return 0;
   p.on = false; wipe(p); eaten++; return 1;
 }
-function hatch() {                             // the spark from the polaroids in "About": 6–14 steps from the head, not under the text, the digits or the snake
+function hatch() {                             // the bug: 6–14 steps from the head, not under the text, the digits or the snake
   const h = body[0], shut = ['.nf__text', '.top__row'].map((q) => $(q).getBoundingClientRect());
   const free = dots.map((p) => ({ x: p.x / STEP, y: p.y / STEP, p })).filter((c) => {
     const far = Math.abs(c.x - h.x) + Math.abs(c.y - h.y);
     return !dots.some((q) => q.own && Math.abs(q.x - c.p.x) <= STEP && Math.abs(q.y - c.p.y) <= STEP) && far >= 6 && far <= 14 && c.x > 0 && c.y > 0 && c.p.x < W - 20 && c.p.y < H - 20 && !body.some((b) => same(b, c))
       && !shut.some((r) => c.p.x > r.left - 20 && c.p.x < r.right + 20 && c.p.y > r.top - 20 && c.p.y < r.bottom + 20);
   });
-  if (free.length) { const c = free[Math.floor(Math.random() * free.length)]; spk = { x: c.x, y: c.y, t: SPARK_LIFE }; }
+  if (free.length) { const c = free[Math.floor(Math.random() * free.length)]; bug = { x: c.x, y: c.y, t: BUG_LIFE }; }
 }
+const BUG = ['.1..1.', '..11..', '1.11.1', '.1111.', '1.11.1', '.1..1.'];   // 6 × 6 "pixels" of 3 px
 // 8 bit: a cell = 10 × 10 "pixels" of 2 px
 function draw() {
   s.clearRect(0, 0, W, H);
-  spark.toggleAttribute('hidden', !(spk && (spk.t > 2 || Math.floor(spk.t * 5) % 2)));          // blinks for the last 2 s
-  if (spk) spark.style.transform = `translate(${spk.x * STEP - 12}px, ${spk.y * STEP - 12}px)`;
+  if (bug && (bug.t > 2 || Math.floor(bug.t * 5) % 2)) {                     // blinks for the last 2 s
+    s.fillStyle = INK; BUG.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') s.fillRect(bug.x * STEP - 9 + x * 3, bug.y * STEP - 9 + y * 3, 3, 3); }));
+  }
   body.forEach((c, i) => {
     const X = c.x * STEP - 10, Y = c.y * STEP - 10, near = [body[i - 1], body[i + 1]].filter(Boolean);
     const open = (dx, dy) => near.some((b) => (b.x - c.x + cols + 1) % cols - 1 === dx && (b.y - c.y + rows + 1) % rows - 1 === dy);
@@ -83,7 +85,7 @@ function draw() {
   const h = body[0], cx = h.x * STEP, cy = h.y * STEP;
   s.fillStyle = INK;
   for (const k of [-1, 1]) s.fillRect(cx + dir.x * 3 + (dir.y ? k * 4 : 0) - 2, cy + dir.y * 3 + (dir.x ? k * 4 : 0) - 2, 4, 4);
-  if (state === 'play' && target && !(spk && same(spk, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
+  if (state === 'play' && target && !(bug && same(bug, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
 }
 const busy = (c) => body.slice(0, -1).some((b) => same(b, c));
 function aim() {                               // to the place of the click, around itself
@@ -101,15 +103,15 @@ function tick() {
   // the mouth takes 3 dots: its own and one on each side
   grow += bite(h.x, h.y) + bite(h.x + dir.y, h.y + dir.x) + bite(h.x - dir.y, h.y - dir.x);
   if (grow >= GROW) grow -= GROW; else body.pop();
-  if (spk) {
-    if (same(h, spk)) { for (let y = -SPARK_R; y <= SPARK_R; y++) for (let x = -SPARK_R; x <= SPARK_R; x++) if (x * x + y * y <= SPARK_R * SPARK_R + 1 && inside({ x: spk.x + x, y: spk.y + y })) bite(spk.x + x, spk.y + y); spk = null; spkAt = SPARK_EVERY; }
-    else if ((spk.t -= 1 / speed) <= 0) { spk = null; spkAt = SPARK_EVERY; }
-  } else if ((spkAt -= 1 / speed) <= 0) hatch();
+  if (bug) {
+    if (same(h, bug)) { for (let y = -BUG_R; y <= BUG_R; y++) for (let x = -BUG_R; x <= BUG_R; x++) if (x * x + y * y <= BUG_R * BUG_R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
+    else if ((bug.t -= 1 / speed) <= 0) { bug = null; bugAt = BUG_EVERY; }
+  } else if ((bugAt -= 1 / speed) <= 0) hatch();
   if (eaten / total >= FULL) { won = true; return over(); }
   draw(); say();
 }
 function over() {
-  clearInterval(timer); state = 'end'; target = null; queue = []; spk = null; spark.setAttribute('hidden', '');
+  clearInterval(timer); state = 'end'; target = null; queue = []; bug = null;
   if (pct() > best) { best = pct(); try { localStorage.setItem('404-best-pct', best); } catch {} }
   say();
   // the dots of 404 stay as they are. Won: the rest of the background goes, only 404 is left
@@ -125,7 +127,7 @@ function over() {
 }
 function start() {
   if (state === 'end') return false;
-  if (state === 'wait') { state = 'play'; spkAt = 5; timer = setInterval(tick, 1000 / speed); say(); draw(); }
+  if (state === 'wait') { state = 'play'; bugAt = 5; timer = setInterval(tick, 1000 / speed); say(); draw(); }
   if (paused) { paused = false; say(); }       // a turn or a tap goes on with the game
   return true;
 }
