@@ -5,7 +5,7 @@
  * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: one step 7 times a second, dots are drawn once and only wiped.
  */
 const $ = (s) => document.querySelector(s);
-const hint = $('.nf__say'), enjoy = $('.nf__enjoy'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
+const hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
 const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7, BUG_R = 5;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
@@ -20,7 +20,7 @@ const say = () => {
   const fill = (x) => x.replace('{n}', pct());
   hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
   hint.textContent = state === 'end' ? (won ? words.win : fill(words.score)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
-  enjoy.hidden = state !== 'wait'; again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
+  again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
 const wipe = (p) => d.clearRect(p.x - STEP / 2, p.y - STEP / 2, STEP, STEP);
@@ -96,10 +96,10 @@ function draw() {
   if (state === 'play' && target && !(bug && same(bug, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
 }
 const busy = (c) => body.slice(0, -1).some((b) => same(b, c));
-function aim() {                               // to the place of the click, around itself
+function aim() {                               // to the place of the click. It does not dodge its own tail
   const h = body[0]; if (same(h, target)) { target = null; return; }
   const far = (c) => Math.abs(c.x - target.x) + Math.abs(c.y - target.y);
-  const ways = [dir, { x: dir.y, y: dir.x }, { x: -dir.y, y: -dir.x }].map((v) => ({ v, c: { x: h.x + v.x, y: h.y + v.y } })).filter(({ c }) => inside(c) && !busy(c));
+  const ways = [dir, { x: dir.y, y: dir.x }, { x: -dir.y, y: -dir.x }].map((v) => ({ v, c: { x: h.x + v.x, y: h.y + v.y } })).filter(({ c }) => inside(c));
   if (ways.length) dir = ways.reduce((a, b) => (far(b.c) < far(a.c) ? b : a)).v;
 }
 function tick() {
