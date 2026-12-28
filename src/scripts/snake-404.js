@@ -54,11 +54,16 @@ function bite(x, y) {                          // dots on the digits are never e
   p.on = false; wipe(p); eaten++; return 1;
 }
 function hatch() {                             // the bug: 6–14 steps from the head, not under the text, the digits or the snake
-  const h = body[0], shut = ['.nf__text', '.top__row'].map((q) => $(q).getBoundingClientRect());
+  const h = body[0], shut = [];                // the lines and buttons themselves: between them the bug may sit
+  document.querySelectorAll('.nf__text h1, .nf__text p, .nf__text .btn, .top__logo, .top__menu, .top__lang, .top__burger, .preview-badge').forEach((e) => {
+    const g = document.createRange(); g.selectNodeContents(e);
+    shut.push(...(e.matches('h1, p') ? g.getClientRects() : [e.getBoundingClientRect()]));
+  });
   const free = dots.map((p) => ({ x: p.x / STEP, y: p.y / STEP, p })).filter((c) => {
     const far = Math.abs(c.x - h.x) + Math.abs(c.y - h.y);
-    return !dots.some((q) => q.own && Math.abs(q.x - c.p.x) <= STEP && Math.abs(q.y - c.p.y) <= STEP) && far >= 6 && far <= 14 && c.x > 0 && c.y > 0 && c.p.x < W - 20 && c.p.y < H - 20 && !body.some((b) => same(b, c))
-      && !shut.some((r) => c.p.x > r.left - 20 && c.p.x < r.right + 20 && c.p.y > r.top - 20 && c.p.y < r.bottom + 20);
+    return far >= 6 && far <= 14 && c.x > 0 && c.y > 0 && c.p.x < W - 20 && c.p.y < H - 20 && !body.some((b) => same(b, c))
+      && !shut.some((r) => r.width && c.p.x > r.left - 14 && c.p.x < r.right + 14 && c.p.y > r.top - 14 && c.p.y < r.bottom + 14)   // the bug is 18 px: half 9 + 5 of air
+      && !dots.some((q) => q.own && Math.abs(q.x - c.p.x) <= STEP && Math.abs(q.y - c.p.y) <= STEP);
   });
   if (free.length) { const c = free[Math.floor(Math.random() * free.length)]; bug = { x: c.x, y: c.y, t: BUG_LIFE }; }
 }
