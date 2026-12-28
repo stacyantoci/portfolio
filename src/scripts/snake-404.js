@@ -56,6 +56,7 @@ function bite(x, y) {                          // dots on the digits are never e
 function hatch() {                             // the bug: 6–14 steps from the head, not under the text, the digits or the snake
   const h = body[0], shut = [];                // the lines and buttons themselves: between them the bug may sit
   document.querySelectorAll('.nf__text h1, .nf__text p, .nf__text .btn, .top__logo, .top__menu, .top__lang, .top__burger, .preview-badge').forEach((e) => {
+    if (getComputedStyle(e).visibility === 'hidden') return;   // the closed phone menu covers the whole screen
     const g = document.createRange(); g.selectNodeContents(e);
     shut.push(...(e.matches('h1, p') ? g.getClientRects() : [e.getBoundingClientRect()]));
   });
