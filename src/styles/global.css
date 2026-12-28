@@ -59,6 +59,23 @@ a:hover { color: var(--text-strong); }
 }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Tap area for things that look smaller than a finger (28.12): invisible, centred, at least --ctl-l (48) both ways; the look does not change. ::before, because ::after is taken by .stk and the menu wave */
+.tap { position: relative; }
+.tap::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, var(--ctl-l)); height: max(100%, var(--ctl-l)); transform: translate(-50%, -50%); }
+
+/* Scroll notes, a pair (28.12): "to cases" ↓ on the first screen, "to the top" ↑ in the footer of every page.
+   Handwritten word + a little line; a stroke runs along it in the direction the page will go. Up: the line stands above the word */
+.cue { display: grid; justify-items: center; gap: var(--sp-8); color: var(--text-muted); text-decoration: none; }
+.cue:hover { color: var(--text-muted); }
+.cue__word { font: var(--fw-regular) var(--note-size)/var(--note-lh) var(--font-note); white-space: nowrap; transform: rotate(-4deg); }
+.cue:hover .cue__word { text-decoration: underline; text-underline-offset: 4px; }
+.cue__line { position: relative; width: 2px; height: var(--sp-48); border-radius: var(--radius-pill); background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+.cue__line::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; transform: translateY(-100%); animation: cue 1.8s var(--ease) infinite; }
+.cue--up .cue__line { rotate: 180deg; }   /* the same stroke, upwards */
+@keyframes cue { 0% { transform: translateY(-100%); } 55% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+@media (max-width: 719px) { .cue__line { height: var(--sp-24); } }
+@media (prefers-reduced-motion: reduce) { .cue .cue__line::after { animation: none; transform: none; } }
+
 /* ───────── STICKERS — the action style (22.12). OUTLINE + HARD SHADOW = CLICKABLE.
    Sticker = outline (--stk-w, --stk-line) · white rim 4 px · hard shadow, no blur.
    Main action (CV): blue, white outline. Secondary (footer icons): white, #111 outline, blue outline on hover. ───────── */

@@ -61,6 +61,8 @@ export const ui = {
     '404.cta': 'Go to the home page',
     'footer.rights': 'All rights reserved.',
     'footer.contacts': 'Contacts',
+    'footer.up': 'back\nto top',
+    'footer.upLabel': 'Back to top',
   },
   uk: {
     'meta.title': 'Stacy Antoci — продуктова дизайнерка',
@@ -114,6 +116,8 @@ export const ui = {
     '404.cta': 'На головну',
     'footer.rights': 'Усі права захищені.',
     'footer.contacts': 'Контакти',
+    'footer.up': 'нагору',
+    'footer.upLabel': 'Нагору',
   },
 } as const;
 

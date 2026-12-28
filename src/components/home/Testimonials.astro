@@ -2,7 +2,7 @@
 /**
  * Home · Kind words (testimonials): a garland (decision 22.12, "wall + quotes").
  * A rope with bows on its ends sags under the cards (Verlet physics in the script); the mouse touches the rope — it sways.
- * Card = torn white paper on a wooden clothespin with a heart. Tap → recommendations on LinkedIn.
+ * Card = torn white paper on a wooden clothespin with a heart. The quote is handwritten, so it is not clickable; the signature → recommendations on LinkedIn (28.12).
  * Section background: a soft blue "wall" + two big quote marks hatched with the white pen, lying still under the cards.
  * 720–1023: the same garland in a wider strip that scrolls sideways and snaps to the card centre.
  * Phone (25.12): the rope stands still, one card hangs at its middle, the next one comes along the rope; goes round in both directions.
@@ -10,7 +10,6 @@
 import { type Lang, useTranslations } from '../../i18n/ui';
 import { tie } from '../../i18n/tie';
 import { testimonials, recommendationsUrl } from '../../data/testimonials';
-import { under } from '../../data/pen';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -27,12 +26,12 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
         <svg class="garland__rope" aria-hidden="true"><path class="rope" /><g class="bows" /></svg>
         <i class="g-q g-q1" aria-hidden="true" set:html={quote} /><i class="g-q g-q3" aria-hidden="true" set:html={quote} />
         {testimonials.map((q) => (
-          <a class="g-card" href={recommendationsUrl} target="_blank" rel="noopener" data-pill={t('testimonials.read')}>
+          <div class="g-card">
             <span class="g-pin" aria-hidden="true" set:html={heart} />
             <span class="g-sheet" aria-hidden="true"></span>
-            <q class="t-body-sm" set:html={tie(q.quote[lang])} />
-            <span class="g-who"><b class="t-body-sm mark drawn">{q.name[lang]}<Fragment set:html={under} /></b><small class="t-caption">{q.role[lang]}</small></span>
-          </a>
+            <q class="t-note" set:html={tie(q.quote[lang])} />
+            <a class="g-who" href={recommendationsUrl} target="_blank" rel="noopener" data-pill={t('testimonials.read')}><b class="t-button">{q.name[lang]}</b><small class="t-caption">{q.role[lang]}</small></a>
+          </div>
         ))}
       </div>
     </div>
@@ -52,12 +51,34 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     type Rope = { path: SVGPathElement; at: number[]; pts: P[]; N: number; seg: number; mouse: { x: number; y: number } | null };
     let rope: Rope | null = null;
 
+    // The paper fits its text (28.12): every card tries widths up to 20 px narrower or wider (a phone: 12 wider, so neighbours do not touch) and takes the one
+    // where the lines are the fullest and the last one is not a lonely word. Then all cards become as tall as the tallest one, so the signatures stand at the bottom.
+    const fit = () => {
+      cards.forEach((c) => {
+        const q = c.querySelector('q')!;
+        c.style.transform = 'none'; c.style.minHeight = ''; c.style.removeProperty('--card-w'); q.style.cssText = '';
+        const base = q.offsetWidth, pad = c.offsetWidth - base, lo = base - 20, hi = base + (innerWidth < 720 ? 12 : 20), range = document.createRange();
+        range.selectNodeContents(q);
+        let best = { cost: Infinity, w: base, wrap: 'wrap' };
+        for (const wrap of ['wrap', 'balance']) for (let w = lo; w <= hi; w += 4) {
+          q.style.width = w + 'px'; q.style.setProperty('text-wrap', wrap);
+          const left = q.getBoundingClientRect().left, rows = new Map<number, number>();
+          for (const r of range.getClientRects()) { const y = Math.round(r.top); rows.set(y, Math.max(rows.get(y) ?? 0, r.right - left)); }
+          const lines = [...rows.values()], last = lines.pop()!, W = Math.max(lo, Math.ceil(Math.max(last, ...lines)) + 1);
+          const cost = lines.reduce((a, l) => a + (W - l) ** 2, 0) / Math.max(1, lines.length) + Math.max(0, W * .35 - last) ** 2;
+          if (cost < best.cost - 1) best = { cost, w: W, wrap };
+        }
+        q.style.width = ''; q.style.setProperty('text-wrap', best.wrap); c.style.setProperty('--card-w', best.w + pad + 'px');
+      });
+      const h = Math.max(...cards.map((c) => c.offsetHeight)); cards.forEach((c) => { c.style.minHeight = h + 'px'; });
+    };
+
     // Phone: the strip has 63 places, scrolling starts in the middle; every card always takes the nearest of its own places, so it goes round without copies.
     let offPhone: (() => void) | null = null, place = -1;
     const phone = () => {
       const W = box.clientWidth, cw = Math.min(300, W - 32), step = cw + 16, Y = 36, EDGE = 16, k = EDGE / (W / 2) ** 2;   // Y — middle of the rope, its ends are EDGE higher
       const y = (x: number) => Y - k * x * x, N = cards.length, ALL = N * 21;   // x — from the middle of the screen
-      box.style.setProperty('--card-w', cw + 'px'); track.style.width = W + step * (ALL - 1) + 'px';
+      box.style.setProperty('--card-w', cw + 'px'); fit(); track.style.width = W + step * (ALL - 1) + 'px';
       track.querySelectorAll('.g-snap').forEach((s) => s.remove());
       for (let n = 0; n < ALL; n++) { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = W / 2 + n * step + 'px'; track.append(s); }
       if (place < 0) place = N * 10;
@@ -87,11 +108,11 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
       offPhone?.(); offPhone = null; (svg as SVGElement).style.cssText = '';
       if (innerWidth < 720) { rope = null; phone(); return; }
       const narrow = innerWidth < 1024, wrapW = box.clientWidth;
-      const cw = narrow ? Math.min(300, Math.round(innerWidth * .78)) : Math.min(300, Math.round(wrapW * .27));
-      box.style.setProperty('--card-w', cw + 'px');
+      const cw = narrow ? Math.min(340, Math.round(innerWidth * .78)) : Math.min(340, Math.round(wrapW * .27));
+      box.style.setProperty('--card-w', cw + 'px'); fit();
       const W = narrow ? GAP * 4 + cw * 3 : wrapW;
       track.style.width = narrow ? W + 'px' : '';
-      const FR = narrow ? cards.map((_, i) => (GAP + cw / 2 + i * (cw + GAP)) / W) : [.17, .5, .83];
+      const FR = narrow ? cards.map((_, i) => (GAP + cw / 2 + i * (cw + GAP)) / W) : [.2, .5, .8];   // wide window: about 40 px between the cards, the same GAP as in the strip, so they read as one group (28.12)
       track.querySelectorAll('.g-snap').forEach((s) => s.remove());
       if (narrow) FR.forEach((v) => { const s = document.createElement('i'); s.className = 'g-snap'; s.style.left = v * W + 'px'; track.appendChild(s); });
       const N = 41, ax = W * .02, bx = W * .98, ay = 36;
@@ -189,16 +210,15 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
   .rope { fill: none; stroke: var(--string); stroke-width: 1.5; stroke-linecap: round; }
 
   .g-card {
-    position: absolute; left: 0; top: 0; z-index: 1; width: var(--card-w, 300px); margin-left: calc(var(--card-w, 300px) / -2);
-    padding: var(--sp-32) var(--sp-24) var(--sp-24); transform-origin: 50% 0; text-decoration: none; color: inherit; will-change: transform;
+    position: absolute; left: 0; top: 0; z-index: 1; display: flex; flex-direction: column; width: var(--card-w, 300px); margin-left: calc(var(--card-w, 300px) / -2);
+    padding: var(--sp-32) var(--sp-24) var(--sp-24); transform-origin: 50% 0; will-change: transform;
   }
-  .g-card:hover { color: inherit; }
-  .g-card q { display: block; quotes: none; color: var(--text-muted); }
-  .g-card q :global(b) { font-weight: var(--fw-regular); color: var(--text-strong); }   /* the whole quote grey, only key words dark (same weight) — easy to scan */
-  .g-who { display: block; margin-top: var(--sp-16); }
-  .g-who b { position: relative; display: inline-block; color: var(--text-strong); }
-  .g-who :global(.m-under) { display: block; left: -3%; top: calc(100% - 2px); width: 106%; height: .5em; }   /* the same stroke as in the formula, but still */
-  .g-who small { display: block; margin-top: var(--sp-4); color: var(--text-muted); }
+  .g-card q { display: block; quotes: none; margin-bottom: var(--sp-24); color: var(--text-strong); -webkit-text-stroke: .35px currentColor; }   /* handwriting, a slightly thicker stroke, like the formula */
+  /* the quote leads: large and dark; the signature stands at the bottom of the card: name bold, almost as large as the quote, role small and grey (28.12) */
+  .g-who { display: block; margin-top: auto; padding-top: var(--sp-16); border-top: 1px solid var(--border); text-decoration: none; }   /* the thin line of the kit, as in the footer and the case card */
+  .g-who b { display: block; color: var(--text-strong); }
+  .g-who:hover b { text-decoration: underline; text-underline-offset: .2em; }
+  .g-who small { display: block; color: var(--text-muted); }
 
   /* torn paper: a picture (27.12) — white with fine grain, torn edges, 8 px of empty margin around. It used to be drawn live by SVG filters: Safari cut its shadow into a rectangle and jerked while scrolling.
      The shadow is the usual soft one and follows the torn edge */
@@ -236,7 +256,7 @@ const heart = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M15 27C5 19 
     .garland {
       overflow-x: auto; overflow-y: hidden; margin-inline: calc(-1 * var(--gutter)); scroll-snap-type: x mandatory;
       overscroll-behavior-x: contain; scrollbar-width: none; touch-action: auto;
-      padding-bottom: var(--sp-24); margin-bottom: calc(-1 * var(--sp-24));   /* room for the shadows and the quote mark: the strip clips */
+      padding-bottom: var(--sp-40); margin-bottom: calc(-1 * var(--sp-40));   /* room for the shadows and the quote mark: the strip clips. The soft shadow reaches 6 + 27 = 33 px down; with 24 it was cut in a straight line (28.12) */
     }
     .garland::-webkit-scrollbar { display: none; }
     .garland :global(.g-snap) { position: absolute; top: 0; width: 1px; height: 1px; scroll-snap-align: center; pointer-events: none; }

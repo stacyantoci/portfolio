@@ -23,22 +23,22 @@ const items: [Section, string][] = [
 ---
 <header class="top" data-current={current}>
   <div class="wrap top__row">
-    <a class="top__logo" href={home} aria-label={t('nav.home')}>
+    <a class="top__logo tap" href={home} aria-label={t('nav.home')}>
       <svg viewBox="0 0 63 44" width="46" height="32" aria-hidden="true" fill="currentColor"><path d="M38 33.4L58 33.4001L62.2383 44.0001H33.7539L38 33.4Z"/><path d="M48 9.5L54.0602 24.07H41.9482L48 9.5Z"/><path d="M12.9893 29.1006C12.9893 30.0726 13.1866 30.897 13.582 31.5732C14.0216 32.2072 14.8133 32.6931 15.9561 33.0312C17.0989 33.3694 18.7914 33.5391 21.0332 33.5391C22.9031 33.5391 24.3908 33.4606 25.4971 33.3076L21 43.999C20.989 43.999 20.9778 44 20.9668 44C16.9669 44 13.3845 43.5353 10.2197 42.6055C7.09885 41.6333 4.61569 40.0687 2.76953 37.9131C0.967404 35.7152 0.0664062 32.7777 0.0664062 29.1006H12.9893Z"/><path d="M21.0332 0C25.0329 1.90045e-05 28.5932 0.485976 31.7139 1.45801C34.0488 2.14406 36.0122 3.16529 37.6055 4.51855L33.29 14.7783L29.2998 14.7529C29.2998 13.7809 28.7911 13.0607 28.3516 12.4268C27.956 11.7928 27.1867 11.3069 26.0439 10.9688C24.9011 10.6306 23.2086 10.4609 20.9668 10.4609C18.7691 10.4609 17.0764 10.567 15.8896 10.7783C14.7472 10.9896 13.9561 11.3697 13.5166 11.9189C13.121 12.4261 12.9229 13.1665 12.9229 14.1387C12.9229 14.8148 13.1211 15.3645 13.5166 15.7871C13.9123 16.1674 14.6816 16.4838 15.8242 16.7373C16.9671 16.9909 18.6596 17.2242 20.9014 17.4355L27.165 17.9424C28.8371 18.0837 30.3478 18.2921 31.6973 18.5664L27.915 27.5576C27.5355 27.3559 27.0228 27.1923 26.374 27.0723C25.2751 26.8187 23.5162 26.5863 21.0986 26.375L14.835 25.8037C10.8351 25.4656 7.75829 24.7685 5.60449 23.7119C3.45065 22.613 1.97773 21.2604 1.18652 19.6543C0.395376 18.0483 5.44206e-05 16.2308 0 14.2021C0 11.4971 0.505623 9.23545 1.5166 7.41797C2.57149 5.60058 4.04362 4.16311 5.93359 3.10645C7.8237 2.0075 10.0443 1.22568 12.5938 0.760742C15.1871 0.253582 18.0004 0 21.0332 0Z"/></svg>
     </a>
 
     <nav class="top__pill top__menu t-body-sm" id="top-menu" aria-label={t('nav.sections')}>
       {items.map(([id, label]) => (
-        <a href={`${home}#${id}`} data-sec={id} class:list={{ on: current === id }} aria-current={current === id ? 'true' : undefined}>{label}</a>
+        <a href={`${home}#${id}`} data-sec={id} class:list={['tap', { on: current === id }]} aria-current={current === id ? 'true' : undefined}>{label}</a>
       ))}
       <span class="top__ind" aria-hidden="true"></span>
-      <a class="top__menu-lang" href={otherUrl} hreflang={other} lang={other}>{t('nav.otherLang')}</a>
+      <a class="top__menu-lang tap" href={otherUrl} hreflang={other} lang={other}>{t('nav.otherLang')}</a>
     </nav>
 
     <div class="top__right">
-      <a class="top__pill top__lang t-body-sm" href={otherUrl} hreflang={other} lang={other} aria-label={t('nav.switchLang')}>{languages[other]}</a>
+      <a class="top__pill top__lang tap t-body-sm" href={otherUrl} hreflang={other} lang={other} aria-label={t('nav.switchLang')}>{languages[other]}</a>
       {contacts.cv && <a class="top__pill top__cv stk stk--primary t-button" href={contacts.cv} target="_blank" rel="noopener">CV</a>}
-      <button class="top__pill top__burger" type="button" aria-label={t('nav.menu')} aria-expanded="false" aria-controls="top-menu"><span></span><span></span></button>
+      <button class="top__pill top__burger tap" type="button" aria-label={t('nav.menu')} aria-expanded="false" aria-controls="top-menu"><span></span><span></span></button>
     </div>
   </div>
 </header>
