@@ -13,15 +13,19 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, body, dir, queue, target, state, timer = 0;
+let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
+const bugs = (forms, lang) => {                 // plural forms; none caught: nothing to say
+  const f = forms.split('|'), i = { one: 0, few: 1 }[new Intl.PluralRules(lang).select(caught)] ?? f.length - 1;
+  return caught ? f[i].replace('{n}', caught) : '';
+};
 const say = () => {
   const fill = (x) => x.replace('{n}', pct());
   hint.setAttribute('aria-live', state === 'play' && !paused ? 'off' : 'polite');       // the counter is not read out at every step
   face.style.display = state === 'wait' || won ? '' : 'none';
   mood.textContent = won ? words.full : state === 'end' ? words.good : state === 'play' ? '' : words.hungry;
-  hint.textContent = state === 'end' ? (won ? words.win : fill(words.score)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
+  hint.textContent = state === 'end' ? (won ? words.win : fill(words.score) + bugs(words.bugs, document.documentElement.lang)) : state === 'play' ? fill(paused ? words.paused : words.score) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
   again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
@@ -32,7 +36,7 @@ function setup() {
   W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
-  state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false;
+  state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false; caught = 0;
   again.hidden = false; button.style.minWidth = '';                          // one width for all three words, so the buttons do not shift
   button.style.minWidth = Math.max(...[words.pause, words.go, words.again].map((x) => { button.textContent = x; return Math.ceil(button.getBoundingClientRect().width); })) + 'px';
   say();
@@ -114,7 +118,7 @@ function tick() {
   grow += bite(h.x, h.y) + bite(h.x + dir.y, h.y + dir.x) + bite(h.x - dir.y, h.y - dir.x);
   if (grow >= GROW) grow -= GROW; else body.pop();
   if (bug) {
-    if (same(h, bug)) { for (let y = -BUG_R; y <= BUG_R; y++) for (let x = -BUG_R; x <= BUG_R; x++) if (x * x + y * y <= BUG_R * BUG_R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
+    if (same(h, bug)) { caught++; for (let y = -BUG_R; y <= BUG_R; y++) for (let x = -BUG_R; x <= BUG_R; x++) if (x * x + y * y <= BUG_R * BUG_R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
     else if ((bug.t -= 1 / speed) <= 0) { bug = null; bugAt = BUG_EVERY; }
   } else if ((bugAt -= 1 / speed) <= 0) hatch();
   if (eaten / total >= FULL) { won = true; return over(); }
