@@ -27,8 +27,8 @@ const say = () => {
   face.style.display = state === 'play' ? 'none' : '';
   // after the game: mood + dots, then the bugs (the second line on a phone). No bugs: mood, then the dots
   const got = won ? words.win : fill(words.score), more = bugs(words.bugs, document.documentElement.lang), feel = won ? words.full : words.good;
-  mood.textContent = state === 'end' ? (more ? `${feel} ${got},` : feel) : state === 'play' ? '' : words.hungry;
-  hint.textContent = state === 'end' ? more || got : state === 'play' ? (paused ? fill(words.paused) : got) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
+  mood.textContent = state === 'end' ? (more ? `${feel} ${got},` : feel) : paused ? words.paused : words.hungry;
+  hint.textContent = state === 'end' ? more || got : state === 'play' ? got : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
   button.textContent = state === 'wait' ? words.play : state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
