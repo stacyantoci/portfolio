@@ -13,7 +13,7 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let thick;                                        // thickness of the snake, 12–18 px, in proportion to the digits; the same at the start and in the game
+let tail, thick;                                        // thickness of the snake, 12–18 px, in proportion to the digits; the same at the start and in the game
 let W, H, ox, oy, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
@@ -58,10 +58,11 @@ function setup() {
   let leg = Math.round(xs) - 6, bar = base - 4; while (ink(leg, bar)) leg--;   // the left edge of the leg
   while (!ink(leg - 10, bar)) bar--;                                       // the bottom of the bar
   let top = bar; while (ink(leg - 10, top)) top--;                         // the top of the bar
-  // the snake is in proportion to the 4: 12–18 px thick, as long as the hole inside it, at least 2 cells
+  // the snake is in proportion to the 4: 12–18 px thick, as long as the window inside it is wide
   thick = Math.min(18, Math.max(12, 2 * Math.round((12 + (f - 181) / 58) / 2)));
-  let end = leg - 6; while (!ink(end, top - 1 - thick)) end--;
-  const long = Math.max(2, Math.floor((leg - end - thick - 2) / STEP) + 1), hx = leg - 1 - thick / 2, hy = top - 1 - thick / 2;
+  let end = leg - 6; while (!ink(end, top - 1)) end--;                     // the left corner of the window inside the 4, at its bottom
+  const wide = leg - end, long = Math.max(2, Math.floor((wide - thick) / STEP) + 1), hx = leg - 1 - thick / 2, hy = top - 1 - thick / 2;
+  tail = Math.max(0, wide - (long - 1) * STEP - thick);                    // the tail is longer by as much as the snake needs to fill the window; the rest hides under the digit
   // the grid of dots shifts by up to 10 px, so that its cells fall right on the bar: 2 px from it and from the leg
   ox = hx - Math.round(hx / STEP) * STEP; oy = hy - Math.round(hy / STEP) * STEP;
   cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1; s.translate(ox, oy);
@@ -105,6 +106,10 @@ function draw() {
   // a dark outline of 2 px, a light body; neighbour cells are joined
   const cells = (c, i, color, h) => {
     const x = c.x * STEP, y = c.y * STEP; s.fillStyle = color; s.fillRect(x - h, y - h, h * 2, h * 2);
+    if (i === body.length - 1 && i) {                                       // the tail is a little longer than its cell
+      const n = body[i - 1], dx = (c.x - n.x + cols + 1) % cols - 1, dy = (c.y - n.y + rows + 1) % rows - 1;
+      s.fillRect(x - h - (dx < 0 ? tail : 0), y - h - (dy < 0 ? tail : 0), h * 2 + (dx ? tail : 0), h * 2 + (dy ? tail : 0));
+    }
     for (const b of [body[i - 1], body[i + 1]]) {
       if (!b) continue;
       const dx = (b.x - c.x + cols + 1) % cols - 1, dy = (b.y - c.y + rows + 1) % rows - 1;
