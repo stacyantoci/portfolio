@@ -52,10 +52,9 @@ function setup() {
   // the place of the snake is read from the digits themselves: under the bar of the 4, 2 px from its stem. The grid of dots shifts by up to 10 px, so that a cell falls right here
   const ink = (x, y) => px[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 127;
   const mid = r.top + r.height * .5, low = r.top + r.height * .98;
-  let xs = r.left + f * .45, xz, bar, base;
+  let xs = r.left + f * .45, xz, base;
   while (ink(xs, mid)) xs++; xz = xs; while (!ink(xz, mid)) xz++;          // the right edge of the 4 and the left edge of the 0
   const seat = Math.round(Math.min(xs + PX * 5, (xs + xz) / 2));
-  bar = mid; while (!ink(xs + 2, bar)) bar++;                              // the top of the bar
   base = low - f * .08; while (ink(xs - 4, base)) base++;                  // the bottom of the 4
   base = Math.round(base); ox = seat - Math.round(seat / STEP) * STEP; oy = base - Math.round(base / STEP) * STEP;
   cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
@@ -64,9 +63,10 @@ function setup() {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP + ox, y = j * STEP + oy; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
-  // the head at the bottom of the digits looks at the buttons; the body goes under the bar of the 4, the tail shows above it
-  const hx = Math.round(seat / STEP), hy = Math.round(base / STEP), long = Math.max(START, Math.ceil((base - bar) / STEP + 2.3));
-  body = Array.from({ length: long }, (_, i) => ({ x: hx, y: hy - i })); dir = { x: 0, y: 1 }; queue = []; target = null;
+  // the head at the bottom of the digits looks at the buttons; the body goes under the bar of the 4
+  const hx = Math.round(seat / STEP), hy = Math.round(base / STEP), tip = base - (START - 1) * STEP - 8;
+  const stub = !ink(xs + 4, tip) && ink(xs + 4, tip + 12);                 // only a stub of the tail above the bar: one cell less
+  body = Array.from({ length: START - stub }, (_, i) => ({ x: hx, y: hy - i })); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
