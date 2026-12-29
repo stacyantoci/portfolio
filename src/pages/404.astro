@@ -9,6 +9,7 @@ import Header from '../components/Header.astro';
 import Button from '../components/ui/Button.astro';
 import { type Lang, useTranslations } from '../i18n/ui';
 import { url } from '../i18n/utils';
+import snake from '../scripts/snake-404.js?raw';
 
 const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   const t = useTranslations(lang);
@@ -45,11 +46,9 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
       document.querySelectorAll('.nf__lang a[hreflang]').forEach((a) => { a.href = `${location.pathname}?lang=${a.hreflang}`; });
     })();
   </script>
+  {/* inside the page, not a file of its own: a page kept by the browser would ask for a file that a newer deploy has removed (29.12) */}
+  <script is:inline set:html={`(() => {\n${snake}\n})();`}></script>
 </BaseLayout>
-
-<script>
-  import '../scripts/snake-404.js';
-</script>
 
 <style>
   :global(html:has(.nf)), :global(body:has(.nf)) { height: 100%; overflow: hidden; overscroll-behavior: none; }
