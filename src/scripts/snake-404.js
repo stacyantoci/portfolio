@@ -49,24 +49,27 @@ function setup() {
   g.font = `800 ${st.fontSize} 'Fixel D'`; if ('letterSpacing' in g) g.letterSpacing = st.letterSpacing;
   g.fillText('404', r.left, r.top + r.height / 2 - f / 2 + f * .8516);   // Fixel: ascent 85.16 %
   const px = g.getImageData(0, 0, W, H).data;
-  // the place of the snake is read from the digits themselves: under the bar of the 4, 2 px from its stem. The grid of dots shifts by up to 10 px, so that a cell falls right here
+  // the place of the snake is read from the digits themselves: under the left bar of the first 4, 2 px from it. The grid of dots shifts by up to 10 px, so that a cell falls right here
   const ink = (x, y) => px[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 127;
-  const mid = r.top + r.height * .5, low = r.top + r.height * .98;
-  let xs = r.left + f * .45, xz, base;
-  while (ink(xs, mid)) xs++; xz = xs; while (!ink(xz, mid)) xz++;          // the right edge of the 4 and the left edge of the 0
-  const seat = Math.round(Math.min(xs + PX * 5, (xs + xz) / 2));
-  base = low - f * .08; while (ink(xs - 4, base)) base++;                  // the bottom of the 4
-  base = Math.round(base); ox = seat - Math.round(seat / STEP) * STEP; oy = base - Math.round(base / STEP) * STEP;
+  const mid = r.top + r.height * .5;
+  let xs = r.left + f * .45, xz, base = r.top + r.height * .9;
+  while (ink(xs, mid)) xs++; xz = xs; while (!ink(xz, mid)) xz++;          // the right edge of the leg of the 4 and the left edge of the 0
+  while (ink(xs - 4, base)) base++;                                        // the bottom of the 4
+  let leg = xs - 6, bar = base - 4, end; while (ink(leg, bar)) leg--;      // the left edge of the leg
+  while (!ink(leg - 10, bar)) bar--;                                       // the bottom of the bar
+  end = leg - 10; while (ink(end, bar - 4)) end--;
+  const shelf = leg - end >= (START - 1) * STEP;                           // does the snake fit under the bar: on a computer yes, on a phone no
+  const seat = Math.round(shelf ? leg + 1 - PX * 5 : Math.min(xs + PX * 5, (xs + xz) / 2)), lie = Math.round(bar + 1 + PX * 5);
+  ox = seat - Math.round(seat / STEP) * STEP; oy = lie - Math.round(lie / STEP) * STEP;
   cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
   s.translate(ox, oy);
   dots = [];
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP + ox, y = j * STEP + oy; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
-  // the head at the bottom of the digits looks at the buttons; the body goes under the bar of the 4
-  const hx = Math.round(seat / STEP), hy = Math.round(base / STEP), tip = base - (START - 1) * STEP - 8;
-  const stub = !ink(xs + 4, tip) && ink(xs + 4, tip + 12);                 // only a stub of the tail above the bar: one cell less
-  body = Array.from({ length: START - stub }, (_, i) => ({ x: hx, y: hy - i })); dir = { x: 0, y: 1 }; queue = []; target = null;
+  // it looks down, at the buttons. Computer: lies under the bar, the head hangs by the leg. Phone: crawls under the leg, the head is on the other side
+  const hx = Math.round(seat / STEP), hy = Math.round(lie / STEP), row = (n) => Array.from({ length: n }, (_, i) => ({ x: hx - i, y: hy }));
+  body = shelf ? [{ x: hx, y: hy + 1 }, ...row(START - 1)] : row(START); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
