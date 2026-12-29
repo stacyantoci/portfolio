@@ -60,7 +60,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__field { position: absolute; inset: 0; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   .nf__dots { position: absolute; left: 0; top: 0; }
 
-  .nf__mid { position: absolute; inset: 72px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-16) var(--gutter); text-align: center; pointer-events: none; }
+  .nf__mid { position: absolute; inset: 72px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-16) var(--gutter) min(var(--sp-96), 11svh); text-align: center; pointer-events: none; }
   .nf__mid--back { z-index: 1; }
   .nf__mid--front { z-index: 3; }
   .nf__mid :global(a), .nf__mid :global(button) { pointer-events: auto; }
@@ -75,5 +75,5 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
-  @media (max-height: 520px) { .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
+  @media (max-height: 520px) { .nf__mid { padding-bottom: var(--sp-16); } .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>
