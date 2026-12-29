@@ -69,8 +69,8 @@ function setup() {
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP + ox, y = j * STEP + oy; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
-  // lies inside the first 4, on its bar, and looks down, at the buttons
-  body = Array.from({ length: long }, (_, i) => ({ x: Math.round(hx / STEP) - i, y: Math.round(hy / STEP) })); dir = { x: 0, y: 1 }; queue = []; target = null;
+  // lies inside the first 4, on its bar, eyes up, sets off upwards
+  body = Array.from({ length: long }, (_, i) => ({ x: Math.round(hx / STEP) - i, y: Math.round(hy / STEP) })); dir = { x: 0, y: -1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -127,7 +127,8 @@ function aim() {                               // to the place of the click. It 
 }
 function tick() {
   if (document.hidden || paused || $('.top.is-open')) return;   // waits while the tab is hidden or the phone menu is open
-  if (queue.length) { const q = queue.shift(); if (q.x !== -dir.x || q.y !== -dir.y) dir = q; } else if (target) aim();
+  if (queue.length) { const q = queue.shift(); if (!same(wrap({ x: body[0].x + q.x, y: body[0].y + q.y }), body[1])) dir = q; }   // not back into its own neck, any other way is free
+  else if (target) aim();
   const h = wrap({ x: body[0].x + dir.x, y: body[0].y + dir.y });            // over the edge: comes out on the other side
   if (busy(h)) return over();
   body.unshift(h);
