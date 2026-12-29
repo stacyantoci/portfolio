@@ -71,10 +71,10 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
   @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
   @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
-  /* as wide as the block: from edge to edge of the heading */
+  /* phone: as wide as the block, from edge to edge of the heading */
   .nf__btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
   .nf__again { display: grid; }
-  @media (min-width: 720px) { .nf__hint { margin-bottom: var(--sp-32); } .nf__btns { gap: var(--sp-16); } }
+  @media (min-width: 720px) { .nf__hint { margin-bottom: var(--sp-32); } .nf__btns { gap: var(--sp-16); grid-template-columns: repeat(2, 248px); justify-content: center; } }   /* computer: 240 px each + the white rim */
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
   @media (max-height: 520px) { .nf__mid { padding-bottom: var(--sp-16); } .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>
