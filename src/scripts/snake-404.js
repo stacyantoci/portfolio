@@ -7,7 +7,7 @@
 const $ = (s) => document.querySelector(s);
 const mood = $('.nf__mood'), face = $('.nf__face'), hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
-const STEP = 20, PX = 2, START = 5, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
+const STEP = 20, PX = 2, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
