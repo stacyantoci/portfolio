@@ -70,6 +70,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: var(--body-lg-lh); color: var(--text); font-variant-numeric: tabular-nums; }
   .nf__face { display: inline; position: absolute; width: 22px; height: 31px; margin: -1px 0 0 10px; overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; filter: url(#ruchka); }   /* Stacy's smiley, drawn with the pen; hidden while the game runs */
   /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
+  @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
   @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
   @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
   .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
