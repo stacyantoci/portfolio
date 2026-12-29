@@ -13,6 +13,7 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
+let slim = false;                                // small digits (a phone): the snake is slimmer, 12 px instead of 16, and starts with 4 cells, not 5
 let W, H, ox, oy, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
@@ -59,7 +60,8 @@ function setup() {
   while (!ink(leg - 10, bar)) bar--;                                       // the bottom of the bar
   end = leg - 10; while (ink(end, bar - 4)) end--;
   const shelf = leg - end >= (START - 1) * STEP;                           // does the snake fit under the bar: on a computer yes, on a phone no
-  const seat = Math.round(shelf ? leg + 1 - PX * 5 : Math.min(xs + PX * 5, (xs + xz) / 2)), lie = Math.round(bar + 1 + PX * 5);
+  slim = !shelf;
+  const off = PX + (slim ? 6 : 8), seat = Math.round(shelf ? leg + 1 - off : Math.min(xs + off, (xs + xz) / 2)), lie = Math.round(bar + 1 + off);
   ox = seat - Math.round(seat / STEP) * STEP; oy = lie - Math.round(lie / STEP) * STEP;
   cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
   s.translate(ox, oy);
@@ -69,7 +71,7 @@ function setup() {
   total = dots.filter((p) => !p.own).length;
   // it looks down, at the buttons. Computer: lies under the bar, the head hangs by the leg. Phone: crawls under the leg, the head is on the other side
   const hx = Math.round(seat / STEP), hy = Math.round(lie / STEP), row = (n) => Array.from({ length: n }, (_, i) => ({ x: hx - i, y: hy }));
-  body = shelf ? [{ x: hx, y: hy + 1 }, ...row(START - 1)] : row(START); dir = { x: 0, y: 1 }; queue = []; target = null;
+  body = shelf ? [{ x: hx, y: hy + 1 }, ...row(START - 1)] : row(START - 1); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -101,22 +103,23 @@ function draw() {
   if (bug && (bug.t > 2 || Math.floor(bug.t * 5) % 2)) {                     // blinks for the last 2 s
     s.fillStyle = INK; BUG.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') s.fillRect(bug.x * STEP - 9 + x * 3, bug.y * STEP - 9 + y * 3, 3, 3); }));
   }
+  const N = STEP / PX, m = slim ? 2 : 1, half = STEP / 2 - m * PX;
   body.forEach((c, i) => {
-    const X = c.x * STEP - 10, Y = c.y * STEP - 10, near = [body[i - 1], body[i + 1]].filter(Boolean);
+    const X = c.x * STEP - STEP / 2, Y = c.y * STEP - STEP / 2, near = [body[i - 1], body[i + 1]].filter(Boolean);
     const open = (dx, dy) => near.some((b) => (b.x - c.x + cols + 1) % cols - 1 === dx && (b.y - c.y + rows + 1) % rows - 1 === dy);
     const L = open(-1, 0), R = open(1, 0), U = open(0, -1), D = open(0, 1);
-    for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) {
-      const l = x === 0, r = x === 9, u = y === 0, b = y === 9;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const l = x < m, r = x >= N - m, u = y < m, b = y >= N - m;
       if ((l || r) && (u || b)) continue;
       if ((l && !L) || (r && !R) || (u && !U) || (b && !D)) continue;
-      const edge = (x === 1 && !L) || (x === 8 && !R) || (y === 1 && !U) || (y === 8 && !D);
-      const spot = i % 2 === 1 && x > 3 && x < 6 && y > 3 && y < 6;
+      const edge = (x === m && !L) || (x === N - m - 1 && !R) || (y === m && !U) || (y === N - m - 1 && !D);
+      const spot = i % 2 === 1 && Math.abs(x - N / 2 + .5) < 1 && Math.abs(y - N / 2 + .5) < 1;
       s.fillStyle = edge || spot ? DARK : PEACH; s.fillRect(X + x * PX, Y + y * PX, PX, PX);
     }
   });
-  const h = body[0], cx = h.x * STEP, cy = h.y * STEP;
+  const h = body[0], cx = h.x * STEP, cy = h.y * STEP, eye = half > 6 ? 4 : 3;
   s.fillStyle = INK;
-  for (const k of [-1, 1]) s.fillRect(cx + dir.x * 3 + (dir.y ? k * 4 : 0) - 2, cy + dir.y * 3 + (dir.x ? k * 4 : 0) - 2, 4, 4);
+  for (const k of [-1, 1]) s.fillRect(cx + dir.x * 3 + (dir.y ? k * half / 2 : 0) - eye / 2, cy + dir.y * 3 + (dir.x ? k * half / 2 : 0) - eye / 2, eye, eye);
   if (state === 'play' && target && !(bug && same(bug, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
 }
 const busy = (c) => body.slice(0, -1).some((b) => same(b, c));
