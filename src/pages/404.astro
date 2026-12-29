@@ -71,7 +71,6 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
   @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
   @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
-  @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
   /* as wide as the block: from edge to edge of the heading */
   .nf__btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
   .nf__again { display: grid; }
