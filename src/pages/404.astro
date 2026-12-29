@@ -30,7 +30,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
             <p class="t-body-lg nf__hint"><span class="nf__mood"></span>{' '}<span><span class="nf__say"></span><svg class="nf__face" viewBox="0 0 22 31" aria-hidden="true"><path d="M6 2v6M14 3l1.5 6" /><path d="M1.5 19C4 26 8 29.5 11.5 29.5S18 27 21 22" /></svg></span></p>
-            <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again"><Button variant="secondary">{t('404.play')}</Button></span></div>
+            <div class="nf__btns"><Button size="lg" href={url(lang)}>{t('404.cta')}</Button><span class="nf__again"><Button variant="secondary" size="lg">{t('404.play')}</Button></span></div>
           </div>
         </div>
       </div>
@@ -72,7 +72,10 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
   @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
   @media (max-width: 540px) and (pointer: fine) { .nf__hint { min-height: calc(3 * var(--body-lg-lh)); } }   /* the longer control line for a keyboard takes one more line here */
-  .nf__btns { display: flex; justify-content: center; gap: var(--sp-12); }
+  /* as wide as the block: from edge to edge of the heading */
+  .nf__btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
+  .nf__again { display: grid; }
+  @media (min-width: 720px) { .nf__hint { margin-bottom: var(--sp-32); } .nf__btns { gap: var(--sp-16); } }
   @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
   @media (max-height: 520px) { .nf__mid { padding-bottom: var(--sp-16); } .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>
