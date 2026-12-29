@@ -13,7 +13,7 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
-let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
+let W, H, ox, oy, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
 const bugs = (forms, lang) => {                 // plural forms; none caught: nothing to say
@@ -35,7 +35,7 @@ const wipe = (p) => d.clearRect(p.x - STEP / 2, p.y - STEP / 2, STEP, STEP);
 
 function setup() {
   clearInterval(timer); timer = 0;
-  W = innerWidth; H = innerHeight; cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1;   // a cell = a dot
+  W = innerWidth; H = innerHeight;
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
   state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false; caught = 0;
@@ -49,11 +49,24 @@ function setup() {
   g.font = `800 ${st.fontSize} 'Fixel D'`; if ('letterSpacing' in g) g.letterSpacing = st.letterSpacing;
   g.fillText('404', r.left, r.top + r.height / 2 - f / 2 + f * .8516);   // Fixel: ascent 85.16 %
   const px = g.getImageData(0, 0, W, H).data;
+  // the place of the snake is read from the digits themselves: under the bar of the 4, 2 px from its stem. The grid of dots shifts by up to 10 px, so that a cell falls right here
+  const ink = (x, y) => px[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 127;
+  const mid = r.top + r.height * .5, low = r.top + r.height * .98;
+  let xs = r.left + f * .45, xz, bar, base;
+  while (ink(xs, mid)) xs++; xz = xs; while (!ink(xz, mid)) xz++;          // the right edge of the 4 and the left edge of the 0
+  const seat = Math.round(Math.min(xs + PX * 5, (xs + xz) / 2));
+  bar = mid; while (!ink(xs + 2, bar)) bar++;                              // the top of the bar
+  base = low - f * .08; while (ink(xs - 4, base)) base++;                  // the bottom of the 4
+  base = Math.round(base); ox = seat - Math.round(seat / STEP) * STEP; oy = base - Math.round(base / STEP) * STEP;
+  cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
+  s.translate(ox, oy);
   dots = [];
-  for (let y = 0; y <= H; y += STEP) for (let x = 0; x <= W; x += STEP) dots.push({ x, y, on: true, own: x < W && y < H && px[(y * W + x) * 4 + 3] > 100 });
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP + ox, y = j * STEP + oy; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
-  body = Array.from({ length: START }, (_, i) => ({ x: START + 1 - i, y: 5 })); dir = { x: 1, y: 0 }; queue = []; target = null;
+  // the head at the bottom of the digits looks at the buttons; the body goes under the bar of the 4, the tail shows above it
+  const hx = Math.round(seat / STEP), hy = Math.round(base / STEP), long = Math.max(START, Math.ceil((base - bar) / STEP + 2.3));
+  body = Array.from({ length: long }, (_, i) => ({ x: hx, y: hy - i })); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -70,7 +83,7 @@ function hatch() {                             // the bug: 6–14 steps from the
     const g = document.createRange(); g.selectNodeContents(e);
     shut.push(...(e.matches('h1, p') ? g.getClientRects() : [e.getBoundingClientRect()]));
   });
-  const free = dots.map((p) => ({ x: p.x / STEP, y: p.y / STEP, p })).filter((c) => {
+  const free = dots.map((p) => ({ x: p.i, y: p.j, p })).filter((c) => {
     const far = Math.abs(c.x - h.x) + Math.abs(c.y - h.y);
     return far >= 6 && far <= 14 && c.x > 0 && c.y > 0 && c.p.x < W - 20 && c.p.y < H - 20 && !body.some((b) => same(b, c))
       && !shut.some((r) => r.width && c.p.x > r.left - 14 && c.p.x < r.right + 14 && c.p.y > r.top - 14 && c.p.y < r.bottom + 14)   // the bug is 18 px: half 9 + 5 of air
@@ -81,7 +94,7 @@ function hatch() {                             // the bug: 6–14 steps from the
 const BUG = ['.1..1.', '..11..', '1.11.1', '.1111.', '1.11.1', '.1..1.'];   // 6 × 6 "pixels" of 3 px
 // 8 bit: a cell = 10 × 10 "pixels" of 2 px
 function draw() {
-  s.clearRect(0, 0, W, H);
+  s.clearRect(-20, -20, W + 40, H + 40);
   if (bug && (bug.t > 2 || Math.floor(bug.t * 5) % 2)) {                     // blinks for the last 2 s
     s.fillStyle = INK; BUG.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') s.fillRect(bug.x * STEP - 9 + x * 3, bug.y * STEP - 9 + y * 3, 3, 3); }));
   }
@@ -132,9 +145,9 @@ function over() {
   say();
   // the dots of 404 stay as they are. Won: the rest of the background goes, only 404 is left
   const list = won ? dots.filter((p) => p.on && !p.own) : [], show = wipe;
-  if (still) { s.clearRect(0, 0, W, H); list.forEach(show); return; }
+  if (still) { s.clearRect(-20, -20, W + 40, H + 40); list.forEach(show); return; }
   let n = 0; timer = setInterval(() => {       // as on the Nokia: blinks and is gone
-    if (++n % 2) s.clearRect(0, 0, W, H); else draw();
+    if (++n % 2) s.clearRect(-20, -20, W + 40, H + 40); else draw();
     if (n < 7) return;
     clearInterval(timer); timer = 0;
     const t0 = performance.now(), left = list.slice();
@@ -168,7 +181,7 @@ field.addEventListener('pointermove', (e) => {
   if (state === 'wait' || last.x !== v[0] || last.y !== v[1]) turn(...v);
 });
 field.addEventListener('pointerup', (e) => {
-  if (from && !moved && start()) { queue = []; target = { x: Math.min(cols - 1, Math.round(e.clientX / STEP)), y: Math.min(rows - 1, Math.round(e.clientY / STEP)) }; }
+  if (from && !moved && start()) { queue = []; target = { x: Math.min(cols - 1, Math.max(0, Math.round((e.clientX - ox) / STEP))), y: Math.min(rows - 1, Math.max(0, Math.round((e.clientY - oy) / STEP))) }; }
   from = null;
 });
 field.addEventListener('pointercancel', () => { from = null; });
