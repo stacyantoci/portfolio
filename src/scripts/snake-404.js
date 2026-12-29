@@ -59,10 +59,10 @@ function setup() {
   let leg = xs - 6, bar = base - 4, end; while (ink(leg, bar)) leg--;      // the left edge of the leg
   while (!ink(leg - 10, bar)) bar--;                                       // the bottom of the bar
   end = leg - 10; while (ink(end, bar - 4)) end--;
-  const shelf = leg - end >= (START - 1) * STEP;                           // does the snake fit under the bar: on a computer yes, on a phone no
+  const room = base - bar - 1, shelf = room >= STEP * 2 - PX * 2 && leg - end >= (START - 1) * STEP;   // is there room under the bar for a snake with its head down: a computer yes, a phone no
   slim = !shelf;
-  const off = PX + (slim ? 6 : 8), seat = Math.round(shelf ? leg + 1 - off : Math.min(xs + off, (xs + xz) / 2)), lie = Math.round(bar + 1 + off);
-  ox = seat - Math.round(seat / STEP) * STEP; oy = lie - Math.round(lie / STEP) * STEP;
+  const thick = slim ? 6 : 8, seat = Math.round(shelf ? leg + 1 - PX - thick : Math.min(xs + PX + thick, (xs + xz) / 2)), low = Math.round(base) - 1 - thick;   // the bottom of the snake is exactly on the baseline of the digits
+  ox = seat - Math.round(seat / STEP) * STEP; oy = low - Math.round(low / STEP) * STEP;
   cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
   s.translate(ox, oy);
   dots = [];
@@ -70,8 +70,8 @@ function setup() {
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
   // it looks down, at the buttons. Computer: lies under the bar, the head hangs by the leg. Phone: crawls under the leg, the head is on the other side
-  const hx = Math.round(seat / STEP), hy = Math.round(lie / STEP), row = (n) => Array.from({ length: n }, (_, i) => ({ x: hx - i, y: hy }));
-  body = shelf ? [{ x: hx, y: hy + 1 }, ...row(START - 1)] : row(START - 1); dir = { x: 0, y: 1 }; queue = []; target = null;
+  const hx = Math.round(seat / STEP), hy = Math.round(low / STEP), down = shelf ? Math.floor((room + PX * 2) / STEP) - 1 : 0, long = slim && xs - leg < 32 ? START - 1 : START;   // down: how many cells the head hangs; on a phone the leg is narrow, 4 cells are enough
+  body = Array.from({ length: long }, (_, i) => ({ x: hx - Math.max(0, i - down), y: hy - Math.min(i, down) })); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
