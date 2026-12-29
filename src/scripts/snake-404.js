@@ -28,7 +28,7 @@ const say = () => {
   const got = won ? words.win : fill(words.score), more = bugs(words.bugs, document.documentElement.lang), feel = won ? words.full : words.good;
   mood.textContent = state === 'end' ? (more ? `${feel} ${got},` : feel) : state === 'play' ? '' : words.hungry;
   hint.textContent = state === 'end' ? more || got : state === 'play' ? (paused ? fill(words.paused) : got) : matchMedia('(pointer: coarse)').matches ? words.touch : words.keys;
-  again.hidden = state === 'wait'; button.textContent = state === 'end' ? words.again : paused ? words.go : words.pause;
+  button.textContent = state === 'wait' ? words.play : state === 'end' ? words.again : paused ? words.go : words.pause;
 };
 const dot = (p, r, c) => { d.fillStyle = c; d.beginPath(); d.arc(p.x, p.y, r, 0, 7); d.fill(); };
 const wipe = (p) => d.clearRect(p.x - STEP / 2, p.y - STEP / 2, STEP, STEP);
@@ -39,8 +39,8 @@ function setup() {
   const k = Math.min(devicePixelRatio || 1, 2);
   for (const c of [cv, cs]) { c.width = W * k; c.height = H * k; c.style.width = W + 'px'; c.style.height = H + 'px'; c.getContext('2d').setTransform(k, 0, 0, k, 0, 0); }
   state = 'wait'; eaten = 0; total = 1; grow = 0; bug = null; won = false; paused = false; caught = 0;
-  again.hidden = false; button.style.minWidth = '';                          // one width for all three words, so the buttons do not shift
-  button.style.minWidth = Math.max(...[words.pause, words.go, words.again].map((x) => { button.textContent = x; return Math.ceil(button.getBoundingClientRect().width); })) + 'px';
+  button.style.minWidth = '';                          // one width for all three words, so the buttons do not shift
+  button.style.minWidth = Math.max(...[words.play, words.pause, words.go, words.again].map((x) => { button.textContent = x; return Math.ceil(button.getBoundingClientRect().width); })) + 'px';
   say();
   $('.nf__ghost').style.height = $('.nf__text').offsetHeight + 'px';   // 404 lies in the back layer, the text in the front one: the same place in both
   // which dots lie on the digits
@@ -122,8 +122,8 @@ function tick() {
   if (bug) {
     if (same(h, bug)) { caught++; const R = total < 1500 ? 3 : 5;   // dots a bug clears: up to 37 on a small field (a phone), up to 89 on a big one
       for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= R * R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
-    else if ((bug.t -= 1 / speed) <= 0) { bug = null; bugAt = BUG_EVERY; }
-  } else if ((bugAt -= 1 / speed) <= 0) hatch();
+    else if ((bug.t -= 1 / pace()) <= 0) { bug = null; bugAt = BUG_EVERY; }
+  } else if ((bugAt -= 1 / pace()) <= 0) hatch();
   if (eaten / total >= FULL) { won = true; return over(); }
   draw(); say();
 }
@@ -141,14 +141,17 @@ function over() {
     (function go(t) { if (state !== 'end') return; for (let i = left.length - 1; i >= 0; i--) if (left[i].x / W * 800 <= t - t0) { show(left[i]); left.splice(i, 1); } if (left.length) requestAnimationFrame(go); })(t0);
   }, 160);
 }
+// on a small field (a phone) a longer snake is up to 10% slower: 7 → 6.3 steps a second
+const pace = () => speed * (total < 1500 ? 1 - .1 * Math.min(1, (body.length - START) / 20) : 1);
+const run = () => { clearTimeout(timer); timer = setTimeout(() => { tick(); if (state === 'play') run(); }, 1000 / pace()); };
 function start() {
   if (state === 'end') return false;
-  if (state === 'wait') { state = 'play'; bugAt = 5; timer = setInterval(tick, 1000 / speed); say(); draw(); }
+  if (state === 'wait') { state = 'play'; bugAt = 2; run(); say(); draw(); }
   if (paused) { paused = false; say(); }       // a turn or a tap goes on with the game
   return true;
 }
-/** The white button and Space: pause · resume · play again */
-const toggle = () => { if (state === 'end') { setup(); start(); return; } if (state === 'play') { paused = !paused; say(); } };
+/** The white button and Space: play · pause · resume · play again */
+const toggle = () => { if (state === 'wait') return start(); if (state === 'end') { setup(); start(); return; } if (state === 'play') { paused = !paused; say(); } };
 const turn = (x, y) => { if (!start()) return; target = null; if (queue.length < 2) queue.push({ x, y }); };
 
 const KEYS = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };

@@ -12,7 +12,7 @@ import { url } from '../i18n/utils';
 
 const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   const t = useTranslations(lang);
-  const words = { hungry: t('404.hungry'), full: t('404.full'), good: t('404.good'), bugs: t('404.bugs'), keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
+  const words = { hungry: t('404.hungry'), full: t('404.full'), good: t('404.good'), bugs: t('404.bugs'), keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), play: t('404.play'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
   return { lang, t, words: JSON.stringify(words), title: `404 — ${t('404.title')}` };
 });
 ---
@@ -29,7 +29,7 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
           <div class="nf__text">
             <h1>{t('404.title')}</h1>
             <p class="t-body-lg nf__hint"><span class="nf__mood"></span>{' '}<span><span class="nf__say"></span><svg class="nf__face" viewBox="0 0 22 31" aria-hidden="true"><path d="M6 2v6M14 3l1.5 6" /><path d="M1.5 19C4 26 8 29.5 11.5 29.5S18 27 21 22" /></svg></span></p>
-            <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again" hidden><Button variant="secondary">{t('404.pause')}</Button></span></div>
+            <div class="nf__btns"><Button href={url(lang)}>{t('404.cta')}</Button><span class="nf__again"><Button variant="secondary">{t('404.play')}</Button></span></div>
           </div>
         </div>
       </div>
