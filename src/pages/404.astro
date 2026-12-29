@@ -1,23 +1,81 @@
 ---
+/**
+ * 404 (28.12): 404 pressed under the dotted canvas and a snake that eats the dots around it (src/scripts/snake-404.js).
+ * One screen, no scroll, no CV, no footer. GitHub Pages has a single 404 for the whole site, so both languages are built
+ * and a small script keeps one: ?lang=uk|en, else /uk/ in the address, else English.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
 import Button from '../components/ui/Button.astro';
-import { useTranslations } from '../i18n/ui';
+import { type Lang, useTranslations } from '../i18n/ui';
 import { url } from '../i18n/utils';
-const en = useTranslations('en');
-const uk = useTranslations('uk');
+import snake from '../scripts/snake-404.js?raw';
+
+const pages = (['en', 'uk'] as Lang[]).map((lang) => {
+  const t = useTranslations(lang);
+  const words = { hungry: t('404.hungry'), full: t('404.full'), good: t('404.good'), bugs: t('404.bugs'), keys: t('404.keys'), touch: t('404.touch'), score: t('404.score'), win: t('404.win'), paused: t('404.paused'), play: t('404.play'), pause: t('404.pause'), go: t('404.go'), again: t('404.again') };
+  return { lang, t, words: JSON.stringify(words), title: `404 — ${t('404.title')}` };
+});
 ---
-<BaseLayout title={`404 — ${en('404.title')}`}>
-  <section class="container nf">
-    <p class="nf__code">404</p>
-    <h1>{en('404.title')}</h1>
-    <p>{en('404.text')}</p>
-    <p lang="uk">{uk('404.title')}. {uk('404.text')}</p>
-    <Button href={url('en')}>{en('404.cta')}</Button>
-  </section>
+<BaseLayout title={pages[0].title} bare>
+  <div class="nf">
+    <canvas class="nf__snake" aria-hidden="true"></canvas>
+    <div class="nf__mid nf__mid--back" aria-hidden="true"><div class="nf__num">404</div><div class="nf__ghost"></div></div>
+    <div class="nf__field"><canvas class="nf__dots" aria-hidden="true"></canvas></div>
+    {pages.map(({ lang, t, words, title }) => (
+      <div class="nf__lang" lang={lang} data-words={words} data-title={title} hidden={lang !== 'en'}>
+        <Header lang={lang} cv={false} />
+        <div class="nf__mid nf__mid--front">
+          <div class="nf__space" aria-hidden="true"></div>
+          <div class="nf__text">
+            <h1>{t('404.title')}</h1>
+            <p class="t-body-lg nf__hint"><span class="nf__mood"></span>{' '}<span><span class="nf__say"></span><svg class="nf__face" viewBox="0 0 22 31" aria-hidden="true"><path d="M6 2v6M14 3l1.5 6" /><path d="M1.5 19C4 26 8 29.5 11.5 29.5S18 27 21 22" /></svg></span></p>
+            <div class="nf__btns"><Button size="lg" href={url(lang)}>{t('404.cta')}</Button><span class="nf__again"><Button variant="secondary" size="lg">{t('404.play')}</Button></span></div>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+  <script is:inline>
+    (() => {
+      const asked = new URLSearchParams(location.search).get('lang');
+      const lang = asked === 'uk' || asked === 'en' ? asked : /\/uk(\/|$)/.test(location.pathname) ? 'uk' : 'en';
+      document.querySelectorAll('.nf__lang').forEach((e) => { if (e.lang !== lang) return e.remove(); e.hidden = false; document.title = e.dataset.title; });
+      document.documentElement.lang = lang;
+      // the other language = the same wrong address in the other language
+      document.querySelectorAll('.nf__lang a[hreflang]').forEach((a) => { a.href = `${location.pathname}?lang=${a.hreflang}`; });
+    })();
+  </script>
+  {/* inside the page, not a file of its own: a page kept by the browser would ask for a file that a newer deploy has removed (29.12) */}
+  <script is:inline set:html={`(() => {\n${snake}\n})();`}></script>
 </BaseLayout>
 
 <style>
-  .nf { display: grid; gap: var(--sp-16); justify-items: center; text-align: center; padding-block: var(--sp-96); }
-  .nf__code { font: var(--fw-display) calc(var(--h1-size) * 1.6)/1 var(--font-display); color: var(--action-bg); }
-  .nf p { color: var(--text-muted); }
+  :global(html:has(.nf)), :global(body:has(.nf)) { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .nf { position: fixed; inset: 0; background: var(--bg-subtle); --num: min(44vw, 46svh, 520px); }
+  .nf [hidden], .nf__lang[hidden] { display: none; }
+  /* the lowest layer: the snake dives under the digits and the texts */
+  .nf__snake { position: absolute; left: 0; top: 0; }
+  .nf__field { position: absolute; inset: 0; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+  .nf__dots { position: absolute; left: 0; top: 0; }
+
+  .nf__mid { position: absolute; inset: 72px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: var(--sp-16) var(--gutter) min(var(--sp-96), 11svh); text-align: center; pointer-events: none; }
+  .nf__mid--back { z-index: 1; }
+  .nf__mid--front { z-index: 3; }
+  .nf__mid :global(a), .nf__mid :global(button) { pointer-events: auto; }
+  .nf__num, .nf__space { flex: none; height: calc(var(--num) * .74); margin-bottom: calc(var(--num) * .012 + var(--space-block)); }
+  .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
+  .nf__ghost { flex: none; }
+  .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: var(--body-lg-lh); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+  .nf__face { display: inline; position: absolute; width: var(--sp-16); height: var(--sp-24); margin: 2px 0 0 var(--sp-8); overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; filter: url(#ruchka); }   /* Stacy's smiley, drawn with the pen; hidden while the game runs */
+  .nf__face path { vector-effect: non-scaling-stroke; }
+  /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
+  @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
+  @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
+  /* phone: as wide as the block, from edge to edge of the heading */
+  .nf__btns { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-12); }
+  .nf__again { display: grid; }
+  @media (min-width: 720px) { .nf__hint { margin-bottom: var(--sp-32); } .nf__btns { gap: var(--sp-16); grid-template-columns: repeat(2, 248px); justify-content: center; } }   /* computer: 240 px each + the white rim */
+  @media (hover: none) { .nf__again :global(.stk--secondary:hover) { --stk-line: var(--text-strong); --stk-w: 1.5px; } }   /* a tap leaves :hover on, the button stays on the page: no blue outline after it */
+  @media (max-height: 520px) { .nf__mid { padding-bottom: var(--sp-16); } .nf__num, .nf__space { margin-bottom: var(--sp-24); } .nf__hint { margin-block: var(--sp-4) var(--sp-8); } }
 </style>

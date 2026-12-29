@@ -9,8 +9,8 @@
 import { languages, type Lang, type Section, useTranslations, contacts } from '../i18n/ui';
 import { url, switchLangUrl } from '../i18n/utils';
 
-interface Props { lang: Lang; current?: Section }
-const { lang, current } = Astro.props;
+interface Props { lang: Lang; current?: Section; /** false: no CV sticker (404) */ cv?: boolean }
+const { lang, current, cv = true } = Astro.props;
 const t = useTranslations(lang);
 const home = url(lang);
 const other: Lang = lang === 'uk' ? 'en' : 'uk';
@@ -37,7 +37,7 @@ const items: [Section, string][] = [
 
     <div class="top__right">
       <a class="top__pill top__lang tap t-body-sm" href={otherUrl} hreflang={other} lang={other} aria-label={t('nav.switchLang')}>{languages[other]}</a>
-      {contacts.cv && <a class="top__pill top__cv stk stk--primary t-button" href={contacts.cv} target="_blank" rel="noopener">CV</a>}
+      {cv && contacts.cv && <a class="top__pill top__cv stk stk--primary t-button" href={contacts.cv} target="_blank" rel="noopener">CV</a>}
       <button class="top__pill top__burger tap" type="button" aria-label={t('nav.menu')} aria-expanded="false" aria-controls="top-menu"><span></span><span></span></button>
     </div>
   </div>
