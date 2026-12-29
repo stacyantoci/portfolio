@@ -1,13 +1,13 @@
 /**
  * 404: the snake (28.12, proba base/_proba-404.html). It eats the dots of the canvas, never the ones on the digits.
- * A mix of Snake 1997 and Snake II: edges are open, biting itself ends the game, +1 cell for every 8 dots,
+ * A mix of Snake 1997 and Snake II: edges are open, biting itself ends the game, +1 cell for 16 dots (20 on a phone),
  * a bug that sits for a few seconds takes a whole circle of dots. Layers from below: snake → 404 (relief) → dots → texts.
- * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: one step 7 times a second, dots are drawn once and only wiped.
+ * Control: swipe or tap · arrows, WASD, click; Space or the white button = pause. Light: 6–7 steps a second, dots are drawn once and only wiped.
  */
 const $ = (s) => document.querySelector(s);
 const mood = $('.nf__mood'), face = $('.nf__face'), hint = $('.nf__say'), again = $('.nf__again'), button = again.querySelector('button'), words = JSON.parse($('.nf__lang').dataset.words);
 
-const STEP = 20, PX = 2, START = 5, GROW = 8, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
+const STEP = 20, PX = 2, START = 5, FULL = .9, BUG_EVERY = 9, BUG_LIFE = 7;            // dots every 20 px, a cell of the snake = 1 dot, a "pixel" = 2 px
 const cv = $('.nf__dots'), cs = $('.nf__snake'), d = cv.getContext('2d'), s = cs.getContext('2d');
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
@@ -139,7 +139,8 @@ function tick() {
   body.unshift(h);
   // the mouth takes 3 dots: its own and one on each side
   grow += bite(h.x, h.y) + bite(h.x + dir.y, h.y + dir.x) + bite(h.x - dir.y, h.y - dir.x);
-  if (grow >= GROW) grow -= GROW; else body.pop();
+  const need = total < 1500 ? 20 : 16;                                     // growth: +1 cell for 16 dots, on a small field (a phone) for 20
+  if (grow >= need) grow -= need; else body.pop();
   if (bug) {
     if (same(h, bug)) { caught++; const R = total < 1500 ? 3 : 5;   // dots a bug clears: up to 37 on a small field (a phone), up to 89 on a big one
       for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) if (x * x + y * y <= R * R + 1 && inside({ x: bug.x + x, y: bug.y + y })) bite(bug.x + x, bug.y + y); bug = null; bugAt = BUG_EVERY; }
@@ -162,8 +163,8 @@ function over() {
     (function go(t) { if (state !== 'end') return; for (let i = left.length - 1; i >= 0; i--) if (left[i].x / W * 800 <= t - t0) { show(left[i]); left.splice(i, 1); } if (left.length) requestAnimationFrame(go); })(t0);
   }, 160);
 }
-// on a small field (a phone) a longer snake is up to 10% slower: 7 → 6.3 steps a second
-const pace = () => speed * (total < 1500 ? 1 - .1 * Math.min(1, (body.length - START) / 20) : 1);
+// calmer on a small field (a phone): 6 steps a second, a longer snake up to 10% slower still
+const pace = () => (total < 1500 ? 6 * (1 - .1 * Math.min(1, body.length / 25)) : speed);
 const run = () => { clearTimeout(timer); timer = setTimeout(() => { tick(); if (state === 'play') run(); }, 1000 / pace()); };
 function start() {
   if (state === 'end') return false;
