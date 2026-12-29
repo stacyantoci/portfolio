@@ -13,8 +13,9 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const DOT = css('--canvas-dot'), INK = css('--ink-900'), PEACH = css('--peach'), DARK = css('--peach-dark'), RING = css('--orange');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const speed = 7;                                 // steps per second
+let rest, morph = 1;                             // the pose at the start: rest.k is the scale, morph 0 → 1 takes it to the size of the game
 let slim = false;                                // small digits (a phone): the snake is slimmer, 12 px instead of 16, and starts with 4 cells, not 5
-let W, H, ox, oy, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
+let W, H, cols, rows, dots, total, eaten, grow, bug, bugAt, won, paused, caught, body, dir, queue, target, state, timer = 0;
 
 const pct = () => (won ? 100 : Math.min(99, Math.round(eaten / total / FULL * 100)));
 const bugs = (forms, lang) => {                 // plural forms; none caught: nothing to say
@@ -50,28 +51,23 @@ function setup() {
   g.font = `800 ${st.fontSize} 'Fixel D'`; if ('letterSpacing' in g) g.letterSpacing = st.letterSpacing;
   g.fillText('404', r.left, r.top + r.height / 2 - f / 2 + f * .8516);   // Fixel: ascent 85.16 %
   const px = g.getImageData(0, 0, W, H).data;
-  // the place of the snake is read from the digits themselves: under the left bar of the first 4, 2 px from it. The grid of dots shifts by up to 10 px, so that a cell falls right here
+  // the place of the snake at the start is read from the digits themselves: under the bar of the first 4, close to its leg
   const ink = (x, y) => px[(Math.round(y) * W + Math.round(x)) * 4 + 3] > 127;
-  const mid = r.top + r.height * .5;
-  let xs = r.left + f * .45, xz, base = r.top + r.height * .9;
-  while (ink(xs, mid)) xs++; xz = xs; while (!ink(xz, mid)) xz++;          // the right edge of the leg of the 4 and the left edge of the 0
+  let xs = r.left + f * .45, base = Math.round(r.top + r.height * .9);
+  while (ink(xs, r.top + r.height * .5)) xs++;
   while (ink(xs - 4, base)) base++;                                        // the bottom of the 4
-  let leg = xs - 6, bar = base - 4, end; while (ink(leg, bar)) leg--;      // the left edge of the leg
+  let leg = Math.round(xs) - 6, bar = base - 4; while (ink(leg, bar)) leg--;   // the left edge of the leg
   while (!ink(leg - 10, bar)) bar--;                                       // the bottom of the bar
-  end = leg - 10; while (ink(end, bar - 4)) end--;
-  const room = base - bar - 1, shelf = room >= STEP * 2 - PX * 2 && leg - end >= (START - 1) * STEP;   // is there room under the bar for a snake with its head down: a computer yes, a phone no
-  slim = !shelf;
-  const thick = slim ? 6 : 8, seat = Math.round(shelf ? leg + 1 - PX - thick : Math.min(xs + PX + thick, (xs + xz) / 2)), low = Math.round(base) - 1 - thick;   // the bottom of the snake is exactly on the baseline of the digits
-  ox = seat - Math.round(seat / STEP) * STEP; oy = low - Math.round(low / STEP) * STEP;
-  cols = Math.floor((W - ox) / STEP) + 1; rows = Math.floor((H - oy) / STEP) + 1;
-  s.translate(ox, oy);
+  cols = Math.floor(W / STEP) + 1; rows = Math.floor(H / STEP) + 1; slim = f < 300;
   dots = [];
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP + ox, y = j * STEP + oy; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = i * STEP, y = j * STEP; dots.push({ x, y, i, j, on: true, own: x >= 0 && y >= 0 && x < W - 1 && y < H - 1 && ink(x, y) }); }
   d.clearRect(0, 0, W, H); dots.forEach((p) => dot(p, 1.1, DOT));
   total = dots.filter((p) => !p.own).length;
-  // it looks down, at the buttons. Computer: lies under the bar, the head hangs by the leg. Phone: crawls under the leg, the head is on the other side
-  const hx = Math.round(seat / STEP), hy = Math.round(low / STEP), down = shelf ? Math.floor((room + PX * 2) / STEP) - 1 : 0, long = slim && xs - leg < 32 ? START - 1 : START;   // down: how many cells the head hangs; on a phone the leg is narrow, 4 cells are enough
-  body = Array.from({ length: long }, (_, i) => ({ x: hx - Math.max(0, i - down), y: hy - Math.min(i, down) })); dir = { x: 0, y: 1 }; queue = []; target = null;
+  // the same pose on every screen: the snake is scaled to fill the space between the bar and the baseline of the digits, 2 px of air
+  const fit = (base - bar - 4) / (STEP + 16);
+  rest = { k: fit, x: leg - 1 - 8 * fit, y: base - 1 - 8 * fit }; morph = 0;
+  const hx = Math.round(rest.x / STEP), hy = Math.round(rest.y / STEP);
+  body = Array.from({ length: START }, (_, i) => ({ x: hx - Math.max(0, i - 1), y: hy - Math.min(i, 1) })); dir = { x: 0, y: 1 }; queue = []; target = null;
   say(); draw();
 }
 const same = (a, b) => a.x === b.x && a.y === b.y;
@@ -99,11 +95,17 @@ function hatch() {                             // the bug: 6–14 steps from the
 const BUG = ['.1..1.', '..11..', '1.11.1', '.1111.', '1.11.1', '.1..1.'];   // 6 × 6 "pixels" of 3 px
 // 8 bit: a cell = 10 × 10 "pixels" of 2 px
 function draw() {
-  s.clearRect(-20, -20, W + 40, H + 40);
+  s.clearRect(0, 0, W, H);
   if (bug && (bug.t > 2 || Math.floor(bug.t * 5) % 2)) {                     // blinks for the last 2 s
     s.fillStyle = INK; BUG.forEach((row, y) => [...row].forEach((v, x) => { if (v === '1') s.fillRect(bug.x * STEP - 9 + x * 3, bug.y * STEP - 9 + y * 3, 3, 3); }));
   }
-  const N = STEP / PX, m = slim ? 2 : 1, half = STEP / 2 - m * PX;
+  s.save();
+  if (morph < 1) {
+    const h = body[0], g = 1 - morph, k = 1 + (rest.k - 1) * g;
+    s.translate(h.x * STEP + (rest.x - h.x * STEP) * g, h.y * STEP + (rest.y - h.y * STEP) * g); s.scale(k, k); s.translate(-h.x * STEP, -h.y * STEP);
+  }
+  const dab = morph < 1 ? PX + .5 : PX;                                    // a fractional scale: no gaps between the "pixels"
+  const N = STEP / PX, m = slim && morph ? 2 : 1, half = STEP / 2 - m * PX;
   body.forEach((c, i) => {
     const X = c.x * STEP - STEP / 2, Y = c.y * STEP - STEP / 2, near = [body[i - 1], body[i + 1]].filter(Boolean);
     const open = (dx, dy) => near.some((b) => (b.x - c.x + cols + 1) % cols - 1 === dx && (b.y - c.y + rows + 1) % rows - 1 === dy);
@@ -114,12 +116,13 @@ function draw() {
       if ((l && !L) || (r && !R) || (u && !U) || (b && !D)) continue;
       const edge = (x === m && !L) || (x === N - m - 1 && !R) || (y === m && !U) || (y === N - m - 1 && !D);
       const spot = i % 2 === 1 && Math.abs(x - N / 2 + .5) < 1 && Math.abs(y - N / 2 + .5) < 1;
-      s.fillStyle = edge || spot ? DARK : PEACH; s.fillRect(X + x * PX, Y + y * PX, PX, PX);
+      s.fillStyle = edge || spot ? DARK : PEACH; s.fillRect(X + x * PX, Y + y * PX, dab, dab);
     }
   });
   const h = body[0], cx = h.x * STEP, cy = h.y * STEP, eye = half > 6 ? 4 : 3;
   s.fillStyle = INK;
   for (const k of [-1, 1]) s.fillRect(cx + dir.x * 3 + (dir.y ? k * half / 2 : 0) - eye / 2, cy + dir.y * 3 + (dir.x ? k * half / 2 : 0) - eye / 2, eye, eye);
+  s.restore();
   if (state === 'play' && target && !(bug && same(bug, target))) { s.strokeStyle = RING; s.lineWidth = 2; s.beginPath(); s.arc(target.x * STEP, target.y * STEP, 8, 0, 7); s.stroke(); }   // where it is going
 }
 const busy = (c) => body.slice(0, -1).some((b) => same(b, c));
@@ -151,9 +154,9 @@ function over() {
   say();
   // the dots of 404 stay as they are. Won: the rest of the background goes, only 404 is left
   const list = won ? dots.filter((p) => p.on && !p.own) : [], show = wipe;
-  if (still) { s.clearRect(-20, -20, W + 40, H + 40); list.forEach(show); return; }
+  if (still) { s.clearRect(0, 0, W, H); list.forEach(show); return; }
   let n = 0; timer = setInterval(() => {       // as on the Nokia: blinks and is gone
-    if (++n % 2) s.clearRect(-20, -20, W + 40, H + 40); else draw();
+    if (++n % 2) s.clearRect(0, 0, W, H); else draw();
     if (n < 7) return;
     clearInterval(timer); timer = 0;
     const t0 = performance.now(), left = list.slice();
@@ -163,9 +166,15 @@ function over() {
 // on a small field (a phone) a longer snake is up to 10% slower: 7 → 6.3 steps a second
 const pace = () => speed * (total < 1500 ? 1 - .1 * Math.min(1, (body.length - START) / 20) : 1);
 const run = () => { clearTimeout(timer); timer = setTimeout(() => { tick(); if (state === 'play') run(); }, 1000 / pace()); };
+// start: in 0.2 s the snake takes the size of the game and its place on the grid of dots; on a phone the tail is one cell shorter
+function wake() {
+  if (slim) body.pop();
+  timer = setTimeout(run, still ? 0 : 200); const t0 = performance.now();
+  (function go(t) { if (state !== 'play') return; morph = still ? 1 : Math.min(1, Math.max(.01, (t - t0) / 200)); draw(); if (morph < 1) requestAnimationFrame(go); })(t0);
+}
 function start() {
   if (state === 'end') return false;
-  if (state === 'wait') { state = 'play'; bugAt = 2; run(); say(); draw(); }
+  if (state === 'wait') { state = 'play'; bugAt = 2; wake(); say(); }
   if (paused) { paused = false; say(); }       // a turn or a tap goes on with the game
   return true;
 }
@@ -187,7 +196,7 @@ field.addEventListener('pointermove', (e) => {
   if (state === 'wait' || last.x !== v[0] || last.y !== v[1]) turn(...v);
 });
 field.addEventListener('pointerup', (e) => {
-  if (from && !moved && start()) { queue = []; target = { x: Math.min(cols - 1, Math.max(0, Math.round((e.clientX - ox) / STEP))), y: Math.min(rows - 1, Math.max(0, Math.round((e.clientY - oy) / STEP))) }; }
+  if (from && !moved && start()) { queue = []; target = { x: Math.min(cols - 1, Math.max(0, Math.round(e.clientX / STEP))), y: Math.min(rows - 1, Math.max(0, Math.round(e.clientY / STEP))) }; }
   from = null;
 });
 field.addEventListener('pointercancel', () => { from = null; });
@@ -195,5 +204,5 @@ field.addEventListener('pointercancel', () => { from = null; });
 button.onclick = toggle;
 addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && !$('.top.is-open') && !e.target.closest('a, button')) { e.preventDefault(); toggle(); } });
 let w0 = innerWidth, h0 = innerHeight;
-addEventListener('resize', () => { if (innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; setup(); });   // the address bar of a phone does not reset the game
+addEventListener('resize', () => { if (state !== 'wait' && innerWidth === w0 && Math.abs(innerHeight - h0) < 120) return; w0 = innerWidth; h0 = innerHeight; setup(); });   // the address bar of a phone does not reset the game
 Promise.all(["800 100px 'Fixel D'", "16px 'Fixel Text'", "700 16px 'Fixel Text'", "16px 'Retrievse NC'"].map((f) => document.fonts.load(f, '404 aя'))).finally(setup);
