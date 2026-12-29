@@ -67,7 +67,8 @@ const pages = (['en', 'uk'] as Lang[]).map((lang) => {
   .nf__num { font: var(--fw-display) var(--num)/calc(var(--num) * .74) var(--font-display); letter-spacing: var(--ls-tight); font-feature-settings: var(--ff-display); color: var(--bg-subtle); text-shadow: var(--shadow-relief); white-space: nowrap; }
   .nf__ghost { flex: none; }
   .nf__hint { margin: var(--stack-h1) 0 var(--sp-24); min-height: var(--body-lg-lh); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-  .nf__face { display: inline; position: absolute; width: 22px; height: 31px; margin: -1px 0 0 10px; overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; filter: url(#ruchka); }   /* Stacy's smiley, drawn with the pen; hidden while the game runs */
+  .nf__face { display: inline; position: absolute; width: var(--sp-16); height: var(--sp-24); margin: 2px 0 0 var(--sp-8); overflow: visible; fill: none; stroke: var(--mark-color); stroke-width: var(--pen); stroke-linecap: round; stroke-linejoin: round; filter: url(#ruchka); }   /* Stacy's smiley, drawn with the pen; hidden while the game runs */
+  .nf__face path { vector-effect: non-scaling-stroke; }
   /* how the snake feels + the control or the score: one line, two on a phone. Constant height */
   @media (max-width: 719px) { .nf__mid { padding-bottom: var(--sp-120); } }   /* phone: everything 52 px higher, a little above the middle of the screen */
   @media (max-width: 719px) { .nf__hint { min-height: calc(2 * var(--body-lg-lh)); } .nf__hint > span { display: block; } }
